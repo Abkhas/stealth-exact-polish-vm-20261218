@@ -26,8 +26,14 @@ const shot=+new URLSearchParams(location.search).get('shot')||0;
 // r8: board enlarged (880x542, was 826x540) — rail narrowed to 132px
 // so the game view, not the ledger panels, owns the sheet.
 const PX=4,PY=44,PW=880,PH=542,CW=PW/3,CH=PH/3;
-let round=shot===1?5:shot===2?2:shot===3?5:0, t=shot?42.8:0, mode=shot===4?'title':shot===3?'grade':'play';
-let player=makePlayer(PX+CW*1.55,PY+CH*1.45); player.carrying=1; player.banked=275;
+let round=shot===1?5:shot===2?2:shot===3?5:shot===4?8:0, t=shot?42.8:0, mode=shot===3?'grade':shot?'play':'title';
+// r9 shot composition: three DISTINCT gameplay states + grade (title
+// shot dropped — half the r8 sheet was meta, gameplay shots identical).
+// shot1 HUNTING cover, shot2 SEEN break-the-line escape (player bottom-
+// right, shade pool is the TARGET not worn), shot4 alarm/clatter decoy
+// recovery in a later round, player bottom-left, wardens turn to cork.
+const POOL=shot===2?{x:PX+CW*2.42,y:PY+CH*2.42}:null;
+let player=makePlayer(shot===2?PX+CW*2.05:shot===4?PX+CW*.55:PX+CW*1.55,shot===2?PY+CH*2.15:shot===4?PY+CH*2.35:PY+CH*1.45); player.carrying=1; player.banked=275;
 const names=['MARA','TOLL','VESK','ODILE'];
 let wardens=names.map((n,i)=>makeWarden(n,PX+CW*(.5+i*.65),PY+CH*(.5+(i%2)*1.4),
  [{x:PX+CW*(.25+i*.6),y:PY+CH*.35},{x:PX+CW*(.8+i*.55),y:PY+CH*.35},{x:PX+CW*(.8+i*.55),y:PY+CH*1.65},{x:PX+CW*(.25+i*.6),y:PY+CH*1.65}]));
@@ -35,6 +41,18 @@ wardens[0].suspicion=shot===2?100:76; wardens[0].state=shot===2?'SEEN':'HUNTING'
 wardens[1].suspicion=45; wardens[1].state='SEARCHING'; wardens[1].timer=2.4;
 wardens[2].suspicion=18; wardens[2].state='WARY'; wardens[2].timer=1.4;
 wardens[3].suspicion=0; wardens[3].state='ON ROUNDS'; wardens[3].timer=3.8;
+if(shot===1){wardens[0].x=PX+CW*.48;wardens[0].y=PY+CH*1.08;} // chip clears badge
+if(shot===2){ // MARA on the player, others closing from other rooms
+ wardens[0].x=PX+CW*1.55;wardens[0].y=PY+CH*1.62;
+ wardens[1].x=PX+CW*.6;wardens[1].y=PY+CH*.55;
+ wardens[2].x=PX+CW*2.55;wardens[2].y=PY+CH*.6;
+ wardens[3].x=PX+CW*.55;wardens[3].y=PY+CH*2.5;}
+if(shot===4){ // clatter recovery: TOLL turns to the cork, MARA cools
+ wardens[0].x=PX+CW*1.5;wardens[0].y=PY+CH*1.5;wardens[0].suspicion=38;wardens[0].state='WARY';wardens[0].timer=2.8;
+ wardens[1].x=PX+CW*1.85;wardens[1].y=PY+CH*1.05;wardens[1].suspicion=45;wardens[1].state='SEARCHING';wardens[1].timer=2.4;
+ wardens[2].x=PX+CW*2.6;wardens[2].y=PY+CH*2.45;wardens[2].suspicion=18;wardens[2].state='WARY';wardens[2].timer=1.4;
+ wardens[3].x=PX+CW*.55;wardens[3].y=PY+CH*.55;wardens[3].suspicion=0;wardens[3].state='ON ROUNDS';wardens[3].timer=3.8;}
+const DECOY={x:PX+CW*2.45,y:PY+CH*1.18};
 let lamps=[]; for(let r=0;r<3;r++)for(let c=0;c<3;c++)lamps.push({x:PX+CW*c+70,y:PY+CH*r+52,on:true});
 let walls=[];
 function buildWalls(){walls=[];
@@ -105,6 +123,8 @@ function drawMaze(){
   x.fillStyle=(r+c)%2?'rgba(179,32,46,.16)':'rgba(46,107,107,.16)';x.fillRect(rx+CW*.28,ry+CH*.58,CW*.44,CH*.3);
   x.strokeStyle='rgba(216,184,120,.55)';x.strokeRect(rx+CW*.28,ry+CH*.58,CW*.44,CH*.3);
   if(!shot){plate(rx+CW/2-56,ry+10,112,20,'rgba(20,14,8,.72)');caps(ROOMS[r][c],rx+CW/2,ry+24,11,'#f7e8bd','center');}}
+ if(shot===4){x.fillStyle='rgba(8,52,64,.22)';x.fillRect(PX,PY,PW,PH);} // night-tide round dressing
+ if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
  props.forEach(drawProp);
  lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,72,'rgba(255,190,90,.28)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
  // patrol dotted
@@ -112,7 +132,7 @@ function drawMaze(){
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // cart cover shot3 / always gangway
  const cx=shot===3?PX+430:PX+cartX(t);x.fillStyle='#7a5a34';x.fillRect(cx,PY+CH*1.92,110,34);
- x.strokeStyle='#d8b878';x.strokeRect(cx,PY+CH*1.92,110,34);if(shot!==1)caps('CART COVER',cx+55,PY+CH*1.92+21,11,'#fff2cf','center');
+ x.strokeStyle='#d8b878';x.strokeRect(cx,PY+CH*1.92,110,34);
  x.strokeStyle='#c9a75e';x.beginPath();x.moveTo(PX+30,PY+CH*1.92+42);x.lineTo(PX+PW-30,PY+CH*1.92+42);x.stroke();
  // walls on top
  walls.forEach(w=>{x.fillStyle='#3d2c18';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
@@ -129,21 +149,40 @@ function drawMaze(){
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();x.setLineDash([]);
  for(let i=0;i<3;i++){const ax=sx+52+i*72,ay=PY+PH-196;
   x.strokeStyle='#f4ffd0';x.lineWidth=5;x.beginPath();x.moveTo(ax,ay-16);x.lineTo(ax+26,ay);x.lineTo(ax,ay+16);x.stroke();}
- plate(Math.max(PX+8,Math.min(PX+PW-300,sx-8)),PY+PH-158,292,34,'rgba(34,48,16,.96)');
- caps('SHADE MOVES \u2192 seen 76% \u2192 9%',Math.max(PX+8,Math.min(PX+PW-300,sx-8))+146,PY+PH-136,15,'#eaffb8','center');
+ // r9: shade-band plate dropped (fewer plates; pool plate carries it)
  x.restore();
  // R6: player visibly INSIDE a labelled shade pool (steam-equivalent cover)
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
- x.fillStyle='rgba(24,64,34,.72)';x.beginPath();x.ellipse(player.x,player.y+8,118,74,0,0,7);x.fill();
- x.strokeStyle='#a9f2ae';x.lineWidth=4;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
- x.fillStyle='rgba(168,205,112,.28)';x.beginPath();x.ellipse(player.x-26,player.y-12,72,42,-.4,0,7);x.fill();
+ const pool=POOL||player;
+ x.fillStyle='rgba(24,64,34,.72)';x.beginPath();x.ellipse(pool.x,pool.y+8,126,80,0,0,7);x.fill();
+ x.strokeStyle='#a9f2ae';x.lineWidth=4.5;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
+ x.fillStyle='rgba(168,205,112,.28)';x.beginPath();x.ellipse(pool.x-26,pool.y-12,76,44,-.4,0,7);x.fill();
+ if(shot===2){ // break-the-line escape path player -> shade target
+  x.strokeStyle='#ff5a6a';x.lineWidth=7;x.setLineDash([18,11]);x.beginPath();
+  x.moveTo(player.x+40,player.y+26);x.quadraticCurveTo(player.x+150,player.y+86,pool.x-30,pool.y+30);x.stroke();x.setLineDash([]);
+  x.fillStyle='#ff5a6a';x.beginPath();x.moveTo(pool.x-6,pool.y+34);x.lineTo(pool.x-44,pool.y+12);x.lineTo(pool.x-40,pool.y+56);x.closePath();x.fill();
+  const tx=Math.max(PX+6,Math.min(PX+PW-306,pool.x-150));
+  plate(tx,pool.y+72,300,44,'rgba(10,38,18,.97)');x.strokeStyle='#a9f2ae';x.lineWidth=2.8;x.strokeRect(tx,pool.y+72,300,44);
+  caps('SHADE TARGET \u00b7 seen 9%',tx+150,pool.y+101,18,'#c9ffb0','center');}
  // EXIT route arrow player -> tide gate
- const gx=PX+PW-58,gy=PY+CH*1.25+46;
+ const gx=PX+PW-58,gy=PY+CH*1.25+46; if(shot===1){
  x.strokeStyle='#39d5e8';x.lineWidth=6;x.setLineDash([16,10]);x.beginPath();
  x.moveTo(player.x+44,player.y-18);x.quadraticCurveTo(player.x+210,player.y-96,gx-16,gy);x.stroke();x.setLineDash([]);
  x.fillStyle='#39d5e8';x.beginPath();x.moveTo(gx+2,gy);x.lineTo(gx-30,gy-17);x.lineTo(gx-30,gy+17);x.closePath();x.fill();
  plate(gx-196,gy-92,150,34,'rgba(6,42,52,.97)');x.strokeStyle='#39d5e8';x.lineWidth=2.6;x.strokeRect(gx-196,gy-92,150,34);
- caps('EXIT ROUTE \u2192',gx-121,gy-69,17,'#7df3ff','center');
+ caps('EXIT ROUTE \u2192',gx-121,gy-69,17,'#7df3ff','center');}
+ if(shot===4){ // cork clatter: noise rings pull TOLL, alarm bell +15%
+  for(const[rr,al]of[[34,.95],[62,.65],[92,.4]]){x.strokeStyle=`rgba(255,211,106,${al})`;x.lineWidth=5;
+   x.beginPath();x.arc(DECOY.x,DECOY.y,rr,0,7);x.stroke();}
+  x.fillStyle='#e8c87e';x.beginPath();x.arc(DECOY.x,DECOY.y,15,0,7);x.fill();
+  x.strokeStyle='#5d4212';x.lineWidth=3.5;x.stroke();
+  plate(DECOY.x-190,DECOY.y-128,380,46,'rgba(58,38,8,.97)');x.strokeStyle='#ffd36a';x.lineWidth=2.8;x.strokeRect(DECOY.x-190,DECOY.y-128,380,46);
+  caps('CORK CLATTER \u2192 TOLL TURNS',DECOY.x,DECOY.y-97,20,'#ffe9a8','center');
+  x.strokeStyle='#ffd36a';x.lineWidth=4;
+  for(const[rr,a0]of[[30,-.9],[48,-1.1]]){x.beginPath();x.arc(PX+PW-120,PY+64,rr,a0,a0+1.5);x.stroke();
+   x.beginPath();x.arc(PX+PW-120,PY+64,rr,Math.PI-a0-1.5,Math.PI-a0);x.stroke();}
+  plate(PX+PW-330,PY+16,300,42,'rgba(74,17,24,.97)');x.strokeStyle='#ff8a94';x.lineWidth=2.6;x.strokeRect(PX+PW-330,PY+16,300,42);
+  caps('ALARM BELL +15% SEARCHING',PX+PW-180,PY+44,17,'#ffb3ba','center');}
  x.restore();
  // exit
  x.fillStyle='#0b3540';x.fillRect(PX+PW-54,PY+CH*1.25,44,92);x.strokeStyle='#39d5e8';x.lineWidth=3;x.strokeRect(PX+PW-54,PY+CH*1.25,44,92);
@@ -174,37 +213,37 @@ function actor(p,col,r,label){
  x.fillStyle='#241a12';x.beginPath();x.arc(p.x-r*.2,p.y-r*.3,3.8,0,7);x.arc(p.x+r*.2,p.y-r*.3,3.8,0,7);x.fill();}
 function drawActors(){
  wardens.forEach((w,i)=>{const p=shot?{x:w.x,y:w.y}:patrolPoint(w.wps,t*.12+i);w.x=p.x;w.y=p.y;
-  w.angle=shot===1?.55:shot===2?2.7:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
-  cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||29);
-  if(chipWorthy(w)){const chip=wardenChip(w),cw=Math.max(320,chip.length*7.8),cx=Math.max(PX+6,Math.min(PX+PW-cw-6,w.x-cw/2));
-   const cy=w.y<170?w.y+46:w.y-96;
-   plate(cx,cy,cw,52,'rgba(8,5,3,.96)');
-   x.strokeStyle=w.state==='SEEN'?'#ff5a6a':'#ffd98a';x.lineWidth=2.4;x.strokeRect(cx,cy,cw,52);
-   caps(chip,cx+cw/2,cy+21,14,w.state==='SEEN'?'#ffb3ba':'#ffe9a8','center');
-   caps(curiosityLine(w),cx+cw/2,cy+42,13.5,'#a9f2ae','center');
-  }else{const tag=wardenTag(w),tw=196,tx=Math.max(PX+6,Math.min(PX+PW-tw-6,w.x-tw/2)),ty=w.y-58;
-   plate(tx,ty,tw,26,'rgba(20,12,6,.94)');
-   x.strokeStyle='#c9a75e';x.lineWidth=1.8;x.strokeRect(tx,ty,tw,26);
-   caps(tag,tx+tw/2,ty+18,12.5,'#ffe9a8','center');}});
+  w.angle=shot===2&&i===0?Math.atan2(player.y-w.y,player.x-w.x)
+   :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
+   :shot===1?.55:shot===2?2.7:shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
+  cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||34);
+  // r9 fewer/bigger plates: ONE merged sight+curiosity chip for the
+  // hunting/seen warden, no per-warden tag wall (rail carries sight px)
+  if(chipWorthy(w)){const chip=wardenChip(w),cw=Math.max(380,chip.length*9.2),cx=Math.max(PX+6,Math.min(PX+PW-cw-6,w.x-cw/2));
+   const cy=w.y<190?w.y+54:w.y-112;
+   plate(cx,cy,cw,62,'rgba(8,5,3,.96)');
+   x.strokeStyle=w.state==='SEEN'?'#ff5a6a':'#ffd98a';x.lineWidth=2.8;x.strokeRect(cx,cy,cw,62);
+   caps(chip,cx+cw/2,cy+25,16.5,w.state==='SEEN'?'#ffb3ba':'#ffe9a8','center');
+   caps(curiosityLine(w),cx+cw/2,cy+50,15.5,'#a9f2ae','center');}});
  ring(x,player.x,player.y,shot===3?72:96,'rgba(126,231,135,.65)',[6,6]);
- actor(player,'#1f9d4d',32);ring(x,player.x,player.y,36,'#7ee787');
+ actor(player,'#1f9d4d',38);ring(x,player.x,player.y,43,'#7ee787');
  const badge=sceneBadge(shot);
- plate(player.x-154,player.y-98,308,38,badge.fill);x.strokeStyle=badge.col;x.lineWidth=2.4;x.strokeRect(player.x-154,player.y-98,308,38);caps(badge.text,player.x,player.y-73,16.5,badge.col,'center');
+ const bx=Math.max(PX+6,Math.min(PX+PW-346,player.x-170));
+ plate(bx,player.y-112,340,44,badge.fill);x.strokeStyle=badge.col;x.lineWidth=2.8;x.strokeRect(bx,player.y-112,340,44);caps(badge.text,bx+170,player.y-83,18,badge.col,'center');
  // r7: pool plate carries the drift forecast (steam-style re-plan)
  for(let i=0;i<3;i++){const ax=player.x+72+i*24,ay=player.y-34;
   x.strokeStyle='#eaffb8';x.lineWidth=5;x.beginPath();x.moveTo(ax,ay-13);x.lineTo(ax+18,ay);x.lineTo(ax,ay+13);x.stroke();}
- plate(player.x-170,player.y+54,340,54,'rgba(10,38,18,.97)');
- x.strokeStyle='#a9f2ae';x.lineWidth=2.6;x.strokeRect(player.x-170,player.y+54,340,54);
- caps('HIDDEN IN SHADE \u00b7 seen 9%',player.x,player.y+77,17,'#c9ffb0','center');
- caps(shadeDrift(t).plan+' \u2192',player.x,player.y+99,15,'#eaffb8','center');
- if(shot===2){const sx=Math.min(PX+PW-SPEECH.w-8,wardens[0].x+58),sy=wardens[0].y+122;
-  plate(sx,sy,SPEECH.w,SPEECH.h,'#f3ead2');txt(speechLine(shot),sx+SPEECH.w/2,sy+16,SPEECH.font,'#241a12','center');}
+ if(shot!==2&&shot!==4){const hx=Math.max(PX+6,Math.min(PX+PW-366,player.x-180));
+  plate(hx,player.y+60,360,60,'rgba(10,38,18,.97)');
+  x.strokeStyle='#a9f2ae';x.lineWidth=2.8;x.strokeRect(hx,player.y+60,360,60);
+  caps('HIDDEN IN SHADE \u00b7 seen 9%',hx+180,player.y+86,18.5,'#c9ffb0','center');
+  caps(shadeDrift(t).plan+' \u2192',hx+180,player.y+110,16,'#eaffb8','center');}
 }
 function header(){plate(4,4,300,38,SEPIA.panel);txt('⑥',24,31,22,'#ffd98a','center');
  txt(ROUNDS[round][0],44,22,17,SEPIA.ink);caps('HIDE IN SHADE · EXIT →',44,37,11,'#7ee787');
  plate(310,4,300,38,SEPIA.panel);caps('ALARM',322,20,11,SEPIA.muted);x.fillStyle='#2a1c0e';x.fillRect(322,25,170,9);
- x.fillStyle=shot===2?'#ff5a6a':'#7ee787';x.fillRect(322,25,170*(shot===2?.96:.76),9);
- txt((shot===2?'100% SEEN':'76% HUNTING'),598,31,17,shot===2?'#ffb3ba':'#ffd98a','right','Arial');
+ x.fillStyle=shot===2?'#ff5a6a':shot===4?'#ffb35c':'#7ee787';x.fillRect(322,25,170*(shot===2?.96:shot===4?.45:.76),9);
+ txt((shot===2?'100% SEEN':shot===4?'45% SEARCHING':'76% HUNTING'),598,31,17,shot===2?'#ffb3ba':'#ffd98a','right','Arial');
  plate(616,4,264,38,SEPIA.panel);txt(clock(t),630,32,25,SEPIA.ink,'left','Arial');txt('$'+player.banked,866,32,22,'#ffd98a','right','Arial');}
 function rail(){const rx=888;plate(rx,4,132,632,SEPIA.panel);
  caps('BELLWATCH',rx+66,32,15,'#ffd98a','center');
@@ -212,12 +251,12 @@ function rail(){const rx=888;plate(rx,4,132,632,SEPIA.panel);
  caps('1,152 MEDALS',rx+66,136,14,SEPIA.ink,'center');
  caps('20 COVER KINDS',rx+66,156,12,SEPIA.muted,'center');
  x.strokeStyle=SEPIA.line;x.lineWidth=2;x.beginPath();x.moveTo(rx+10,170);x.lineTo(rx+122,170);x.stroke();
- caps(shot===2?'! SEEN':'? HUNTING',rx+66,206,22,shot===2?'#ffb3ba':'#ffd98a','center');
- caps('cools 76%→18%',rx+66,230,13,'#7ee787','center');
+ caps(shot===2?'! SEEN':shot===4?'? SEARCHING':'? HUNTING',rx+66,206,shot===4?17:22,shot===2?'#ffb3ba':'#ffd98a','center');
+ caps(shot===4?'cools 45%→18%':'cools 76%→18%',rx+66,230,13,'#7ee787','center');
  caps('forgets 3.4s',rx+66,248,12,SEPIA.muted,'center');
- plate(rx+8,262,116,58,'#173d22');x.strokeStyle='#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+8,262,116,58);
- caps('IN SHADE',rx+66,288,17,'#c9ffb0','center');
- caps('seen 9% →east',rx+66,310,12,'#eaffb8','center');
+ plate(rx+8,262,116,58,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+8,262,116,58);
+ caps(shot===2?'BREAK LINE':'IN SHADE',rx+66,288,shot===2?14:17,shot===2?'#ffb3ba':'#c9ffb0','center');
+ caps(shot===2?'shade → seen 9%':'seen 9% →east',rx+66,310,12,shot===2?'#ffb3ba':'#eaffb8','center');
  caps('WARDENS',rx+10,350,14,SEPIA.muted);
  wardens.forEach((w,i)=>{const wy=378+i*56;
   txt(w.name,rx+10,wy,16,SEPIA.ink);txt(Math.round(w.suspicion)+'%',rx+122,wy,14,'#ffd98a','right','Arial');

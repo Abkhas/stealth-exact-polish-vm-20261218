@@ -37,6 +37,15 @@ cone, arc ticks at the cone mouth), sight plates for every warden, and
 a near-miss curiosity readout (curiosity 76%→18% · forgets timer) on
 the hunting chip.
 
+Round 9: shot composition — the title shot is replaced by a third
+distinct gameplay state (alarm-bell + cork-clatter decoy recovery in a
+night-tide round, wardens turning to the noise while the player cools
+in shade), shot 2 is a visibly different SEEN break-the-line escape
+(player bottom-right, red alarm frame, dashed path to the shade target
+pool), fewer/bigger board plates (one merged sight+curiosity chip, no
+per-warden tag wall), and larger characters (player r38, wardens r34).
+Three gameplay shots + grade/almanac proof.
+
 Play: open `game/index.html`. WASD/arrows move, Shift tiptoe, E
 take/bank/pinch lamp, 1-3 tools, mouse+click toss, P/Esc pause, R restart.
 Verify: `node tools/verify.mjs` — bot 384/384, BANK/CARRY/catch tested.

@@ -4,6 +4,8 @@ import {bank,carryOut,BANK_VALUE,CARRY_VALUE} from '../game/src/systems/bankCarr
 import {recover} from '../game/src/systems/recovery.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems/forecast.js';
 import {makeWarden,wardenChip,wardenTag,chipWorthy,curiosityLine,TRAITS} from '../game/src/actors/warden.js';
+import {makePlayer} from '../game/src/actors/player.js';
+import {sceneBadge} from '../game/src/hud/badges.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
 import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
@@ -28,5 +30,6 @@ const chipOk=wardenChip(mara)==='MARA HUNTING 76% · sight 196px · looks away i
 updateSuspicion(mara,0,0.5,false);
 const waryOk=waryLabel(76,3.4)==='NEAR MISS cools 76%→18% · 3.4s'&&mara.timer<2.0;
 const sb1=shadeBand(42.8),sb2=shadeBand(44.8),shadeOk=sb2.x!==sb1.x&&sb1.width===230&&LEVELS===12*32&&MEDALS===384*3;
-console.log(JSON.stringify({rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
-if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk)process.exit(1);
+const shotOk=sceneBadge(2).text.includes('BREAK THE LINE')&&sceneBadge(4).text.includes('CLATTER')&&makePlayer(0,0).r===38&&mara.r===34;
+console.log(JSON.stringify({shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
+if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk)process.exit(1);
