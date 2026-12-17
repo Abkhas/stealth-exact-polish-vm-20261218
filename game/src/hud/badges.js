@@ -4,5 +4,5 @@
 export function sceneBadge(shot){
   if(shot===2) return {text:'SEEN — BREAK THE LINE',fill:'#4a1118',col:'#ffb3ba'};
   if(shot===4) return {text:'CLATTER! WARY cools 45%→18%',fill:'#241a10',col:'#a9f2ae'};
-  return {text:'NEAR MISS cools 76%→18% · 3.4s',fill:'#241a10',col:'#a9f2ae'};
+  return {text:'BELL-SCENT LIES · cools 76%→18%',fill:'#241a10',col:'#a9f2ae'};
 }

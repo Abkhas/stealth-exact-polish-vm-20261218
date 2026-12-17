@@ -6,7 +6,10 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
-Round 12: one guard-behavior forecast plate on the board
+Round 16: warm place dressing (painted pale floor, rugs, bunting,
+hearth), bell-scent trail headline bigger with owl searching the
+wrong stall, rail/HUD numbers cut, footer is a priced TRICKS panel
+(cork/lint/pick/pinch-lamp). Round 12: one guard-behavior forecast plate on the board
 (next turn + looks-away/forgets + seen% after), NEXT MOVE cost text
 cut, plate count stays low. Round 11: board plates cut to hunting/seen/searching wardens only
 (VESK/ODILE plates dropped), saturated cone contrast with sweep

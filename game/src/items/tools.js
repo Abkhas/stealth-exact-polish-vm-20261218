@@ -1,1 +1,1 @@
-export const TOOLS=[{name:'Cork',price:25,count:2,fn:'Toss it: the clatter draws a warden.'},{name:'Lint',price:150,count:1,fn:'Smoke veil: break a seen line.'},{name:'Pick',price:75,count:1,fn:'Hold E: open the seal cage.'}];
+export const TOOLS=[{name:'Cork',price:25,count:2,fn:'Toss it: the clatter draws a warden.'},{name:'Lint',price:150,count:1,fn:'Smoke veil: break a seen line.'},{name:'Pick',price:75,count:1,fn:'Hold E: open the seal cage.'},{name:'Pinch lamp',price:0,count:9,fn:'Hold E: snuff a lamp, make shade.'}];
