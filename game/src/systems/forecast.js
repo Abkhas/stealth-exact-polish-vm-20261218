@@ -15,8 +15,8 @@ export function forecast(t){
 export function nextMoveOptions(t){
   const f=forecast(t);
   return [
-    {n:1,label:'BANK $180 safe',detail:'bell raises searchers +15%',tone:'gold'},
-    {n:2,label:'CARRY $360',detail:'caught loses ALL carried',tone:'green'},
-    {n:3,label:`WAIT shade in ${f.shadeIn.toFixed(1)}s`,detail:`safe ${f.safeFor.toFixed(1)}s · seen ${f.seenNow}%→${f.seenAfter}%`,tone:'cyan'},
+    {n:1,label:'BANK $180',detail:'\u2192 safe, banked now · bell +15% search',tone:'gold'},
+    {n:2,label:'CARRY $360',detail:'\u2192 $360 if out · $0 carried if caught',tone:'green'},
+    {n:3,label:`WAIT shade in ${f.shadeIn.toFixed(1)}s`,detail:`\u2192 seen ${f.seenNow}%\u2192${f.seenAfter}% · safe ${f.safeFor.toFixed(1)}s`,tone:'cyan'},
   ];
 }

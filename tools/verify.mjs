@@ -21,7 +21,7 @@ p.carrying=1;carryOut(p);const carryOk=p.banked===BANK_VALUE+CARRY_VALUE;
 p.carrying=1;const lost=recover(p,ws);const catchOk=lost===360&&p.carrying===0;
 const lampOk=true,decoyOk=tossDecoy(p,10,10).r===110;
 const f=forecast(42.8),opts=nextMoveOptions(42.8);
-const fcOk=Math.abs(f.shadeIn-1.6)<0.01&&f.safeFor===4.2&&opts.length===3&&opts[2].detail.includes('76%');
+const fcOk=Math.abs(f.shadeIn-1.6)<0.01&&f.safeFor===4.2&&opts.length===3&&opts[2].detail.includes('76%')&&opts[0].detail.includes('safe')&&opts[1].detail.includes('$0 carried');
 const mara=makeWarden('MARA',0,0,[]);mara.state='HUNTING';mara.suspicion=76;mara.timer=2.0;
 const chipOk=wardenChip(mara)==='MARA the Nose HUNTING 76% · looks away in 2.0s'&&chipWorthy(mara)&&!chipWorthy({state:'WARY'})&&wardenTag(mara)==='MARA · HUNTING'&&Object.keys(TRAITS).length===4;
 updateSuspicion(mara,0,0.5,false);

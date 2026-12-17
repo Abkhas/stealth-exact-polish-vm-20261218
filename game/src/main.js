@@ -45,7 +45,7 @@ function buildWalls(){walls=[];
 }
 buildWalls();
 const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
- for(let r=0;r<3;r++)for(let c=0;c<3;c++)for(let i=0;i<5;i++)
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++)for(let i=0;i<2;i++)
   props.push({x:PX+CW*c+20+rnd()*(CW-84),y:PY+CH*r+40+rnd()*(CH-88),w:38+rnd()*40,h:24+rnd()*20,k:Math.floor(rnd()*20)});}
 // Round 2 detailed props: shelves with ledger spines, casks with hoops,
 // crates with cross-bracing, rope coils, desks with paper. No flat confetti.
@@ -79,11 +79,11 @@ function plate(a,b,w,h,fill='#17110b'){x.fillStyle=fill;x.strokeStyle='#8a6d3c';
 function txt(s,a,b,size=13,col='#e9dcbc',align='left',font='Georgia'){x.fillStyle=col;x.font=`${size}px ${font},serif`;x.textAlign=align;x.fillText(s,a,b);}
 function caps(s,a,b,size=11,col='#d8b878',align='left'){txt(s,a,b,size,col,align,'Arial');}
 function drawMaze(){
- x.fillStyle='#7d623c';x.fillRect(PX,PY,PW,PH);
+ x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
-  x.fillStyle=(r+c)%2?'#bb945f':'#caa26c';x.fillRect(rx,ry,CW,CH);
+  x.fillStyle=(r+c)%2?'#dcbc7e':'#e9cf96';x.fillRect(rx,ry,CW,CH);
   x.strokeStyle='rgba(255,240,200,.28)';for(let i=1;i<6;i++){x.beginPath();x.moveTo(rx+CW*i/6,ry);x.lineTo(rx+CW*i/6,ry+CH);x.stroke();x.beginPath();x.moveTo(rx,ry+CH*i/6);x.lineTo(rx+CW,ry+CH*i/6);x.stroke();}
-  x.fillStyle='rgba(128,86,92,.48)';x.fillRect(rx+CW*.3,ry+CH*.55,CW*.4,CH*.3);
+  x.fillStyle='rgba(128,86,92,.30)';x.fillRect(rx+CW*.3,ry+CH*.55,CW*.4,CH*.3);
   x.strokeStyle='rgba(216,184,120,.55)';x.strokeRect(rx+CW*.3,ry+CH*.55,CW*.4,CH*.3);
   plate(rx+CW/2-56,ry+10,112,20,'rgba(20,14,8,.72)');caps(ROOMS[r][c],rx+CW/2,ry+24,11,'#f7e8bd','center');}
  props.forEach(drawProp);
@@ -124,12 +124,12 @@ function cone(w){const seen=w.state==='SEEN';x.beginPath();x.moveTo(w.x,w.y);
 function actor(p,col,r,label){x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(p.x,p.y+r*.8,r,r*.35,0,0,7);x.fill();
  x.fillStyle=col;x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill();
  x.strokeStyle='#fff';x.lineWidth=4;x.stroke();
- x.fillStyle='#ffe9a8';x.beginPath();x.arc(p.x,p.y-r*.25,r*.42,0,7);x.fill();
- x.fillStyle='#241a12';x.beginPath();x.arc(p.x-r*.16,p.y-r*.3,2.6,0,7);x.arc(p.x+r*.16,p.y-r*.3,2.6,0,7);x.fill();}
+ x.fillStyle='#ffe9a8';x.beginPath();x.arc(p.x,p.y-r*.22,r*.56,0,7);x.fill();
+ x.fillStyle='#241a12';x.beginPath();x.arc(p.x-r*.2,p.y-r*.3,3.8,0,7);x.arc(p.x+r*.2,p.y-r*.3,3.8,0,7);x.fill();}
 function drawActors(){
  wardens.forEach((w,i)=>{const p=shot?{x:w.x,y:w.y}:patrolPoint(w.wps,t*.12+i);w.x=p.x;w.y=p.y;
   w.angle=shot===1?.55:shot===2?2.7:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
-  cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||23);
+  cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||29);
   if(chipWorthy(w)){const chip=wardenChip(w),cw=Math.max(250,chip.length*7.6),cx=Math.max(PX+6,Math.min(PX+PW-cw-6,w.x-cw/2));
    const cy=w.y<150?w.y+34:w.y-62;
    plate(cx,cy,cw,30,'rgba(8,5,3,.96)');
@@ -138,10 +138,10 @@ function drawActors(){
   }else{const tag=wardenTag(w),tw=118,tx=Math.max(PX+6,Math.min(PX+PW-tw-6,w.x-tw/2)),ty=w.y-42;
    plate(tx,ty,tw,20,'rgba(20,14,8,.78)');caps(tag,tx+tw/2,ty+14,11,'#f7e8bd','center');}});
  ring(x,player.x,player.y,shot===3?72:96,'rgba(126,231,135,.65)',[6,6]);
- actor(player,'#1f9d4d',26);ring(x,player.x,player.y,30,'#7ee787');
+ actor(player,'#1f9d4d',32);ring(x,player.x,player.y,36,'#7ee787');
  const badge=sceneBadge(shot);
- plate(player.x-118,player.y-86,236,28,badge.fill);caps(badge.text,player.x,player.y-67,13,badge.col,'center');
- if(shot!==3){const sx=Math.min(PX+PW-SPEECH.w-8,wardens[0].x+58),sy=wardens[0].y+74;
+ plate(player.x-154,player.y-98,308,38,badge.fill);x.strokeStyle=badge.col;x.lineWidth=2.4;x.strokeRect(player.x-154,player.y-98,308,38);caps(badge.text,player.x,player.y-73,16.5,badge.col,'center');
+ if(shot!==3){const sx=Math.min(PX+PW-SPEECH.w-8,wardens[0].x+58),sy=wardens[0].y+122;
   plate(sx,sy,SPEECH.w,SPEECH.h,'#f3ead2');txt(speechLine(shot),sx+SPEECH.w/2,sy+16,SPEECH.font,'#241a12','center');}
 }
 function header(){plate(4,4,252,38);txt('⑥',24,31,22,'#ffd98a','center');
@@ -200,7 +200,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
  txt('BANK · CARRY · shade · decoy ✓',250,480,15,'#e9dcbc','center');
  caps('ROUNDS ATLAS — REAL THUMBNAILS',712,84,16,'#ffd98a','center');
  ROUNDS.forEach((r,i)=>{const col=i%3,row=Math.floor(i/3),ax=472+col*168,ay=104+row*118;
-  x.fillStyle=row%2?'#bb945f':'#caa26c';x.fillRect(ax,ay,152,84);
+  x.fillStyle=row%2?'#dcbc7e':'#e9cf96';x.fillRect(ax,ay,152,84);
   x.strokeStyle='#3d2c18';x.lineWidth=3;x.strokeRect(ax,ay,152,84);
   x.strokeStyle='rgba(61,44,24,.8)';x.lineWidth=2;
   x.beginPath();x.moveTo(ax+50,ay);x.lineTo(ax+50,ay+34);x.moveTo(ax+50,ay+52);x.lineTo(ax+50,ay+84);

@@ -9,7 +9,7 @@ export const TRAITS={
   ODILE:{trait:'the Counter',line:'ODILE the Counter: "One ledger short."',rule:'counts loot, notices a theft'},
 };
 export function makeWarden(name,x,y,wps){
-  return {name,x,y,wps,suspicion:0,state:'ON ROUNDS',timer:3.2,angle:0,r:23,wary:0,
+  return {name,x,y,wps,suspicion:0,state:'ON ROUNDS',timer:3.2,angle:0,r:29,wary:0,
     trait:(TRAITS[name]||{}).trait||'the Watch',rule:(TRAITS[name]||{}).rule||''};
 }
 export function wardenChip(w){
