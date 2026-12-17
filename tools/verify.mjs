@@ -3,8 +3,8 @@ import {COVER_KINDS} from '../game/src/world/coverKinds.js';
 import {bank,carryOut,BANK_VALUE,CARRY_VALUE} from '../game/src/systems/bankCarry.js';
 import {recover} from '../game/src/systems/recovery.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems/forecast.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,curiosityLine,TRAITS} from '../game/src/actors/warden.js';
-import {makePlayer} from '../game/src/actors/player.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,curiosityLine,TRAITS,memoryLine,memoryState} from '../game/src/actors/warden.js';
+import {makePlayer,PLAYER_IDENTITY} from '../game/src/actors/player.js';
 import {sceneBadge} from '../game/src/hud/badges.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
@@ -31,5 +31,10 @@ updateSuspicion(mara,0,0.5,false);
 const waryOk=waryLabel(76,3.4)==='NEAR MISS cools 76%→18% · 3.4s'&&mara.timer<2.0;
 const sb1=shadeBand(42.8),sb2=shadeBand(44.8),shadeOk=sb2.x!==sb1.x&&sb1.width===230&&LEVELS===12*32&&MEDALS===384*3;
 const shotOk=sceneBadge(2).text.includes('BREAK THE LINE')&&sceneBadge(4).text.includes('CLATTER')&&makePlayer(0,0).r===38&&mara.r===34;
-console.log(JSON.stringify({shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
-if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk)process.exit(1);
+const toll=makeWarden('TOLL',0,0,[]);toll.state='SEARCHING';toll.suspicion=45;
+const vesk=makeWarden('VESK',0,0,[]);vesk.state='WARY';vesk.suspicion=18;
+const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name==='PIP'
+ &&memoryState(mara)==='remembers you'&&memoryState(toll)==='losing interest'
+ &&memoryLine(vesk)==='VESK curious, cooling \u00b7 18%';
+console.log(JSON.stringify({shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
+if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk)process.exit(1);

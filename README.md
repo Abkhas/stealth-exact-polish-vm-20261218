@@ -4,7 +4,12 @@
 [![rank](https://make.fun/badge/best-stealth-game-20261216-1200/Abkhas/stealth-exact-polish-vm-20261218/rank.svg)](https://make.fun/c/best-stealth-game-20261216-1200)
 [![reward](https://make.fun/badge/best-stealth-game-20261216-1200/Abkhas/stealth-exact-polish-vm-20261218/reward.svg)](https://make.fun/c/best-stealth-game-20261216-1200)
 
-**Bank the bell. Carry the tide. Mind the wardens.**
+**PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
+
+Round 10: signature identity — PIP (big ears, tail, gold bell, ledger
+satchel) vs owl wardens (tufts, eye discs, beaks), guard memory states
+named on the board (remembers you / losing interest / curious, cooling),
+NEXT MOVE + rail + footer text cut, cleaner cream floor contrast.
 
 A top-down stealth game in a moonlit bellwatch customs house: 12 named
 rounds × 32 variants = 384 levels, 1,152 medals, 20 cover kinds,

@@ -21,8 +21,8 @@ export function shadeDrift(t){
 export function nextMoveOptions(t){
   const f=forecast(t);
   return [
-    {n:1,label:'BANK $180',detail:'\u2192 safe, banked now · bell +15% search',tone:'gold'},
-    {n:2,label:'CARRY $360',detail:'\u2192 $360 if out · $0 carried if caught',tone:'green'},
-    {n:3,label:`WAIT shade in ${f.shadeIn.toFixed(1)}s`,detail:`\u2192 seen ${f.seenNow}%\u2192${f.seenAfter}% · safe ${f.safeFor.toFixed(1)}s`,tone:'cyan'},
+    {n:1,label:'BANK $180',detail:'\u2192 safe now \u00b7 bell +15%',tone:'gold'},
+    {n:2,label:'CARRY $360',detail:'\u2192 $360 out \u00b7 $0 carried if caught',tone:'green'},
+    {n:3,label:`WAIT shade in ${f.shadeIn.toFixed(1)}s`,detail:`\u2192 seen ${f.seenNow}%\u2192${f.seenAfter}% \u00b7 safe ${f.safeFor.toFixed(1)}s`,tone:'cyan'},
   ];
 }

@@ -25,3 +25,10 @@ export function curiosityLine(w){
 }
 export function wardenTag(w){return `${w.name} · sight ${w.sight}px · ${Math.round(w.suspicion)}%`;}
 export function chipWorthy(w){return w.state==='HUNTING'||w.state==='SEEN';}
+// Round 10: guard MEMORY states named on the board (VM55 tell) —
+// remembers you / losing interest / curious, cooling / on rounds.
+export function memoryState(w){
+  return w.state==='SEEN'||w.state==='HUNTING'?'remembers you':
+    w.state==='SEARCHING'?'losing interest':
+    w.state==='WARY'?'curious, cooling':'on rounds';}
+export function memoryLine(w){return `${w.name} ${memoryState(w)} \u00b7 ${Math.round(w.suspicion)}%`;}

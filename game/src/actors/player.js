@@ -1,5 +1,7 @@
-// Round 2: player body 2x with a white+green outline ring so the thief
-// is findable at 192px; wary carries the near-miss decay state.
+// Round 10: signature character — PIP the bell-mouse: big round ears,
+// long tail, green cloak, gold bell at the neck, ledger satchel.
+// Silhouette reads at 192px against the owl wardens.
+export const PLAYER_IDENTITY='PIP the bell-mouse';
 export function makePlayer(x,y){
-  return {x,y,r:38,sneak:false,carrying:0,banked:0,caught:0,wary:76,waryTimer:3.4};
+  return {x,y,r:38,name:'PIP',species:'bell-mouse',sneak:false,carrying:0,banked:0,caught:0,wary:76,waryTimer:3.4};
 }
