@@ -1,6 +1,12 @@
-// Round 2: prediction, not state. The bell/shade forecast drives the
-// numbered NEXT MOVE panel: when shade arrives, how long it stays safe,
-// and the exact seen% before and after waiting.
+// Round 3: the tide-shade is a real moving cover band, not a label.
+// shadeBand(t) gives its animated position across the board; the
+// forecast drives the numbered NEXT MOVE panel: when shade arrives,
+// how long it stays safe, exact seen% before and after waiting.
+export function shadeBand(t,boardW=826){
+  const cycle=14,ph=(((t+3.15)%cycle)+cycle)%cycle; // cover: band edge just short of player, arrives in 1.6s
+  const x=-260+(ph/cycle)*(boardW+520); // sweeps left to right
+  return {x,width:230,phase:ph,inside:(px)=>px>x&&px<x+230};
+}
 export function forecast(t){
   const ph=(((t+11.6)%14)+14)%14; // cover moment: shade arrives in 1.6s
   if(ph<5) return {label:'BELL MASKS',left:5-ph,shadeIn:0,safeFor:5-ph,seenNow:76,seenAfter:12};

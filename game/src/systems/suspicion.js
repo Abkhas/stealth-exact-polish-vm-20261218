@@ -9,5 +9,5 @@ export function updateSuspicion(w,vis,dt,lit){
   return w;
 }
 export function waryLabel(pct,timer){
-  return `WARY ${Math.round(pct)}% · cools in ${timer.toFixed(1)}s`;
+  return `NEAR MISS cools ${Math.round(pct)}%→18% · ${timer.toFixed(1)}s`;
 }

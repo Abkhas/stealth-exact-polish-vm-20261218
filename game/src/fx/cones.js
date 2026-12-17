@@ -4,7 +4,7 @@
 export const CONE_HALF_ANGLE=0.30;
 export const CONE_RANGE=205;
 export function coneColor(seen){
-  return seen?'rgba(255,38,52,.46)':'rgba(255,158,32,.34)';
+  return seen?'rgba(255,38,52,.44)':'rgba(255,140,20,.30)';
 }
 export function coneEdge(seen){
   return seen?'rgba(255,235,238,.98)':'rgba(255,246,220,.95)';

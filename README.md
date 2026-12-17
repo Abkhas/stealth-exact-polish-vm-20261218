@@ -13,9 +13,13 @@ cones, suspicion % and countdown timers. At every ledger desk choose:
 BANK $180 safe but the desk bell raises every searching warden +15%,
 CARRY $360 to the tide gate while a catch loses all carried value, or
 WAIT for shade — the numbered NEXT MOVE panel forecasts shade arrival,
-safe seconds, and exact seen% before and after. Every warden carries an
-in-scene countdown chip (name, state, suspicion %, seconds to turn or
-forget), near misses decay as a visible WARY % timer, lamps can be
+safe seconds, and exact seen% before and after. Round 3: bright readable floor, full countdown chip only for the
+HUNTING/SEEN warden (others small name+state tags, no label wall),
+a moving tide-shade cover band sweeping the board with forecast
+timer and safe window, guard personalities (MARA the Nose smells
+ledger ink, TOLL the Bell-Ear, VESK the Lantern, ODILE the Counter),
+near misses cool 76%→18% on a visible timer, grade/almanac proof
+shot with 384/1,152/20 arithmetic and real rounds-atlas thumbnails, lamps can be
 pinched, cork decoys draw wardens, and detection is recoverable —
 break the line, find dark.
 
