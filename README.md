@@ -13,7 +13,7 @@ cones, suspicion % and countdown timers. At every ledger desk choose:
 BANK $180 safe but the desk bell raises every searching warden +15%,
 CARRY $360 to the tide gate while a catch loses all carried value, or
 WAIT for shade — the numbered NEXT MOVE panel forecasts shade arrival,
-safe seconds, and exact seen% before and after. Round 5: VM55-bright floor, fewer cover props, larger faces, near-miss cools badge larger than speech, expected outcome on every NEXT MOVE option (BANK safe+bell, CARRY value-at-risk, WAIT seen% drop). Round 3: bright readable floor, full countdown chip only for the
+safe seconds, and exact seen% before and after. Round 6: bell-foundry / market-stalls scene identity — cobble market floor, striped stall awnings, giant foundry bells, anvils and cask stacks instead of an office grid; player visibly inside a labelled HIDDEN IN SHADE pool (seen 9%) with a dashed EXIT ROUTE arrow to the tide gate on the cover; room plates, warden tags and speech dropped from the cover (chip + badge only). Round 5: VM55-bright floor, larger faces, near-miss cools badge, expected outcome on every NEXT MOVE option (BANK safe+bell, CARRY value-at-risk, WAIT seen% drop). Round 3: bright readable floor, full countdown chip only for the
 HUNTING/SEEN warden (others small name+state tags, no label wall),
 a moving tide-shade cover band sweeping the board with forecast
 timer and safe window, guard personalities (MARA the Nose smells

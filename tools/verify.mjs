@@ -6,6 +6,7 @@ import {forecast,nextMoveOptions,shadeBand} from '../game/src/systems/forecast.j
 import {makeWarden,wardenChip,wardenTag,chipWorthy,TRAITS} from '../game/src/actors/warden.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
+import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
 // BFS on 3x3 room grid with door gaps: every variant reachable start->gate
 function reachable(seed){const seen=new Set(['0,2']),q=[[0,2]];
  while(q.length){const[c,r]=q.pop();for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1]]){
@@ -27,5 +28,5 @@ const chipOk=wardenChip(mara)==='MARA the Nose HUNTING 76% · looks away in 2.0s
 updateSuspicion(mara,0,0.5,false);
 const waryOk=waryLabel(76,3.4)==='NEAR MISS cools 76%→18% · 3.4s'&&mara.timer<2.0;
 const sb1=shadeBand(42.8),sb2=shadeBand(44.8),shadeOk=sb2.x!==sb1.x&&sb1.width===230&&LEVELS===12*32&&MEDALS===384*3;
-console.log(JSON.stringify({rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length},null,1));
-if(ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk)process.exit(1);
+console.log(JSON.stringify({rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,sceneIdentity:SCENE_IDENTITY,foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
+if(SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk)process.exit(1);
