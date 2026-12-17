@@ -23,6 +23,12 @@ shot with 384/1,152/20 arithmetic and real rounds-atlas thumbnails, lamps can be
 pinched, cork decoys draw wardens, and detection is recoverable —
 break the line, find dark.
 
+Round 7: light sepia HUD — header, rail, NEXT MOVE and footer panels
+lightened from black to sepia with dark ink; rail cut to 384 + state +
+shade + wardens (forecast numbers live once, on NEXT MOVE); shade-drift
+forecast on the pool plate ('plan: shade turns east in 3.4s') with east
+chevrons so the cover re-plans like drifting steam.
+
 Play: open `game/index.html`. WASD/arrows move, Shift tiptoe, E
 take/bank/pinch lamp, 1-3 tools, mouse+click toss, P/Esc pause, R restart.
 Verify: `node tools/verify.mjs` — bot 384/384, BANK/CARRY/catch tested.

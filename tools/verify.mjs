@@ -2,7 +2,7 @@ import {ROUNDS,LEVELS,MEDALS} from '../game/src/state/campaign.js';
 import {COVER_KINDS} from '../game/src/world/coverKinds.js';
 import {bank,carryOut,BANK_VALUE,CARRY_VALUE} from '../game/src/systems/bankCarry.js';
 import {recover} from '../game/src/systems/recovery.js';
-import {forecast,nextMoveOptions,shadeBand} from '../game/src/systems/forecast.js';
+import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems/forecast.js';
 import {makeWarden,wardenChip,wardenTag,chipWorthy,TRAITS} from '../game/src/actors/warden.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
@@ -28,5 +28,5 @@ const chipOk=wardenChip(mara)==='MARA the Nose HUNTING 76% · looks away in 2.0s
 updateSuspicion(mara,0,0.5,false);
 const waryOk=waryLabel(76,3.4)==='NEAR MISS cools 76%→18% · 3.4s'&&mara.timer<2.0;
 const sb1=shadeBand(42.8),sb2=shadeBand(44.8),shadeOk=sb2.x!==sb1.x&&sb1.width===230&&LEVELS===12*32&&MEDALS===384*3;
-console.log(JSON.stringify({rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,sceneIdentity:SCENE_IDENTITY,foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
-if(SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk)process.exit(1);
+console.log(JSON.stringify({rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
+if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk)process.exit(1);

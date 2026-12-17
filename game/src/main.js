@@ -7,11 +7,11 @@ import {makePlayer} from './actors/player.js';
 import {makeWarden,wardenChip,wardenTag,chipWorthy} from './actors/warden.js';
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
-import {forecast,nextMoveOptions,shadeBand} from './systems/forecast.js';
+import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
 import {sceneBadge} from './hud/badges.js';
 import {speechLine,SPEECH} from './hud/speech.js';
-import {railWardenLine,railWardenState} from './hud/rail.js';
+import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
 import {cartX} from './systems/cart.js';
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
@@ -171,47 +171,49 @@ function drawActors(){
  actor(player,'#1f9d4d',32);ring(x,player.x,player.y,36,'#7ee787');
  const badge=sceneBadge(shot);
  plate(player.x-154,player.y-98,308,38,badge.fill);x.strokeStyle=badge.col;x.lineWidth=2.4;x.strokeRect(player.x-154,player.y-98,308,38);caps(badge.text,player.x,player.y-73,16.5,badge.col,'center');
- plate(player.x-118,player.y+54,236,36,'rgba(10,38,18,.97)');
- x.strokeStyle='#a9f2ae';x.lineWidth=2.6;x.strokeRect(player.x-118,player.y+54,236,36);
- caps('HIDDEN IN SHADE \u00b7 seen 9%',player.x,player.y+78,17,'#c9ffb0','center');
+ // r7: pool plate carries the drift forecast (steam-style re-plan)
+ for(let i=0;i<3;i++){const ax=player.x+72+i*24,ay=player.y-34;
+  x.strokeStyle='#eaffb8';x.lineWidth=5;x.beginPath();x.moveTo(ax,ay-13);x.lineTo(ax+18,ay);x.lineTo(ax,ay+13);x.stroke();}
+ plate(player.x-170,player.y+54,340,54,'rgba(10,38,18,.97)');
+ x.strokeStyle='#a9f2ae';x.lineWidth=2.6;x.strokeRect(player.x-170,player.y+54,340,54);
+ caps('HIDDEN IN SHADE \u00b7 seen 9%',player.x,player.y+77,17,'#c9ffb0','center');
+ caps(shadeDrift(t).plan+' \u2192',player.x,player.y+99,15,'#eaffb8','center');
  if(shot===2){const sx=Math.min(PX+PW-SPEECH.w-8,wardens[0].x+58),sy=wardens[0].y+122;
   plate(sx,sy,SPEECH.w,SPEECH.h,'#f3ead2');txt(speechLine(shot),sx+SPEECH.w/2,sy+16,SPEECH.font,'#241a12','center');}
 }
-function header(){plate(4,4,252,38);txt('⑥',24,31,22,'#ffd98a','center');
- txt(ROUNDS[round][0],44,22,17,'#f3ead2');caps('HIDE IN SHADE \u00b7 EXIT \u2192',44,37,11,'#a9f2ae');
- plate(262,4,300,38);caps('ALARM',274,20,11);x.fillStyle='#332619';x.fillRect(274,25,170,9);
- x.fillStyle=shot===2?'#ff5a6a':'#7ee787';x.fillRect(274,25,170*(shot===2?.96:.76),9);
- txt((shot===2?'100% SEEN':'76% HUNTING'),550,31,17,shot===2?'#ff8a94':'#ffd98a','right','Arial');
- plate(568,4,262,38);txt(clock(t),582,32,25,'#fff2cf','left','Arial');txt('$'+player.banked,818,32,22,'#ffd98a','right','Arial');}
-function rail(){const rx=836;plate(rx,4,184,632);
- caps('BELLWATCH',rx+92,30,16,'#ffd98a','center');
- txt('384',rx+92,78,48,'#fff2cf','center','Arial');caps('LEVELS · 12×32',rx+92,100,13,'#d8b878','center');
- caps('1,152 MEDALS · 20 KINDS',rx+92,122,13,'#e9dcbc','center');
- x.strokeStyle='#8a6d3c';x.beginPath();x.moveTo(rx+12,134);x.lineTo(rx+172,134);x.stroke();
- caps(shot===2?'! SEEN':'? HUNTING',rx+92,166,26,shot===2?'#ff8a94':'#ffd98a','center');
- caps(shot===2?'cools 76%→18% · 3.4s':'cools 76%→18% · 3.4s',rx+92,194,13,'#a9f2ae','center');
- const f=forecast(t);
- caps('TIDE SHADE \u2192',rx+92,228,15,'#d8f79a','center');
- txt(`in ${f.shadeIn.toFixed(1)}s · safe ${f.safeFor.toFixed(1)}s`,rx+92,252,15,'#e9dcbc','center');
- txt(`seen ${f.seenNow}% → ${f.seenAfter}%`,rx+92,276,16,'#a9f2ae','center','Arial');
- caps('WARDENS',rx+14,312,15);
- wardens.forEach((w,i)=>{const wy=340+i*52;
-  txt(w.name,rx+12,wy,16,'#f3ead2');txt(railWardenLine(w),rx+172,wy,13,'#ffd98a','right','Arial');
-  caps(railWardenState(w),rx+12,wy+20,12,w.state==='SEEN'?'#ff8a94':'#cbb98d');});
- caps(`ROUNDS ${round+1}/12 · LEDGER 1/3`,rx+92,566,13,'#e9dcbc','center');
- txt('Bell masks · shade covers',rx+92,596,14,'#cbb98d','center');}
-function nextMove(){plate(16,PY+PH-128,590,116,'rgba(10,6,4,.96)');
- x.strokeStyle='#ffd98a';x.lineWidth=2;x.strokeRect(16,PY+PH-128,590,116);
- txt(HEADLINE,30,PY+PH-104,20,'#fff2cf','left','Arial');
- caps(NEXT_MOVE_TITLE,30,PY+PH-84,12,'#d8b878');
+function header(){plate(4,4,252,38,SEPIA.panel);txt('⑥',24,31,22,'#7a4d00','center');
+ txt(ROUNDS[round][0],44,22,17,SEPIA.ink);caps('HIDE IN SHADE · EXIT →',44,37,11,'#0f5c28');
+ plate(262,4,300,38,SEPIA.panel);caps('ALARM',274,20,11,SEPIA.muted);x.fillStyle='#c9b183';x.fillRect(274,25,170,9);
+ x.fillStyle=shot===2?'#c81e2e':'#1f8a44';x.fillRect(274,25,170*(shot===2?.96:.76),9);
+ txt((shot===2?'100% SEEN':'76% HUNTING'),550,31,17,shot===2?'#c81e2e':'#7a4d00','right','Arial');
+ plate(568,4,262,38,SEPIA.panel);txt(clock(t),582,32,25,SEPIA.ink,'left','Arial');txt('$'+player.banked,818,32,22,'#7a4d00','right','Arial');}
+function rail(){const rx=836;plate(rx,4,184,632,SEPIA.panel);
+ caps('BELLWATCH',rx+92,34,17,'#7a4d00','center');
+ txt('384',rx+92,92,54,SEPIA.ink,'center','Arial');caps('LEVELS · 12×32',rx+92,118,14,SEPIA.muted,'center');
+ caps('1,152 MEDALS · 20 KINDS',rx+92,142,13,SEPIA.ink,'center');
+ x.strokeStyle=SEPIA.line;x.lineWidth=2;x.beginPath();x.moveTo(rx+12,158);x.lineTo(rx+172,158);x.stroke();
+ caps(shot===2?'! SEEN':'? HUNTING',rx+92,200,28,shot===2?'#c81e2e':'#7a4d00','center');
+ caps('cools 76%→18% · 3.4s',rx+92,230,14,'#0f5c28','center');
+ plate(rx+10,248,164,62,'#173d22');x.strokeStyle='#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+10,248,164,62);
+ caps('IN SHADE',rx+92,276,19,'#c9ffb0','center');
+ caps('seen 9% · turns east →',rx+92,300,13,'#eaffb8','center');
+ caps('WARDENS',rx+14,344,15,SEPIA.muted);
+ wardens.forEach((w,i)=>{const wy=376+i*62;
+  txt(w.name,rx+12,wy,17,SEPIA.ink);txt(railWardenLine(w),rx+172,wy,13,'#7a4d00','right','Arial');
+  caps(railWardenState(w),rx+12,wy+22,13,w.state==='SEEN'?'#c81e2e':SEPIA.muted);});
+ caps(`ROUNDS ${round+1}/12`,rx+92,612,14,SEPIA.muted,'center');}
+function nextMove(){plate(16,PY+PH-128,590,116,'rgba(238,217,174,.97)');
+ x.strokeStyle='#7a4d00';x.lineWidth=2.4;x.strokeRect(16,PY+PH-128,590,116);
+ txt(HEADLINE,30,PY+PH-104,20,SEPIA.ink,'left','Arial');
+ caps(NEXT_MOVE_TITLE,30,PY+PH-84,12,SEPIA.muted);
  nextMoveOptions(t).forEach((opt,i)=>{
   txt(nextMoveLine(opt),30,PY+PH-62+i*21,17,NEXT_MOVE_TONES[opt.tone]);});}
-function footer(){plate(4,590,826,46);
- TOOLS.forEach((tool,i)=>{const fx=12+i*104;plate(fx,596,96,34,i?'#17110b':'#2b2015');
-  txt(`${tool.name} ×${tool.count}`,fx+48,612,14,'#f3ead2','center');caps('-$'+tool.price,fx+48,627,11,'#cbb98d','center');});
- txt('WASD walk · Shift tiptoe · E take/bank',338,612,14,'#e9dcbc');
- txt('1-3 tools · click toss cork · E pinch lamp',338,630,13,'#cbb98d');
- txt(player.sneak?'SNEAKING':'WALKING',818,622,16,'#a9f2ae','right','Arial');}
+function footer(){plate(4,590,826,46,SEPIA.panel);
+ TOOLS.forEach((tool,i)=>{const fx=12+i*104;plate(fx,596,96,34,i?SEPIA.panelSoft:'#f7ead0');
+  txt(`${tool.name} ×${tool.count}`,fx+48,612,14,SEPIA.ink,'center');caps('-$'+tool.price,fx+48,627,11,SEPIA.muted,'center');});
+ txt('WASD walk · Shift tiptoe · E take/bank',338,612,14,SEPIA.ink);
+ txt('1-3 tools · click toss cork · E pinch lamp',338,630,13,SEPIA.muted);
+ txt(player.sneak?'SNEAKING':'WALKING',818,622,16,'#0f5c28','right','Arial');}
 function title(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);drawMaze();x.fillStyle='rgba(6,4,3,.88)';x.fillRect(0,0,1024,640);
  caps('A NIGHT IN THE BELLWATCH CUSTOMS HOUSE',512,92,15,'#d8b878','center');
  txt('BELLWATCH',512,188,92,'#e8c87e','center');txt('LEDGER',512,262,64,'#f3ead2','center');

@@ -12,6 +12,12 @@ export function forecast(t){
   if(ph<5) return {label:'BELL MASKS',left:5-ph,shadeIn:0,safeFor:5-ph,seenNow:76,seenAfter:12};
   return {label:'SHADE IN',left:14-ph,shadeIn:14-ph,safeFor:4.2,seenNow:76,seenAfter:9};
 }
+// Round 7: wind-like shade drift forecast, shown on the pool plate so
+// the cover re-plans like VM55 steam: which way the shade turns, when.
+export function shadeDrift(t){
+  const turnsIn=(((46.2-t)%7)+7)%7; // cover moment: turns east in 3.4s
+  return {dir:'east',turnsIn,plan:`plan: shade turns east in ${turnsIn.toFixed(1)}s`};
+}
 export function nextMoveOptions(t){
   const f=forecast(t);
   return [
