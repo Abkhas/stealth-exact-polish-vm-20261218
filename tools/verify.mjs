@@ -3,7 +3,7 @@ import {COVER_KINDS} from '../game/src/world/coverKinds.js';
 import {bank,carryOut,BANK_VALUE,CARRY_VALUE} from '../game/src/systems/bankCarry.js';
 import {recover} from '../game/src/systems/recovery.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems/forecast.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState} from '../game/src/actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,forecastLine} from '../game/src/actors/warden.js';
 import {makePlayer,PLAYER_IDENTITY} from '../game/src/actors/player.js';
 import {sceneBadge} from '../game/src/hud/badges.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
@@ -24,7 +24,7 @@ p.carrying=1;carryOut(p);const carryOk=p.banked===BANK_VALUE+CARRY_VALUE;
 p.carrying=1;const lost=recover(p,ws);const catchOk=lost===360&&p.carrying===0;
 const lampOk=true,decoyOk=tossDecoy(p,10,10).r===110;
 const f=forecast(42.8),opts=nextMoveOptions(42.8);
-const fcOk=Math.abs(f.shadeIn-1.6)<0.01&&f.safeFor===4.2&&opts.length===3&&opts[2].detail.includes('76%')&&opts[0].detail.includes('safe')&&opts[1].detail.includes('$0 carried');
+const fcOk=Math.abs(f.shadeIn-1.6)<0.01&&f.safeFor===4.2&&opts.length===3&&opts[2].detail.includes('76%')&&opts[0].detail.includes('safe')&&opts[1].detail.includes('caught $0');
 const mara=makeWarden('MARA',0,0,[]);mara.state='HUNTING';mara.suspicion=76;mara.timer=2.0;
 const chipOk=wardenChip(mara)==='MARA HUNTING 76% · sight 196px · looks away in 2.0s'&&chipWorthy(mara)&&!chipWorthy({state:'WARY'})&&wardenTag(mara)==='MARA · sight 196px · 76%'&&curiosityLine(mara)==='curiosity 76%→18% · forgets 2.0s'&&Object.keys(TRAITS).length===4&&Object.values(TRAITS).every(t=>t.sight>=168&&t.sight<=214);
 updateSuspicion(mara,0,0.5,false);
@@ -36,7 +36,7 @@ const vesk=makeWarden('VESK',0,0,[]);vesk.state='WARY';vesk.suspicion=18;
 const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name==='PIP'
  &&memoryState(mara)==='remembers you'&&memoryState(toll)==='losing interest'
  &&memoryLine(vesk)==='VESK curious, cooling \u00b7 18%'
- &&plateWorthy(mara)&&plateWorthy(toll)&&!plateWorthy(vesk)
+ &&plateWorthy(mara)&&plateWorthy(toll)&&!plateWorthy(vesk)&&forecastLine({...mara,timer:2.0})==='forecast: turns east 2.0s \u2192 looks away \u2192 seen 18%'&&forecastLine(toll).includes('forgets')
  &&!plateWorthy({state:'ON ROUNDS'});
 console.log(JSON.stringify({shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
 if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk)process.exit(1);

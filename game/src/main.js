@@ -4,7 +4,7 @@ import {rayHit, } from './world/raycast.js';
 import {patrolPoint} from './world/patrol.js';
 import {lightAt} from './world/lightMap.js';
 import {makePlayer} from './actors/player.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState} from './actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,forecastLine} from './actors/warden.js';
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
@@ -271,18 +271,18 @@ function drawActors(){
   cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||34,'owl');
   // r9 fewer/bigger plates: ONE merged sight+curiosity chip for the
   // hunting/seen warden, no per-warden tag wall (rail carries sight px)
-  if(chipWorthy(w)){const chip=memoryLine(w)+' \u00b7 sight '+w.sight+'px',cw=Math.max(400,chip.length*9.6),cx=Math.max(PX+6,Math.min(PX+PW-cw-6,w.x-cw/2+(shot===2?56:0)));
+  if(chipWorthy(w)){const chip=memoryLine(w)+' \u00b7 sight '+w.sight+'px',cw=Math.max(520,chip.length*9.6),cx=Math.max(PX+6,Math.min(PX+PW-cw-6,w.x-cw/2+(shot===2?56:0)));
    const cy=w.y<190?w.y+58:w.y-118;
    plate(cx,cy,cw,62,'rgba(8,5,3,.96)');
    x.strokeStyle=w.state==='SEEN'?'#ff5a6a':'#ffd98a';x.lineWidth=2.8;x.strokeRect(cx,cy,cw,62);
    caps(chip,cx+cw/2,cy+25,17,w.state==='SEEN'?'#ffb3ba':'#ffe9a8','center');
-   caps(curiosityLine(w)+' \u00b7 looks away '+w.timer.toFixed(1)+'s',cx+cw/2,cy+50,15.5,'#a9f2ae','center');
-  }else if(plateWorthy(w)){ // r11: SEARCHING only — VESK/ODILE plates dropped
-   const ml=memoryLine(w),mw=Math.max(258,ml.length*9.4),mx=Math.max(PX+6,Math.min(PX+PW-mw-6,w.x-mw/2));
-   const my=w.y<170?w.y+56:w.y-92;
-   plate(mx,my,mw,38,'rgba(8,5,3,.94)');
-   x.strokeStyle=w.state==='SEARCHING'?'#ffb35c':'#c9a75e';x.lineWidth=2.4;x.strokeRect(mx,my,mw,38);
-   caps(ml,mx+mw/2,my+25,16,w.state==='SEARCHING'?'#ffd9a0':'#f3ead2','center');}});
+   caps(forecastLine(w),cx+cw/2,cy+50,16.5,'#a9f2ae','center'); // r12 one forecast plate
+  }else if(plateWorthy(w)&&(shot===4||!shot)){ // r12: searching forecast only where it doesn't collide — VESK/ODILE plates dropped
+   const ml=memoryLine(w),mw=Math.max(430,ml.length*9.4),mx=Math.max(PX+6,Math.min(PX+PW-mw-6,w.x-mw/2));
+   const my=w.y<170?w.y+56:w.y-112;
+   plate(mx,my,mw,58,'rgba(8,5,3,.94)');
+   x.strokeStyle=w.state==='SEARCHING'?'#ffb35c':'#c9a75e';x.lineWidth=2.4;x.strokeRect(mx,my,mw,58);
+   caps(ml,mx+mw/2,my+23,16,'#ffd9a0','center');caps(forecastLine(w),mx+mw/2,my+46,15,'#a9f2ae','center');}});
  ring(x,player.x,player.y,shot===3?72:96,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
  x.lineCap='round';
@@ -327,11 +327,11 @@ function rail(){const rx=888;plate(rx,4,132,632,SEPIA.panel);
   txt(w.name,rx+10,wy,16,SEPIA.ink);txt(Math.round(w.suspicion)+'%',rx+122,wy,14,'#ffd98a','right','Arial');
   caps(memoryState(w),rx+10,wy+20,11.5,w.state==='SEEN'?'#ffb3ba':SEPIA.muted);});
  caps(`ROUNDS ${round+1}/12`,rx+66,612,13,SEPIA.muted,'center');}
-function nextMove(){plate(16,PY+PH-92,512,84,'rgba(74,52,32,.97)');
- x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(16,PY+PH-92,512,84);
- txt(HEADLINE,30,PY+PH-68,18.5,SEPIA.ink,'left','Arial');
+function nextMove(){plate(16,PY+PH-84,452,76,'rgba(74,52,32,.97)');
+ x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(16,PY+PH-84,452,76);
+ txt(HEADLINE,30,PY+PH-62,17.5,SEPIA.ink,'left','Arial');
  nextMoveOptions(t).forEach((opt,i)=>{
-  txt(nextMoveLine(opt),30,PY+PH-46+i*19,16,NEXT_MOVE_TONES[opt.tone]);});}
+  txt(nextMoveLine(opt),30,PY+PH-42+i*18,15.5,NEXT_MOVE_TONES[opt.tone]);});}
 function footer(){plate(4,590,880,46,SEPIA.panel);
  TOOLS.forEach((tool,i)=>{const fx=12+i*104;plate(fx,596,96,34,i?SEPIA.panelSoft:'#6b4c2c');
   txt(`${tool.name} ×${tool.count}`,fx+48,612,14,SEPIA.ink,'center');caps('-$'+tool.price,fx+48,627,11,SEPIA.muted,'center');});

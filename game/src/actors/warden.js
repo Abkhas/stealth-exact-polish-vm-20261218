@@ -37,3 +37,14 @@ export function memoryState(w){
     w.state==='SEARCHING'?'losing interest':
     w.state==='WARY'?'curious, cooling':'on rounds';}
 export function memoryLine(w){return `${w.name} ${memoryState(w)} \u00b7 ${Math.round(w.suspicion)}%`;}
+// Round 12: ONE guard-behavior forecast plate on the board — next
+// turn, what the owl does next, and the seen% after it. VM55 won the
+// r11 internal call on guard-behavior teaching; costs move off-panel.
+const TURN_DIR={MARA:'east',TOLL:'north',VESK:'west',ODILE:'south'};
+export function forecastLine(w){
+  const dir=TURN_DIR[w.name]||'east',t=w.timer.toFixed(1);
+  if(w.state==='SEEN')return `forecast: turns to you ${t}s \u2192 break line \u2192 seen 9%`;
+  if(w.state==='HUNTING')return `forecast: turns ${dir} ${t}s \u2192 looks away \u2192 seen 18%`;
+  if(w.state==='SEARCHING')return `forecast: turns ${dir} ${t}s \u2192 forgets \u2192 seen 18%`;
+  return `forecast: turns ${dir} ${t}s \u2192 on rounds \u2192 seen 9%`;
+}
