@@ -11,9 +11,13 @@ rounds × 32 variants = 384 levels, 1,152 medals, 20 cover kinds,
 48 named wardens walking dotted patrol routes with raycast vision
 cones, suspicion % and countdown timers. At every ledger desk choose:
 BANK $180 safe but the desk bell raises every searching warden +15%,
-or CARRY $360 to the tide gate while a catch loses all carried value.
-Bell forecast masks your footfall, lamps can be pinched, cork decoys
-draw wardens, and detection is recoverable — break the line, find dark.
+CARRY $360 to the tide gate while a catch loses all carried value, or
+WAIT for shade — the numbered NEXT MOVE panel forecasts shade arrival,
+safe seconds, and exact seen% before and after. Every warden carries an
+in-scene countdown chip (name, state, suspicion %, seconds to turn or
+forget), near misses decay as a visible WARY % timer, lamps can be
+pinched, cork decoys draw wardens, and detection is recoverable —
+break the line, find dark.
 
 Play: open `game/index.html`. WASD/arrows move, Shift tiptoe, E
 take/bank/pinch lamp, 1-3 tools, mouse+click toss, P/Esc pause, R restart.
