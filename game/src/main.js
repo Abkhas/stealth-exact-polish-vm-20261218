@@ -23,9 +23,10 @@ import {keys,axis} from './engine/input.js';
 
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 const shot=+new URLSearchParams(location.search).get('shot')||0;
-// r8: board enlarged (880x542, was 826x540) — rail narrowed to 132px
-// so the game view, not the ledger panels, owns the sheet.
-const PX=4,PY=44,PW=880,PH=542,CW=PW/3,CH=PH/3;
+// r13: playfield share up — rail 132->108, header/footer thinner,
+// NEXT MOVE leaves the board for its own strip below it, so no HUD
+// box buries the play area (r12 Sunthread/internal complaint).
+const PX=4,PY=34,PW=904,PH=496,CW=PW/3,CH=PH/3;
 let round=shot===1?5:shot===2?2:shot===3?5:shot===4?8:0, t=shot?42.8:0, mode=shot===3?'grade':shot?'play':'title';
 // r9 shot composition: three DISTINCT gameplay states + grade (title
 // shot dropped — half the r8 sheet was meta, gameplay shots identical).
@@ -161,9 +162,8 @@ function drawMaze(){
   x.strokeStyle='#ff5a6a';x.lineWidth=7;x.setLineDash([18,11]);x.beginPath();
   x.moveTo(player.x+40,player.y+26);x.quadraticCurveTo(player.x+150,player.y+86,pool.x-30,pool.y+30);x.stroke();x.setLineDash([]);
   x.fillStyle='#ff5a6a';x.beginPath();x.moveTo(pool.x-6,pool.y+34);x.lineTo(pool.x-44,pool.y+12);x.lineTo(pool.x-40,pool.y+56);x.closePath();x.fill();
-  const tx=Math.max(PX+6,Math.min(PX+PW-306,pool.x-150));
-  plate(tx,pool.y+72,300,44,'rgba(10,38,18,.97)');x.strokeStyle='#a9f2ae';x.lineWidth=2.8;x.strokeRect(tx,pool.y+72,300,44);
-  caps('SHADE TARGET \u00b7 seen 9%',tx+150,pool.y+101,18,'#c9ffb0','center');}
+  caps('SHADE TARGET \u00b7 seen 9%',pool.x+3,pool.y+63,19,'#0a2612','center');
+  caps('SHADE TARGET \u00b7 seen 9%',pool.x,pool.y+60,19,'#c9ffb0','center');}
  // EXIT route arrow player -> tide gate
  const gx=PX+PW-64,gy=PY+CH*1.25+46; if(shot===1){
  // r11: EXIT route fattened + motion chevrons along the path
@@ -175,20 +175,20 @@ function drawMaze(){
   x.strokeStyle='#bffbff';x.lineWidth=7;x.beginPath();x.moveTo(cx2,cy2-17);x.lineTo(cx2+24,cy2);x.lineTo(cx2,cy2+17);x.stroke();}
  x.fillStyle='#39d5e8';x.beginPath();x.moveTo(gx+6,gy);x.lineTo(gx-38,gy-23);x.lineTo(gx-38,gy+23);x.closePath();x.fill();
  x.strokeStyle='#06303c';x.lineWidth=3;x.stroke();
- plate(gx-232,gy-104,196,46,'rgba(6,42,52,.97)');x.strokeStyle='#39d5e8';x.lineWidth=3.2;x.strokeRect(gx-232,gy-104,196,46);
- caps('EXIT ROUTE \u2192',gx-134,gy-73,22,'#7df3ff','center');}
+ caps('EXIT ROUTE \u2192',gx-130,gy-76,23,'#06303c','center');
+ caps('EXIT ROUTE \u2192',gx-134,gy-80,23,'#7df3ff','center');}
  if(shot===4){ // cork clatter: noise rings pull TOLL, alarm bell +15%
   for(const[rr,al]of[[34,.95],[62,.65],[92,.4]]){x.strokeStyle=`rgba(255,211,106,${al})`;x.lineWidth=5;
    x.beginPath();x.arc(DECOY.x,DECOY.y,rr,0,7);x.stroke();}
   x.fillStyle='#e8c87e';x.beginPath();x.arc(DECOY.x,DECOY.y,15,0,7);x.fill();
   x.strokeStyle='#5d4212';x.lineWidth=3.5;x.stroke();
-  plate(DECOY.x-176,DECOY.y-156,340,46,'rgba(58,38,8,.97)');x.strokeStyle='#ffd36a';x.lineWidth=2.8;x.strokeRect(DECOY.x-176,DECOY.y-156,340,46);
-  caps('CORK CLATTER \u2192 TOLL TURNS',DECOY.x-6,DECOY.y-125,19,'#ffe9a8','center');
+  caps('CORK CLATTER \u2192 TOLL TURNS',DECOY.x-2,DECOY.y+76,20,'#3a2608','center');
+  caps('CORK CLATTER \u2192 TOLL TURNS',DECOY.x-6,DECOY.y+72,20,'#ffe9a8','center');
   x.strokeStyle='#ffd36a';x.lineWidth=4;
   for(const[rr,a0]of[[30,-.9],[48,-1.1]]){x.beginPath();x.arc(PX+PW-120,PY+64,rr,a0,a0+1.5);x.stroke();
    x.beginPath();x.arc(PX+PW-120,PY+64,rr,Math.PI-a0-1.5,Math.PI-a0);x.stroke();}
-  plate(PX+PW-330,PY+16,300,42,'rgba(74,17,24,.97)');x.strokeStyle='#ff8a94';x.lineWidth=2.6;x.strokeRect(PX+PW-330,PY+16,300,42);
-  caps('ALARM BELL +15% SEARCHING',PX+PW-180,PY+44,17,'#ffb3ba','center');}
+  caps('ALARM BELL +15% SEARCHING',PX+PW-176,PY+28,18,'#4a1118','center');
+  caps('ALARM BELL +15% SEARCHING',PX+PW-180,PY+24,18,'#ffb3ba','center');}
  x.restore();
  // exit — r11 gate enlarged on cover (62x132, glow spill, big EXIT)
  glow(x,PX+PW-41,PY+CH*1.25+46,86,'rgba(57,213,232,.4)');
@@ -269,20 +269,9 @@ function drawActors(){
    :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
    :shot===1?.55:shot===2?2.7:shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
   cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||34,'owl');
-  // r9 fewer/bigger plates: ONE merged sight+curiosity chip for the
-  // hunting/seen warden, no per-warden tag wall (rail carries sight px)
-  if(chipWorthy(w)){const chip=memoryLine(w)+' \u00b7 sight '+w.sight+'px',cw=Math.max(520,chip.length*9.6),cx=Math.max(PX+6,Math.min(PX+PW-cw-6,w.x-cw/2+(shot===2?56:0)));
-   const cy=w.y<190?w.y+58:w.y-118;
-   plate(cx,cy,cw,62,'rgba(8,5,3,.96)');
-   x.strokeStyle=w.state==='SEEN'?'#ff5a6a':'#ffd98a';x.lineWidth=2.8;x.strokeRect(cx,cy,cw,62);
-   caps(chip,cx+cw/2,cy+25,17,w.state==='SEEN'?'#ffb3ba':'#ffe9a8','center');
-   caps(forecastLine(w),cx+cw/2,cy+50,16.5,'#a9f2ae','center'); // r12 one forecast plate
-  }else if(plateWorthy(w)&&(shot===4||!shot)){ // r12: searching forecast only where it doesn't collide — VESK/ODILE plates dropped
-   const ml=memoryLine(w),mw=Math.max(430,ml.length*9.4),mx=Math.max(PX+6,Math.min(PX+PW-mw-6,w.x-mw/2));
-   const my=w.y<170?w.y+56:w.y-112;
-   plate(mx,my,mw,58,'rgba(8,5,3,.94)');
-   x.strokeStyle=w.state==='SEARCHING'?'#ffb35c':'#c9a75e';x.lineWidth=2.4;x.strokeRect(mx,my,mw,58);
-   caps(ml,mx+mw/2,my+23,16,'#ffd9a0','center');caps(forecastLine(w),mx+mw/2,my+46,15,'#a9f2ae','center');}});
+  // r13: NO per-warden board plates — rail names every state,
+  // the one merged plate below carries forecast + near-miss.
+ });
  ring(x,player.x,player.y,shot===3?72:96,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
  x.lineCap='round';
@@ -292,51 +281,54 @@ function drawActors(){
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
  actor(player,'#1f9d4d',38,'pip');ring(x,player.x,player.y,43,'#7ee787');
- // r11: near-miss recovery plate is the SINGLE BIGGEST plate on sheet
+ // r13: ONE plate total on the board — near-miss + guard forecast +
+ // shade state merged (r12: stacked boxes bury the play area).
  const badge=sceneBadge(shot);
- const bx=Math.max(PX+6,Math.min(PX+PW-486,player.x-240));
- plate(bx,player.y-140,480,64,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(bx,player.y-140,480,64);
- caps(badge.text,bx+240,player.y-99,24,badge.col,'center');
- // r7: pool plate carries the drift forecast (steam-style re-plan)
- for(let i=0;i<3;i++){const ax=player.x+72+i*24,ay=player.y-34;
-  x.strokeStyle='#eaffb8';x.lineWidth=5;x.beginPath();x.moveTo(ax,ay-13);x.lineTo(ax+18,ay);x.lineTo(ax,ay+13);x.stroke();}
- if(shot!==2&&shot!==4){const hx=Math.max(PX+6,Math.min(PX+PW-366,player.x-180));
-  plate(hx,player.y+60,360,60,'rgba(10,38,18,.97)');
-  x.strokeStyle='#a9f2ae';x.lineWidth=2.8;x.strokeRect(hx,player.y+60,360,60);
-  caps('HIDDEN IN SHADE \u00b7 seen 9%',hx+180,player.y+86,18.5,'#c9ffb0','center');
-  caps(shadeDrift(t).plan+' \u2192',hx+180,player.y+110,16,'#eaffb8','center');}
+ const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
+ const line3=shot===2?'break line to shade \u00b7 seen 100%\u21929%'
+   :shot===4?'cork clatter pulls TOLL \u00b7 PIP cools in shade'
+   :'HIDDEN IN SHADE \u00b7 seen 9% \u00b7 '+shadeDrift(t).plan+' \u2192';
+ const mw=680,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const my=shot===2?PY+10:Math.max(PY+8,player.y-168);
+ plate(mx,my,mw,96,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,96);
+ caps(badge.text,mx+mw/2,my+34,25,badge.col,'center');
+ caps(fw.name+' '+memoryState(fw)+' '+Math.round(fw.suspicion)+'% \u00b7 '+forecastLine(fw).replace('forecast: ',''),mx+mw/2,my+62,16,'#ffe9a8','center');
+ caps(line3,mx+mw/2,my+86,16.5,'#c9ffb0','center');
 }
-function header(){plate(4,4,300,38,SEPIA.panel);txt('⑥',24,31,22,'#ffd98a','center');
- txt(ROUNDS[round][0],44,22,17,SEPIA.ink);caps('PIP THE BELL-MOUSE · HIDE IN SHADE',44,37,11,'#7ee787');
- plate(310,4,300,38,SEPIA.panel);caps('ALARM',322,20,11,SEPIA.muted);x.fillStyle='#2a1c0e';x.fillRect(322,25,170,9);
- x.fillStyle=shot===2?'#ff5a6a':shot===4?'#ffb35c':'#7ee787';x.fillRect(322,25,170*(shot===2?.96:shot===4?.45:.76),9);
- txt((shot===2?'100% SEEN':shot===4?'45% SEARCHING':'76% HUNTING'),598,31,17,shot===2?'#ffb3ba':'#ffd98a','right','Arial');
- plate(616,4,264,38,SEPIA.panel);txt(clock(t),630,32,25,SEPIA.ink,'left','Arial');txt('$'+player.banked,866,32,22,'#ffd98a','right','Arial');}
-function rail(){const rx=888;plate(rx,4,132,632,SEPIA.panel);
- caps('BELLWATCH',rx+66,32,15,'#ffd98a','center');
- txt('384',rx+66,88,50,SEPIA.ink,'center','Arial');caps('LEVELS · 12×32',rx+66,112,13,SEPIA.muted,'center');
- caps('1,152 MEDALS · 20 KINDS',rx+66,140,12.5,SEPIA.ink,'center');
- x.strokeStyle=SEPIA.line;x.lineWidth=2;x.beginPath();x.moveTo(rx+10,170);x.lineTo(rx+122,170);x.stroke();
- caps(shot===2?'! SEEN':shot===4?'? SEARCHING':'? HUNTING',rx+66,206,shot===4?17:22,shot===2?'#ffb3ba':'#ffd98a','center');
- caps(shot===4?'cools 45%→18% · 3.4s':'cools 76%→18% · 3.4s',rx+66,234,12,'#7ee787','center');
- plate(rx+8,262,116,58,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+8,262,116,58);
- caps(shot===2?'BREAK LINE':'IN SHADE',rx+66,288,shot===2?14:17,shot===2?'#ffb3ba':'#c9ffb0','center');
- caps(shot===2?'shade → seen 9%':'seen 9% →east',rx+66,310,12,shot===2?'#ffb3ba':'#eaffb8','center');
- caps('WARDENS',rx+10,350,14,SEPIA.muted);
- wardens.forEach((w,i)=>{const wy=378+i*52;
-  txt(w.name,rx+10,wy,16,SEPIA.ink);txt(Math.round(w.suspicion)+'%',rx+122,wy,14,'#ffd98a','right','Arial');
-  caps(memoryState(w),rx+10,wy+20,11.5,w.state==='SEEN'?'#ffb3ba':SEPIA.muted);});
- caps(`ROUNDS ${round+1}/12`,rx+66,612,13,SEPIA.muted,'center');}
-function nextMove(){plate(16,PY+PH-84,452,76,'rgba(74,52,32,.97)');
- x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(16,PY+PH-84,452,76);
- txt(HEADLINE,30,PY+PH-62,17.5,SEPIA.ink,'left','Arial');
+function header(){plate(4,2,330,30,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
+ txt(ROUNDS[round][0]+' \u00b7 PIP THE BELL-MOUSE',44,22,16,SEPIA.ink);
+ plate(340,2,300,30,SEPIA.panel);caps('ALARM',352,19,12,SEPIA.muted);
+ x.fillStyle='#2a1c0e';x.fillRect(402,10,110,11);
+ x.fillStyle=shot===2?'#ff5a6a':shot===4?'#ffb35c':'#7ee787';x.fillRect(402,10,110*(shot===2?.96:shot===4?.45:.76),11);
+ txt((shot===2?'100% SEEN':shot===4?'45% SEARCHING':'76% HUNTING'),632,22,16,shot===2?'#ffb3ba':'#ffd98a','right','Arial');
+ plate(646,2,262,30,SEPIA.panel);txt(clock(t),660,24,22,SEPIA.ink,'left','Arial');txt('$'+player.banked,896,24,20,'#ffd98a','right','Arial');}
+function rail(){const rx=912;plate(rx,2,108,636,SEPIA.panel);
+ caps('BELLWATCH',rx+54,28,13,'#ffd98a','center');
+ txt('384',rx+54,82,44,SEPIA.ink,'center','Arial');caps('LEVELS 12×32',rx+54,104,11.5,SEPIA.muted,'center');
+ caps('1,152 MEDALS',rx+54,128,12,SEPIA.ink,'center');caps('20 KINDS',rx+54,148,12,SEPIA.ink,'center');
+ x.strokeStyle=SEPIA.line;x.lineWidth=2;x.beginPath();x.moveTo(rx+8,164);x.lineTo(rx+100,164);x.stroke();
+ caps(shot===2?'! SEEN':shot===4?'? SEARCH':'? HUNT',rx+54,196,19,shot===2?'#ffb3ba':'#ffd98a','center');
+ caps(shot===4?'45%→18%':'76%→18%',rx+54,220,13,'#7ee787','center');
+ caps('cools 3.4s',rx+54,240,11.5,'#7ee787','center');
+ plate(rx+6,256,96,52,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+6,256,96,52);
+ caps(shot===2?'BREAK':'IN SHADE',rx+54,280,shot===2?15:16,shot===2?'#ffb3ba':'#c9ffb0','center');
+ caps(shot===2?'seen →9%':'seen 9%',rx+54,300,12,shot===2?'#ffb3ba':'#eaffb8','center');
+ caps('WARDENS',rx+8,336,12.5,SEPIA.muted);
+ wardens.forEach((w,i)=>{const wy=362+i*52;
+  txt(w.name,rx+8,wy,15,SEPIA.ink);txt(Math.round(w.suspicion)+'%',rx+100,wy,13,'#ffd98a','right','Arial');
+  caps(memoryState(w),rx+8,wy+19,10.5,w.state==='SEEN'?'#ffb3ba':SEPIA.muted);});
+ caps(`ROUNDS ${round+1}/12`,rx+54,612,12,SEPIA.muted,'center');}
+function nextMove(){plate(4,534,904,64,'rgba(74,52,32,.97)');
+ x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(4,534,904,64);
+ txt(HEADLINE,20,562,20,SEPIA.ink,'left','Arial');
+ caps('NEXT MOVE',892,562,13,'#ffd98a','right');
  nextMoveOptions(t).forEach((opt,i)=>{
-  txt(nextMoveLine(opt),30,PY+PH-42+i*18,15.5,NEXT_MOVE_TONES[opt.tone]);});}
-function footer(){plate(4,590,880,46,SEPIA.panel);
- TOOLS.forEach((tool,i)=>{const fx=12+i*104;plate(fx,596,96,34,i?SEPIA.panelSoft:'#6b4c2c');
-  txt(`${tool.name} ×${tool.count}`,fx+48,612,14,SEPIA.ink,'center');caps('-$'+tool.price,fx+48,627,11,SEPIA.muted,'center');});
- txt('WASD · Shift tiptoe · E bank · click toss cork',338,622,15,SEPIA.ink);
- txt(player.sneak?'SNEAKING':'WALKING',866,622,16,'#7ee787','right','Arial');}
+  txt(nextMoveLine(opt),20+i*300,588,17,NEXT_MOVE_TONES[opt.tone]);});}
+function footer(){plate(4,602,904,36,SEPIA.panel);
+ TOOLS.forEach((tool,i)=>{const fx=12+i*150;plate(fx,607,142,26,i?SEPIA.panelSoft:'#6b4c2c');
+  txt(`${tool.name} ×${tool.count} -$${tool.price}`,fx+71,625,14.5,SEPIA.ink,'center');});
+ txt('WASD · Shift tiptoe · E bank · click toss cork',478,625,15,SEPIA.ink);
+ txt(player.sneak?'SNEAKING':'WALKING',896,625,15,'#7ee787','right','Arial');}
 function title(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);drawMaze();x.fillStyle='rgba(6,4,3,.88)';x.fillRect(0,0,1024,640);
  caps('A NIGHT IN THE BELLWATCH CUSTOMS HOUSE',512,92,15,'#d8b878','center');
  txt('BELLWATCH',512,188,92,'#e8c87e','center');txt('LEDGER',512,262,64,'#f3ead2','center');
