@@ -1,21 +1,27 @@
-// Round 3: guard personalities. Each warden has a named trait that
-// changes how they hunt, shown in the rail and speech, while the scene
-// itself stays clean: full countdown chip only for HUNTING/SEEN, a
-// small name+state tag for everyone else. No floating label wall.
+// Round 8: patrol economy on the board — every warden carries a real
+// sight radius (px, drives its cone) and a curiosity % that cools on
+// a timer, so the cover shows learnable patrol math, not just state.
+// Round 3 personalities stay: trait changes how they hunt.
 export const TRAITS={
-  MARA:{trait:'the Nose',line:'MARA the Nose: "I can smell ledger ink."',rule:'smells carried ledgers through walls'},
-  TOLL:{trait:'the Bell-Ear',line:'TOLL the Bell-Ear: "That bell was early."',rule:'hears clatter one room farther'},
-  VESK:{trait:'the Lantern',line:'VESK the Lantern: "Dark is just unlit."',rule:'relights pinched lamps fast'},
-  ODILE:{trait:'the Counter',line:'ODILE the Counter: "One ledger short."',rule:'counts loot, notices a theft'},
+  MARA:{trait:'the Nose',sight:196,line:'MARA the Nose: "I can smell ledger ink."',rule:'smells carried ledgers through walls'},
+  TOLL:{trait:'the Bell-Ear',sight:168,line:'TOLL the Bell-Ear: "That bell was early."',rule:'hears clatter one room farther'},
+  VESK:{trait:'the Lantern',sight:214,line:'VESK the Lantern: "Dark is just unlit."',rule:'relights pinched lamps fast'},
+  ODILE:{trait:'the Counter',sight:182,line:'ODILE the Counter: "One ledger short."',rule:'counts loot, notices a theft'},
 };
 export function makeWarden(name,x,y,wps){
+  const tr=TRAITS[name]||{};
   return {name,x,y,wps,suspicion:0,state:'ON ROUNDS',timer:3.2,angle:0,r:29,wary:0,
-    trait:(TRAITS[name]||{}).trait||'the Watch',rule:(TRAITS[name]||{}).rule||''};
+    sight:tr.sight||178,trait:tr.trait||'the Watch',rule:tr.rule||''};
 }
 export function wardenChip(w){
   const verb=w.state==='SEEN'?'catches in':w.state==='HUNTING'?'looks away in':
     w.state==='SEARCHING'?'forgets in':'turns in';
-  return `${w.name} ${w.trait} ${w.state} ${Math.round(w.suspicion)}% · ${verb} ${w.timer.toFixed(1)}s`;
+  return `${w.name} ${w.state} ${Math.round(w.suspicion)}% · sight ${w.sight}px · ${verb} ${w.timer.toFixed(1)}s`;
 }
-export function wardenTag(w){return `${w.name} · ${w.state}`;}
+// Near-miss curiosity readout: how curious, what it cools to, how long.
+export function curiosityLine(w){
+  const coolsTo=w.state==='SEEN'?76:18;
+  return `curiosity ${Math.round(w.suspicion)}%→${coolsTo}% · forgets ${w.timer.toFixed(1)}s`;
+}
+export function wardenTag(w){return `${w.name} · sight ${w.sight}px · ${Math.round(w.suspicion)}%`;}
 export function chipWorthy(w){return w.state==='HUNTING'||w.state==='SEEN';}

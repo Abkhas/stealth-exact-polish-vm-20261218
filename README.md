@@ -29,6 +29,14 @@ shade + wardens (forecast numbers live once, on NEXT MOVE); shade-drift
 forecast on the pool plate ('plan: shade turns east in 3.4s') with east
 chevrons so the cover re-plans like drifting steam.
 
+Round 8: mid-tone dark sepia-brown HUD (cream sepia read beige-on-beige
+against the bright floor), dark outline plates behind every actor and
+cone, board enlarged to 880px with a narrowed 132px rail, and patrol
+economy on the board — per-warden sight radius (168–214px, drives the
+cone, arc ticks at the cone mouth), sight plates for every warden, and
+a near-miss curiosity readout (curiosity 76%→18% · forgets timer) on
+the hunting chip.
+
 Play: open `game/index.html`. WASD/arrows move, Shift tiptoe, E
 take/bank/pinch lamp, 1-3 tools, mouse+click toss, P/Esc pause, R restart.
 Verify: `node tools/verify.mjs` — bot 384/384, BANK/CARRY/catch tested.
