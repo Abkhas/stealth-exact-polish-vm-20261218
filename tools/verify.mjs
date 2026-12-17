@@ -6,6 +6,7 @@ import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems
 import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,forecastLine,intentLine} from '../game/src/actors/warden.js';
 import {makePlayer,PLAYER_IDENTITY} from '../game/src/actors/player.js';
 import {sceneBadge} from '../game/src/hud/badges.js';
+import {scentTrail,beliefSpot,beliefLine} from '../game/src/systems/belief.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
 import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
@@ -36,7 +37,11 @@ const vesk=makeWarden('VESK',0,0,[]);vesk.state='WARY';vesk.suspicion=18;
 const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name==='PIP'
  &&memoryState(mara)==='remembers you'&&memoryState(toll)==='losing interest'
  &&memoryLine(vesk)==='VESK curious, cooling \u00b7 18%'
- &&plateWorthy(mara)&&plateWorthy(toll)&&!plateWorthy(vesk)&&forecastLine({...mara,timer:2.0})==='forecast: turns east 2.0s \u2192 looks away \u2192 seen 18%'&&forecastLine(toll).includes('forgets')&&intentLine({...mara,timer:2.0})==='MARA thinks you are here \u00b7 turns east 2.0s \u2192 seen 18%'&&intentLine({...toll,timer:2.4},4).includes('cork was you')
- &&!plateWorthy({state:'ON ROUNDS'});
+ &&plateWorthy(mara)&&plateWorthy(toll)&&!plateWorthy(vesk)&&forecastLine({...mara,timer:2.0})==='forecast: turns east 2.0s \u2192 looks away \u2192 seen 18%'&&forecastLine(toll).includes('forgets')&&intentLine({...mara,timer:2.0})==='MARA follows your bell-scent \u2192 wrong stall \u00b7 turns east 2.0s \u2192 seen 18%'&&intentLine({...toll,timer:2.4},4).includes('cork was you')
+ &&!plateWorthy({state:'ON ROUNDS'})
+ &&(()=>{const pl={x:471,y:274},sp=beliefSpot(1,pl,301,165),tr=scentTrail(pl,sp);
+   return sp.label==='wrong stall'&&Math.abs(sp.x-149)<2&&tr.length===11
+   &&Math.abs(tr[10].x-sp.x)<.01&&beliefSpot(2,pl,301,165)===null
+   &&beliefLine(mara,sp)==='MARA follows your bell-scent \u2192 wrong stall';})();
 console.log(JSON.stringify({shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
 if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk)process.exit(1);

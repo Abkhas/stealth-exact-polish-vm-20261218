@@ -55,7 +55,7 @@ export function forecastLine(w){
 export function intentLine(w,shot=0){
   const dir=TURN_DIR[w.name]||'east',t=w.timer.toFixed(1);
   if(w.state==='SEEN')return `${w.name} has you \u00b7 break line ${t}s \u2192 seen 9%`;
-  if(w.state==='HUNTING')return `${w.name} thinks you are here \u00b7 turns ${dir} ${t}s \u2192 seen 18%`;
+  if(w.state==='HUNTING')return `${w.name} follows your bell-scent \u2192 wrong stall \u00b7 turns ${dir} ${t}s \u2192 seen 18%`;
   if(w.state==='SEARCHING')return shot===4?`${w.name} thinks the cork was you \u00b7 turns ${dir} ${t}s \u2192 seen 18%`:`${w.name} lost you, searching \u00b7 turns ${dir} ${t}s \u2192 seen 18%`; if(false)return `${w.name} thinks the cork was you \u00b7 turns ${dir} ${t}s \u2192 seen 18%`;
   return `${w.name} on rounds \u00b7 turns ${dir} ${t}s \u2192 seen 9%`;
 }
