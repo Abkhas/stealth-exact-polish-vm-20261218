@@ -67,8 +67,8 @@ function buildWalls(){walls=[];
 }
 buildWalls();
 const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
- for(let r=0;r<3;r++)for(let c=0;c<3;c++)for(let i=0;i<2;i++)
-  props.push({x:PX+CW*c+14+rnd()*(CW-120),y:PY+CH*r+34+rnd()*(CH-104),w:74+rnd()*42,h:48+rnd()*26,k:Math.floor(rnd()*20)});}
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++) // r18 props cut 18->9, one big cover per room
+  props.push({x:PX+CW*c+26+rnd()*(CW-170),y:PY+CH*r+40+rnd()*(CH-120),w:96+rnd()*44,h:58+rnd()*26,k:Math.floor(rnd()*20)});}
 // Round 2 detailed props: shelves with ledger spines, casks with hoops,
 // crates with cross-bracing, rope coils, desks with paper. No flat confetti.
 function drawProp(p){
@@ -119,15 +119,17 @@ function caps(s,a,b,size=11,col='#d8b878',align='left'){txt(s,a,b,size,col,align
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
-  x.fillStyle=(r+c)%2?'#f6e8c4':'#fbf3dc';x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
+  x.fillStyle=(r+c)%2?'#e8f0ee':'#f4f8f6'; // r18 pale cold floor, snow parse
+  x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
   // r17 dressing cut: floor pattern + rug block removed (clutter at shrink)
   // r16 warm place: plank seams, woven rug, bunting + string lights
-  x.strokeStyle='rgba(146,104,58,.20)';x.lineWidth=2;
+  x.strokeStyle='rgba(110,130,135,.18)';x.lineWidth=2;
   for(let i=1;i<6;i++){x.beginPath();x.moveTo(rx,ry+i*CH/6);x.lineTo(rx+CW,ry+i*CH/6);x.stroke();}
-  x.fillStyle=['rgba(179,32,46,.07)','rgba(31,125,90,.06)','rgba(214,144,32,.08)'][(r*3+c)%3]; // r17 rugs paler
+  x.fillStyle='rgba(90,120,130,.05)'; // r18 rugs near-gone
   x.beginPath();x.ellipse(rx+CW/2,ry+CH*.62,CW*.34,CH*.24,0,0,7);x.fill();
-  x.strokeStyle='rgba(122,72,32,.22)';x.lineWidth=2;x.stroke();
-  if(shot===1){x.strokeStyle='rgba(90,60,28,.65)';x.lineWidth=2.5;x.beginPath();
+  x.strokeStyle='rgba(90,120,130,.16)';x.lineWidth=2;x.stroke();
+  if(false){x.strokeStyle='rgba(90,60,28,.65)'; // r18 bunting cut
+  x.lineWidth=2.5;x.beginPath();
   x.moveTo(rx+8,ry+12);x.quadraticCurveTo(rx+CW/2,ry+42,rx+CW-8,ry+12);x.stroke();
   for(let i=0;i<7;i++){const bx=rx+24+i*(CW-48)/6,by=ry+16+Math.sin(i/6*Math.PI)*20;
    x.fillStyle=['#b3202e','#e8a13a','#1f7d5a','#ffd98a'][i%4];
@@ -138,13 +140,8 @@ function drawMaze(){
  if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
  props.forEach(drawProp);
  // r16 hearth: warm heart of the customs house, bottom-left room
- glow(x,PX+CW*.5,PY+CH*2.55,90,'rgba(255,140,50,.30)'); // r17 hearth cut
- x.fillStyle='#5a3420';x.fillRect(PX+CW*.5-58,PY+CH*2.55-34,116,68);
- x.fillStyle='#2a1608';x.beginPath();x.ellipse(PX+CW*.5,PY+CH*2.55+8,38,26,0,Math.PI,0);x.fill();
- x.fillStyle='#ff9a3a';x.beginPath();x.ellipse(PX+CW*.5,PY+CH*2.55+12,24,18,0,0,7);x.fill();
- x.fillStyle='#ffd98a';x.beginPath();x.ellipse(PX+CW*.5,PY+CH*2.55+16,12,10,0,0,7);x.fill();
- 
- lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,72,'rgba(255,190,90,.28)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
+ // r18 hearth cut
+ lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,44,'rgba(255,190,90,.18)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
  // patrol dotted
  wardens.filter(chipWorthy).forEach(w=>{x.save();x.strokeStyle='rgba(255,240,200,.85)';x.setLineDash([5,7]);x.lineWidth=2;x.beginPath();
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
@@ -199,8 +196,7 @@ function drawMaze(){
    x.beginPath();x.arc(DECOY.x,DECOY.y,rr,0,7);x.stroke();}
   x.fillStyle='#e8c87e';x.beginPath();x.arc(DECOY.x,DECOY.y,15,0,7);x.fill();
   x.strokeStyle='#5d4212';x.lineWidth=3.5;x.stroke();
-  caps('CORK CLATTER \u2192 TOLL TURNS',DECOY.x-2,DECOY.y+76,20,'#3a2608','center');
-  caps('CORK CLATTER \u2192 TOLL TURNS',DECOY.x-6,DECOY.y+72,20,'#ffe9a8','center');
+  // r18 cork label cut, plate carries belief
   x.strokeStyle='#ffd36a';x.lineWidth=4;
   for(const[rr,a0]of[[30,-.9],[48,-1.1]]){x.beginPath();x.arc(PX+PW-120,PY+64,rr,a0,a0+1.5);x.stroke();
    x.beginPath();x.arc(PX+PW-120,PY+64,rr,Math.PI-a0-1.5,Math.PI-a0);x.stroke();}
@@ -229,7 +225,7 @@ function drawMaze(){
   x.moveTo(bSpot.x-23,bSpot.y-23);x.lineTo(bSpot.x+23,bSpot.y+23);
   x.moveTo(bSpot.x+23,bSpot.y-23);x.lineTo(bSpot.x-23,bSpot.y+23);x.stroke();x.lineCap='butt';
   const blx=Math.max(PX+218,Math.min(PX+PW-218,bSpot.x));const bly=bSpot.y<PY+100?bSpot.y+96:bSpot.y-66;
-  if(shot===4){caps(bw.name+' SEARCHES THE WRONG STALL \u2717',blx+3,bly+3,19,'#fbf3dc','center');
+  if(false){caps(bw.name+' SEARCHES THE WRONG STALL \u2717',blx+3,bly+3,19,'#fbf3dc','center');
   caps(bw.name+' SEARCHES THE WRONG STALL \u2717',blx,bly,19,'#b3202e','center');} // r17 cover label dropped, plate carries it
   if(bSpot.y>=PY+100)caps('BELL-SCENT LIED \u00b7 PIP IS NOT THERE',bSpot.x,bSpot.y+76,17,'#4a1118','center');
  }
@@ -389,7 +385,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
  txt('BANK · CARRY · shade · decoy ✓',250,480,15,'#e9dcbc','center');
  caps('ROUNDS ATLAS — REAL THUMBNAILS',712,84,16,'#ffd98a','center');
  ROUNDS.forEach((r,i)=>{const col=i%3,row=Math.floor(i/3),ax=472+col*168,ay=104+row*118;
-  x.fillStyle=row%2?'#f3e5c0':'#fbf3dc';x.fillRect(ax,ay,152,84);
+  x.fillStyle=row%2?'#e8f0ee':'#f4f8f6'; // r18 atlas cold floorx.fillRect(ax,ay,152,84);
   x.strokeStyle='#3d2c18';x.lineWidth=3;x.strokeRect(ax,ay,152,84);
   x.strokeStyle='rgba(61,44,24,.8)';x.lineWidth=2;
   x.beginPath();x.moveTo(ax+50,ay);x.lineTo(ax+50,ay+34);x.moveTo(ax+50,ay+52);x.lineTo(ax+50,ay+84);
