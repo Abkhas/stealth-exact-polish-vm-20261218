@@ -1,11 +1,12 @@
-// Round 4: judge read translucent cones on shrink, so alpha/range cut again, edge fully saturated. Round 2: saturated, narrower cones. Lower wash alpha, stronger hue,
-// white edge drawn by the renderer so the cone reads at 192px without
-// swallowing the room.
+// Round 11: cone contrast UP — saturated orange/red wash + saturated
+// edge over a dark outline, so the danger wedge reads at shrink on the
+// cream floor (r10 judge: cones/cover/exit not clear at shrink).
+// Round 4 alpha/range cut kept the wedge narrow; hue now carries it.
 export const CONE_HALF_ANGLE=0.30;
 export const CONE_RANGE=178;
 export function coneColor(seen){
-  return seen?'rgba(255,30,48,.34)':'rgba(255,128,10,.21)';
+  return seen?'rgba(255,30,48,.46)':'rgba(255,110,0,.32)';
 }
 export function coneEdge(seen){
-  return seen?'rgba(255,235,238,.98)':'rgba(255,246,220,.95)';
+  return seen?'#ff2e3e':'#ff7a00';
 }

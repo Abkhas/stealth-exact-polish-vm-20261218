@@ -6,10 +6,13 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
-Round 10: signature identity — PIP (big ears, tail, gold bell, ledger
-satchel) vs owl wardens (tufts, eye discs, beaks), guard memory states
-named on the board (remembers you / losing interest / curious, cooling),
-NEXT MOVE + rail + footer text cut, cleaner cream floor contrast.
+Round 11: board plates cut to hunting/seen/searching wardens only
+(VESK/ODILE plates dropped), saturated cone contrast with sweep
+ghosts, enlarged EXIT tide gate + route chevrons, near-miss recovery
+plate is the single biggest plate, PIP dash streaks so cover motion
+reads in a still. Round 10: signature identity — PIP (big ears, tail,
+gold bell, ledger satchel) vs owl wardens (tufts, eye discs, beaks),
+guard memory states named on the board, HUD text cut, cleaner floor.
 
 A top-down stealth game in a moonlit bellwatch customs house: 12 named
 rounds × 32 variants = 384 levels, 1,152 medals, 20 cover kinds,

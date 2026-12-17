@@ -25,6 +25,11 @@ export function curiosityLine(w){
 }
 export function wardenTag(w){return `${w.name} · sight ${w.sight}px · ${Math.round(w.suspicion)}%`;}
 export function chipWorthy(w){return w.state==='HUNTING'||w.state==='SEEN';}
+// Round 11: board plates ONLY for hunting/seen/searching wardens.
+// WARY + ON ROUNDS owls (VESK/ODILE) carry no plate — r10 judge called
+// the four memory plates busy; the rail still names every state.
+export function plateWorthy(w){
+  return w.state==='HUNTING'||w.state==='SEEN'||w.state==='SEARCHING';}
 // Round 10: guard MEMORY states named on the board (VM55 tell) —
 // remembers you / losing interest / curious, cooling / on rounds.
 export function memoryState(w){
