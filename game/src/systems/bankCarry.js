@@ -1,0 +1,1 @@
+export const BANK_VALUE=180,CARRY_VALUE=360,BELL_RAISE=15;export function bank(p,ws){p.banked+=BANK_VALUE;p.carrying=0;ws.forEach(w=>{if(w.state!=='ON ROUNDS')w.suspicion=Math.min(99,w.suspicion+BELL_RAISE)})}export function carryOut(p){p.banked+=CARRY_VALUE;p.carrying=0}

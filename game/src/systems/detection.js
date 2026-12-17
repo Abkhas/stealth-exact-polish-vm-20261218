@@ -1,0 +1,1 @@
+export function seenBy(p,w,ray){const d=Math.hypot(p.x-w.x,p.y-w.y);if(d>240)return 0;let a=Math.atan2(p.y-w.y,p.x-w.x)-w.angle;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return Math.abs(a)<.49&&ray(w.x,w.y,Math.atan2(p.y-w.y,p.x-w.x))>=d?1-d/300:0}

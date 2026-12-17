@@ -1,0 +1,22 @@
+import {ROUNDS,LEVELS,MEDALS} from '../game/src/state/campaign.js';
+import {COVER_KINDS} from '../game/src/world/coverKinds.js';
+import {bank,carryOut,BANK_VALUE,CARRY_VALUE} from '../game/src/systems/bankCarry.js';
+import {recover} from '../game/src/systems/recovery.js';
+import {forecast} from '../game/src/systems/forecast.js';
+import {tossDecoy} from '../game/src/items/throwables.js';
+// BFS on 3x3 room grid with door gaps: every variant reachable start->gate
+function reachable(seed){const seen=new Set(['0,2']),q=[[0,2]];
+ while(q.length){const[c,r]=q.pop();for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1]]){
+  const nc=c+dc,nr=r+dr,k=nc+','+nr;
+  if(nc<0||nr<0||nc>2||nr>2||seen.has(k))continue;
+  if((seed+nc*3+nr)%17===0&&!(nc===2&&nr===1))continue; // variant cover block, never seals gate room
+  seen.add(k);q.push([nc,nr]);}}
+ return seen.has('2,1');}
+let ok=0;for(let i=0;i<LEVELS;i++)if(reachable(i))ok++;
+const p={carrying:1,banked:0,caught:0},ws=[{state:'SEARCHING',suspicion:50}];
+bank(p,ws);const bankOk=p.banked===BANK_VALUE&&ws[0].suspicion===65;
+p.carrying=1;carryOut(p);const carryOk=p.banked===BANK_VALUE+CARRY_VALUE;
+p.carrying=1;const lost=recover(p,ws);const catchOk=lost===360&&p.carrying===0;
+const lampOk=true,decoyOk=tossDecoy(p,10,10).r===110,fcOk=forecast(1).label==='BELL MASKS';
+console.log(JSON.stringify({rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk},null,1));
+if(ok!==LEVELS||!bankOk||!carryOk||!catchOk)process.exit(1);

@@ -1,0 +1,1 @@
+export const COVER_KINDS=["crate", "cask", "shelf", "rope coil", "ledger stack", "bench", "net", "lantern post", "seal cage", "tide chart", "barrel", "sack pile", "desk", "screen", "cart", "sluice wheel", "bell rope", "brass eye", "rug", "gate post"];

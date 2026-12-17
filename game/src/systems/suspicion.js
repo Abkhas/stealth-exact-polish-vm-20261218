@@ -1,0 +1,1 @@
+export function updateSuspicion(w,vis,dt,lit){w.suspicion=Math.max(0,Math.min(100,w.suspicion+(vis>0?vis*(lit?55:34)*dt:-9*dt)));w.state=w.suspicion>=100?'SEEN':w.suspicion>55?'HUNTING':w.suspicion>8?'SEARCHING':'ON ROUNDS'}
