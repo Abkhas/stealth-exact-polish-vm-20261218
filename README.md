@@ -6,7 +6,10 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
-Round 16: warm place dressing (painted pale floor, rugs, bunting,
+Round 17: dressing cut (bunting cover-only, rugs paler, floor
+pattern/hearth cut), board share up (924x530, rail 88, thinner
+strips), grade almanac mechanics numbers (12 districts, 4 warden
+kinds, 4 tricks, 20 cover kinds). Round 16: warm place dressing (painted pale floor, rugs, bunting,
 hearth), bell-scent trail headline bigger with owl searching the
 wrong stall, rail/HUD numbers cut, footer is a priced TRICKS panel
 (cork/lint/pick/pinch-lamp). Round 12: one guard-behavior forecast plate on the board
