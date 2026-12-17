@@ -48,3 +48,14 @@ export function forecastLine(w){
   if(w.state==='SEARCHING')return `forecast: turns ${dir} ${t}s \u2192 forgets \u2192 seen 18%`;
   return `forecast: turns ${dir} ${t}s \u2192 on rounds \u2192 seen 9%`;
 }
+
+// Round 14: guard-INTENT text inside the single plate (WRONGFOOT tell:
+// "BRISK follows your tracks there in 2.1s") merged with the forecast,
+// so line 2 teaches belief + next turn + seen% after in one breath.
+export function intentLine(w,shot=0){
+  const dir=TURN_DIR[w.name]||'east',t=w.timer.toFixed(1);
+  if(w.state==='SEEN')return `${w.name} has you \u00b7 break line ${t}s \u2192 seen 9%`;
+  if(w.state==='HUNTING')return `${w.name} thinks you are here \u00b7 turns ${dir} ${t}s \u2192 seen 18%`;
+  if(w.state==='SEARCHING')return shot===4?`${w.name} thinks the cork was you \u00b7 turns ${dir} ${t}s \u2192 seen 18%`:`${w.name} lost you, searching \u00b7 turns ${dir} ${t}s \u2192 seen 18%`; if(false)return `${w.name} thinks the cork was you \u00b7 turns ${dir} ${t}s \u2192 seen 18%`;
+  return `${w.name} on rounds \u00b7 turns ${dir} ${t}s \u2192 seen 9%`;
+}

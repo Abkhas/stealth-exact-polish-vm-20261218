@@ -4,7 +4,7 @@ import {rayHit, } from './world/raycast.js';
 import {patrolPoint} from './world/patrol.js';
 import {lightAt} from './world/lightMap.js';
 import {makePlayer} from './actors/player.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,forecastLine} from './actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,forecastLine,intentLine} from './actors/warden.js';
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
@@ -121,7 +121,7 @@ function drawMaze(){
   x.fillStyle=(r+c)%2?'#eed9a8':'#f7ead0';x.fillRect(rx,ry,CW,CH); // r10 cleaner cream floor
   x.strokeStyle='rgba(122,90,52,.18)';x.lineWidth=2;
   for(let i=0;i<5;i++)for(let j=0;j<4;j++){x.beginPath();x.ellipse(rx+34+i*58+((r+c+j)%2)*16,ry+28+j*46,27,17,0,0,7);x.stroke();}
-  x.fillStyle=(r+c)%2?'rgba(179,32,46,.08)':'rgba(46,107,107,.08)';x.fillRect(rx+CW*.28,ry+CH*.58,CW*.44,CH*.3);
+  x.fillStyle=(r+c)%2?'rgba(179,32,46,.08)':'rgba(214,144,32,.10)';x.fillRect(rx+CW*.28,ry+CH*.58,CW*.44,CH*.3);
   x.strokeStyle='rgba(216,184,120,.55)';x.strokeRect(rx+CW*.28,ry+CH*.58,CW*.44,CH*.3);
   if(!shot){plate(rx+CW/2-56,ry+10,112,20,'rgba(20,14,8,.72)');caps(ROOMS[r][c],rx+CW/2,ry+24,11,'#f7e8bd','center');}}
  if(shot===4){x.fillStyle='rgba(8,52,64,.22)';x.fillRect(PX,PY,PW,PH);} // night-tide round dressing
@@ -142,28 +142,28 @@ function drawMaze(){
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
  // Round 4: pale gold-green shade (judge: blue-on-brown busy), ghost
  // trail + arrows + before/after seen% ON the band so motion reads still.
- for(const[off,al]of[[-150,.13],[-76,.24],[0,.46]]){
-  x.fillStyle=`rgba(168,205,112,${al})`;
+ for(const[off,al]of[[-150,.16],[-76,.30],[0,.52]]){
+  x.fillStyle=`rgba(38,150,168,${al})`;
   x.beginPath();x.moveTo(sx+off,PY+PH);x.lineTo(sx+off+sb.width,PY+PH);x.lineTo(sx+off+sb.width+120,PY);x.lineTo(sx+off+120,PY);x.closePath();x.fill();}
- x.strokeStyle='#e6ffb0';x.lineWidth=3.5;x.setLineDash([12,7]);
+ x.strokeStyle='#a8f4ff';x.lineWidth=3.5;x.setLineDash([12,7]);
  x.beginPath();x.moveTo(sx,PY+PH);x.lineTo(sx+120,PY);x.stroke();
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();x.setLineDash([]);
  for(let i=0;i<3;i++){const ax=sx+52+i*72,ay=PY+PH-196;
-  x.strokeStyle='#f4ffd0';x.lineWidth=5;x.beginPath();x.moveTo(ax,ay-16);x.lineTo(ax+26,ay);x.lineTo(ax,ay+16);x.stroke();}
+  x.strokeStyle='#d8fbff';x.lineWidth=5;x.beginPath();x.moveTo(ax,ay-16);x.lineTo(ax+26,ay);x.lineTo(ax,ay+16);x.stroke();}
  // r9: shade-band plate dropped (fewer plates; pool plate carries it)
  x.restore();
  // R6: player visibly INSIDE a labelled shade pool (steam-equivalent cover)
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
  const pool=POOL||player;
- x.fillStyle='rgba(24,64,34,.72)';x.beginPath();x.ellipse(pool.x,pool.y+8,126,80,0,0,7);x.fill();
- x.strokeStyle='#a9f2ae';x.lineWidth=4.5;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
- x.fillStyle='rgba(168,205,112,.28)';x.beginPath();x.ellipse(pool.x-26,pool.y-12,76,44,-.4,0,7);x.fill();
+ x.fillStyle='rgba(6,58,72,.80)';x.beginPath();x.ellipse(pool.x,pool.y+8,126,80,0,0,7);x.fill();
+ x.strokeStyle='#5ee6f5';x.lineWidth=4.5;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
+ x.fillStyle='rgba(94,230,245,.26)';x.beginPath();x.ellipse(pool.x-26,pool.y-12,76,44,-.4,0,7);x.fill();
  if(shot===2){ // break-the-line escape path player -> shade target
   x.strokeStyle='#ff5a6a';x.lineWidth=7;x.setLineDash([18,11]);x.beginPath();
   x.moveTo(player.x+40,player.y+26);x.quadraticCurveTo(player.x+150,player.y+86,pool.x-30,pool.y+30);x.stroke();x.setLineDash([]);
   x.fillStyle='#ff5a6a';x.beginPath();x.moveTo(pool.x-6,pool.y+34);x.lineTo(pool.x-44,pool.y+12);x.lineTo(pool.x-40,pool.y+56);x.closePath();x.fill();
-  caps('SHADE TARGET \u00b7 seen 9%',pool.x+3,pool.y+63,19,'#0a2612','center');
-  caps('SHADE TARGET \u00b7 seen 9%',pool.x,pool.y+60,19,'#c9ffb0','center');}
+  caps('SHADE TARGET \u00b7 seen 9%',pool.x+3,pool.y+63,19,'#04222b','center');
+  caps('SHADE TARGET \u00b7 seen 9%',pool.x,pool.y+60,19,'#b8f6ff','center');}
  // EXIT route arrow player -> tide gate
  const gx=PX+PW-64,gy=PY+CH*1.25+46; if(shot===1){
  // r11: EXIT route fattened + motion chevrons along the path
@@ -281,19 +281,16 @@ function drawActors(){
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
  actor(player,'#1f9d4d',38,'pip');ring(x,player.x,player.y,43,'#7ee787');
- // r13: ONE plate total on the board — near-miss + guard forecast +
- // shade state merged (r12: stacked boxes bury the play area).
+ // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
+ // Shade state lives in the rail only (r13 call2: HUD numbers over
+ // game world, green-on-green parse). Intent text = WRONGFOOT tell.
  const badge=sceneBadge(shot);
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const line3=shot===2?'break line to shade \u00b7 seen 100%\u21929%'
-   :shot===4?'cork clatter pulls TOLL \u00b7 PIP cools in shade'
-   :'HIDDEN IN SHADE \u00b7 seen 9% \u00b7 '+shadeDrift(t).plan+' \u2192';
- const mw=680,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const my=shot===2?PY+10:Math.max(PY+8,player.y-168);
- plate(mx,my,mw,96,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,96);
- caps(badge.text,mx+mw/2,my+34,25,badge.col,'center');
- caps(fw.name+' '+memoryState(fw)+' '+Math.round(fw.suspicion)+'% \u00b7 '+forecastLine(fw).replace('forecast: ',''),mx+mw/2,my+62,16,'#ffe9a8','center');
- caps(line3,mx+mw/2,my+86,16.5,'#c9ffb0','center');
+ const mw=640,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const my=shot===2?PY+10:Math.max(PY+8,player.y-140);
+ plate(mx,my,mw,68,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,68);
+ caps(badge.text,mx+mw/2,my+30,25,badge.col,'center');
+ caps(intentLine(fw,shot),mx+mw/2,my+56,17,'#ffe9a8','center');
 }
 function header(){plate(4,2,330,30,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
  txt(ROUNDS[round][0]+' \u00b7 PIP THE BELL-MOUSE',44,22,16,SEPIA.ink);
@@ -356,7 +353,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
   x.beginPath();x.moveTo(ax+50,ay);x.lineTo(ax+50,ay+34);x.moveTo(ax+50,ay+52);x.lineTo(ax+50,ay+84);
   x.moveTo(ax+102,ay);x.lineTo(ax+102,ay+34);x.moveTo(ax+102,ay+52);x.lineTo(ax+102,ay+84);
   x.moveTo(ax,ay+42);x.lineTo(ax+62,ay+42);x.moveTo(ax+90,ay+42);x.lineTo(ax+152,ay+42);x.stroke();
-  x.fillStyle='rgba(150,190,110,.50)';x.beginPath();x.moveTo(ax+18+i*6,ay+84);x.lineTo(ax+58+i*6,ay+84);x.lineTo(ax+82+i*6,ay);x.lineTo(ax+42+i*6,ay);x.closePath();x.fill();
+  x.fillStyle='rgba(38,150,168,.50)';x.beginPath();x.moveTo(ax+18+i*6,ay+84);x.lineTo(ax+58+i*6,ay+84);x.lineTo(ax+82+i*6,ay);x.lineTo(ax+42+i*6,ay);x.closePath();x.fill();
   x.fillStyle='#1f9d4d';x.beginPath();x.arc(ax+30+(i*13)%90,ay+58,8,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();
   x.fillStyle='#8c3434';x.beginPath();x.arc(ax+112-(i*9)%70,ay+26,8,0,7);x.fill();x.stroke();
   x.fillStyle='#0b3540';x.fillRect(ax+136,ay+30,14,26);x.strokeStyle='#39d5e8';x.strokeRect(ax+136,ay+30,14,26);
