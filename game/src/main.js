@@ -13,6 +13,7 @@ import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextM
 import {sceneBadge} from './hud/badges.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
+import {ALMANAC_COUNTS,rosterLine,rosterState} from './hud/roster.js';
 import {cartX} from './systems/cart.js';
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
@@ -27,7 +28,7 @@ const shot=+new URLSearchParams(location.search).get('shot')||0;
 // r13: playfield share up — rail 132->108, header/footer thinner,
 // NEXT MOVE leaves the board for its own strip below it, so no HUD
 // box buries the play area (r12 Sunthread/internal complaint).
-const PX=4,PY=30,PW=924,PH=530,CW=PW/3,CH=PH/3; // r17 board share up (rail 108->88, strips thinner)
+const PX=4,PY=30,PW=924,PH=540,CW=PW/3,CH=PH/3; // r19 odds move to rail, strip thins, board taller
 let round=shot===1?5:shot===2?2:shot===3?5:shot===4?8:0, t=shot?42.8:0, mode=shot===3?'grade':shot?'play':'title';
 // r9 shot composition: three DISTINCT gameplay states + grade (title
 // shot dropped — half the r8 sheet was meta, gameplay shots identical).
@@ -339,27 +340,33 @@ function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','ce
  txt((shot===2?'100% SEEN':shot===4?'45% SEARCHING':'76% HUNTING'),632,22,16,shot===2?'#ffb3ba':'#ffd98a','right','Arial');
  plate(646,2,282,26,SEPIA.panel);txt(clock(t),660,24,22,SEPIA.ink,'left','Arial');txt('$'+player.banked,916,24,20,'#ffd98a','right','Arial');}
 function rail(){const rx=932;plate(rx,2,88,636,SEPIA.panel);
- caps('BELLWATCH',rx+44,28,13,'#ffd98a','center');
- txt('384',rx+44,82,44,SEPIA.ink,'center','Arial');caps('12×32 LEVELS',rx+44,104,11,SEPIA.muted,'center');
- caps('1,152 MEDALS',rx+44,128,12,SEPIA.ink,'center');caps('20 KINDS',rx+44,148,12,SEPIA.ink,'center');
- x.strokeStyle=SEPIA.line;x.lineWidth=2;x.beginPath();x.moveTo(rx+8,164);x.lineTo(rx+80,164);x.stroke();
- caps(shot===2?'! SEEN':shot===4?'? SEARCH':'? HUNT',rx+44,196,19,shot===2?'#ffb3ba':'#ffd98a','center');
- caps('cools →18%',rx+44,222,13,'#7ee787','center');
- plate(rx+4,256,80,52,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+4,256,80,52);
- caps(shot===2?'BREAK':'IN SHADE',rx+44,280,shot===2?15:16,shot===2?'#ffb3ba':'#c9ffb0','center');
- caps(shot===2?'seen →9%':'seen 9%',rx+44,300,12,shot===2?'#ffb3ba':'#eaffb8','center');
- caps('WARDENS',rx+8,336,12.5,SEPIA.muted);
- wardens.forEach((w,i)=>{const wy=366+i*46;
+ // r19 almanac breadth on the cover rail (INKPAW separator), roster
+ // interest % + NEXT MOVE odds rail-only (VM55 tell), board untouched.
+ caps('BELLWATCH',rx+44,24,13,'#ffd98a','center');
+ txt('384',rx+44,68,42,SEPIA.ink,'center','Arial');caps('12×32 LEVELS',rx+44,88,11,SEPIA.muted,'center');
+ x.strokeStyle=SEPIA.line;x.lineWidth=2;x.beginPath();x.moveTo(rx+8,98);x.lineTo(rx+80,98);x.stroke();
+ caps('ALMANAC',rx+44,116,12,'#ffd98a','center');
+ ALMANAC_COUNTS.forEach((s,i)=>caps(s,rx+44,136+i*19,i===4?13:11.5,SEPIA.ink,'center'));
+ x.beginPath();x.moveTo(rx+8,238);x.lineTo(rx+80,238);x.stroke();
+ caps(shot===2?'! SEEN':shot===4?'? SEARCH':'? HUNT',rx+44,262,18,shot===2?'#ffb3ba':'#ffd98a','center');
+ caps('cools →18%',rx+44,284,13,'#7ee787','center');
+ plate(rx+4,294,80,44,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+4,294,80,44);
+ caps(shot===2?'BREAK':'IN SHADE',rx+44,315,shot===2?15:16,shot===2?'#ffb3ba':'#c9ffb0','center');
+ caps(shot===2?'seen →9%':'seen 9%',rx+44,332,12,shot===2?'#ffb3ba':'#eaffb8','center');
+ caps('ROSTER',rx+8,362,12.5,'#ffd98a');
+ wardens.forEach((w,i)=>{const wy=386+i*34;
   x.fillStyle=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
-  x.beginPath();x.arc(rx+16,wy-5,7,0,7);x.fill();
-  txt(w.name,rx+30,wy,16,SEPIA.ink);});
- caps(`ROUNDS ${round+1}/12`,rx+44,612,12,SEPIA.muted,'center');}
-function nextMove(){plate(4,564,924,40,'rgba(74,52,32,.97)');
- x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(4,564,924,40);
- txt(HEADLINE,20,582,17,SEPIA.ink,'left','Arial');
- caps('NEXT MOVE',912,582,12,'#ffd98a','right');
+  x.beginPath();x.arc(rx+13,wy-5,6,0,7);x.fill();
+  txt(rosterLine(w),rx+22,wy,13.5,SEPIA.ink);
+  caps(rosterState(w),rx+22,wy+15,8.5,SEPIA.muted);});
+ x.strokeStyle=SEPIA.line;x.beginPath();x.moveTo(rx+8,522);x.lineTo(rx+80,522);x.stroke();
+ caps('NEXT MOVE',rx+44,542,12,'#ffd98a','center');
  nextMoveOptions(t).forEach((opt,i)=>{
-  txt(nextMoveLine(opt),20+i*308,600,15,NEXT_MOVE_TONES[opt.tone]);});}
+  txt(`${opt.n} ${opt.label}`,rx+44,560+i*26,12,NEXT_MOVE_TONES[opt.tone],'center','Arial');
+  caps(opt.detail,rx+44,573+i*26,10.5,SEPIA.muted,'center');});}
+function nextMove(){plate(4,574,924,30,'rgba(74,52,32,.97)');
+ x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(4,574,924,30);
+ txt(HEADLINE,466,595,19,SEPIA.ink,'center','Arial');}
 function footer(){plate(4,608,924,30,SEPIA.panel);
  caps('TRICKS',48,628,14,'#ffd98a','center');
  TOOLS.forEach((tool,i)=>{const fx=92+i*208;plate(fx,611,200,24,i?SEPIA.panelSoft:'#6b4c2c');

@@ -6,7 +6,11 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
-Round 17: dressing cut (bunting cover-only, rugs paler, floor
+Round 19: almanac counts (12 districts, 4 wardens, 4 tricks, 20
+cover, 1,152 medals), roster interest % and NEXT MOVE odds move to
+the cover rail only; belief headline + pale cold floor kept, board
+taller, bottom strip is headline only. Round 18: belief headline
+plain cover, pale cold floor, props cut 18 to 9. Round 17: dressing cut (bunting cover-only, rugs paler, floor
 pattern/hearth cut), board share up (924x530, rail 88, thinner
 strips), grade almanac mechanics numbers (12 districts, 4 warden
 kinds, 4 tricks, 20 cover kinds). Round 16: warm place dressing (painted pale floor, rugs, bunting,
