@@ -28,7 +28,7 @@ export function sceneBadge(shot){
 // cools arc + priced option in a single 46px plate, no second row.
 export function badgeLine(shot){
   if(shot===2) return 'SEEN — BREAK THE LINE \u00b7 seen 100%\u21929% \u00b7 BANK $180';
-  if(shot===3) return 'WAIT IN SHADE \u00b7 MARA cools 48%\u219218% \u00b7 CARRY $360';
+  if(shot===3) return 'WAIT IN SHADE \u00b7 MARA cools 48%\u219218%'; // r38 priced options on canal planks, badge de-duplicated
   if(shot===4) return 'NEAR-MISS 45%\u219218% \u00b7 ALARM 2/3 BELLS \u00b7 BANK $180';
-  return 'MARA BELIEVES THE PRINTS \u2717 \u00b7 WAIT 76%\u219218% \u00b7 BANK $180';
+  return 'MARA BELIEVES THE PRINTS \u2717'; // r38 belief only; WAIT/BANK/CARRY priced on planks
 }

@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,rosterLine,rosterState} from './hud/roster.js';
+import {ALMANAC_COUNTS,ALMANAC_GIANT,rosterLine,rosterState} from './hud/roster.js';
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -133,20 +133,23 @@ function plate(a,b,w,h,fill='#17110b'){x.fillStyle=fill;x.strokeStyle='#8a6d3c';
  x.beginPath();x.roundRect(a,b,w,h,5);x.fill();x.stroke();}
 function txt(s,a,b,size=13,col='#e9dcbc',align='left',font='Georgia'){x.fillStyle=col;x.font=`${size}px ${font},serif`;x.textAlign=align;x.fillText(s,a,b);}
 function caps(s,a,b,size=11,col='#d8b878',align='left'){txt(s,a,b,size,col,align,'Arial');}
-function dockSigns(){const cy0=PY+PH-64; // r31 foreground dock signage in canal
- DOCK_SIGNS.forEach(([num,label],i)=>{const sw=186,sx2=PX+14+i*(sw+12),sy2=cy0+3;
-    x.fillStyle='#3a2a18';x.fillRect(sx2+22,sy2+34,9,20);x.fillRect(sx2+sw-31,sy2+34,9,20); // posts in water
-    x.fillStyle='rgba(170,230,240,.35)';x.beginPath();x.ellipse(sx2+26,sy2+52,20,4,0,0,7);x.ellipse(sx2+sw-26,sy2+52,20,4,0,0,7);x.fill();
-    x.save();x.translate(sx2+sw/2,sy2+21);x.rotate((i%2?1:-1)*.012);
-    const wg2=x.createLinearGradient(0,-21,0,21);wg2.addColorStop(0,'#7a5426');wg2.addColorStop(1,'#54381a');
-    x.fillStyle=wg2;x.beginPath();x.roundRect(-sw/2,-21,sw,42,6);x.fill();
-    x.strokeStyle='#ffe9b0';x.lineWidth=3;x.stroke();
+function dockSigns(){const cy0=PY+PH-64; // r38 priced NEXT MOVE planks in canal (planning evidence in-scene, replaces count signs)
+ const opts=nextMoveOptions(t),sw=(PW-28-24)/3;
+ opts.forEach((opt,i)=>{const sx2=PX+14+i*(sw+12),sy2=cy0-4;
+    x.fillStyle='#3a2a18';x.fillRect(sx2+26,sy2+44,10,20);x.fillRect(sx2+sw-36,sy2+44,10,20); // posts in water
+    x.fillStyle='rgba(170,230,240,.35)';x.beginPath();x.ellipse(sx2+31,sy2+62,22,4,0,0,7);x.ellipse(sx2+sw-31,sy2+62,22,4,0,0,7);x.fill();
+    x.save();x.translate(sx2+sw/2,sy2+25);x.rotate((i%2?1:-1)*.012);
+    const wg2=x.createLinearGradient(0,-25,0,25);wg2.addColorStop(0,'#7a5426');wg2.addColorStop(1,'#54381a');
+    x.fillStyle=wg2;x.beginPath();x.roundRect(-sw/2,-25,sw,50,6);x.fill();
+    x.strokeStyle=NEXT_MOVE_TONES[opt.tone];x.lineWidth=3.5;x.stroke();
     x.strokeStyle='rgba(40,22,10,.6)';x.lineWidth=2;
-    x.beginPath();x.moveTo(-sw/2+6,-7);x.lineTo(sw/2-6,-7);x.moveTo(-sw/2+6,8);x.lineTo(sw/2-6,8);x.stroke();
-    x.fillStyle='#2c1c0c';for(const nx3 of[-sw/2+11,sw/2-11]){x.beginPath();x.arc(nx3,0,3.4,0,7);x.fill();}
-    txt(num,-sw/2+50,11,num.length>3?25:30,'#fff2cf','center','Arial');
-    caps(label,-sw/2+92,8,15,'#ffd98a','left');
+    x.beginPath();x.moveTo(-sw/2+6,2);x.lineTo(sw/2-6,2);x.stroke();
+    x.fillStyle='#2c1c0c';for(const nx3 of[-sw/2+12,sw/2-12]){x.beginPath();x.arc(nx3,-14,3.4,0,7);x.fill();}
+    txt(opt.n+'  '+opt.label,0,-2,27,'#fff2cf','center','Arial');
+    caps(opt.detail,0,19,17,NEXT_MOVE_TONES[opt.tone],'center');
     x.restore();});
+ caps('NEXT MOVE',PX+PW/2,cy0-14,16,'#10222a','center');
+ caps('NEXT MOVE',PX+PW/2-2,cy0-16,16,'#fff2cf','center'); // r38 plank row labelled once, board-scale
 }
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
@@ -445,10 +448,11 @@ function drawActors(){
   const coolsTo=shot===2?9:18;
   const s=forecastPaint(w,coolsTo);
   const col=w.state==='SEEN'?'#b3202e':w.state==='HUNTING'?'#8a4a08':w.state==='SEARCHING'?'#6b5510':'#1f6b3a';
-  x.font='bold 16px Arial,serif';const tw=x.measureText(s).width;
+  x.font='bold 20px Arial,serif'; // r38 per-guard timer words board-scale
+  const tw=x.measureText(s).width;
   const cx2=Math.max(PX+tw/2+6,Math.min(PX+PW-tw/2-6,w.x));
-  const cy2=Math.min(PY+PH-16,w.y+(w.r||30)+24);
-  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.lineJoin='round';
+  const cy2=Math.min(PY+PH-16,w.y+(w.r||30)+28);
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=5;x.lineJoin='round';
   x.textAlign='center';x.strokeText(s,cx2,cy2);
   x.fillStyle='#10222a';x.fillText(s,cx2,cy2);
   x.strokeStyle=col;x.lineWidth=3.5;x.lineCap='round';
@@ -473,7 +477,7 @@ function drawActors(){
  const mh=46; // r37 badge+planner ONE line, 46px plate
  const my=PY+8; // r37 one-line badge rides top edge, never covers EXIT/belief
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badgeLine(shot),mx+mw/2,my+30,20,badge.col,'center');}
+ caps(badgeLine(shot),mx+mw/2,my+31,badgeLine(shot).length<34?26:20,badge.col,'center');} // r38 belief-only badge reads bigger
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
