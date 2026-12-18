@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS} from './hud/roster.js'; // r63 shade/memory/almanac
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS} from './hud/roster.js'; // r63 shade/memory/almanac
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -719,18 +719,22 @@ function drawActors(){
     x.restore();}
    x.restore();}
   actor(w,w.state==='SEEN'?'#c1122f':w.name==='QUEEN'?'#8a4a08':'#a85a10',w.r||30,'bee'); // r57 queen/guard bees
-  { // r61 ONE FRAME: hero chip only; other guards carry a painted
-   // name/state/% word, no box (r60 chips = caption panels).
+  { // r64 SUBTRACT: boxed chip HERO guard only; others painted
+   // name/%/forgets on the floor, memory as a shrinking teal arc.
    const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
-   {const cw2=hero?292:264,ch2=hero?52:46,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2)); // r63 memory bar in chip
-    const cy2=Math.min(PY+PH-76-ch2-6,w.y+(w.r||46)+30); // r62 chip below every guard, clear of planner
+   if(w.memory>0){x.strokeStyle='rgba(45,212,191,.9)';x.lineWidth=5;x.lineCap='round';
+    x.beginPath();x.arc(w.x,w.y,(w.r||46)+9,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,w.memory/12));x.stroke();x.lineCap='butt';}
+   if(hero){const cw2=292,ch2=52,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
+    const cy2=Math.min(PY+PH-48-ch2-6,w.y+(w.r||46)+26);
     x.fillStyle='rgba(4,14,10,.95)';x.beginPath();x.roundRect(cx2,cy2,cw2,ch2,10);x.fill();
-    x.strokeStyle=rc;x.lineWidth=hero?4:3;x.stroke();
-    caps(rosterChip(w),cx2+cw2/2,cy2+(hero?22:20),hero?18:15.5,'#ffffff','center');
+    x.strokeStyle=rc;x.lineWidth=4;x.stroke();
+    caps(rosterChip(w),cx2+cw2/2,cy2+22,18,'#ffffff','center');
     x.fillStyle='rgba(255,255,255,.22)';x.fillRect(cx2+12,cy2+ch2-11,cw2-24,7);
     x.fillStyle=rc;x.fillRect(cx2+12,cy2+ch2-19,(cw2-24)*Math.min(1,w.suspicion/100),7);
-    x.fillStyle='rgba(255,255,255,.18)';x.fillRect(cx2+12,cy2+ch2-9,cw2-24,5);
-    x.fillStyle='#2dd4bf';x.fillRect(cx2+12,cy2+ch2-9,(cw2-24)*Math.min(1,(w.memory||0)/12),5);}} // r63 suspicion + memory-decay bars
+    x.fillStyle='#2dd4bf';x.fillRect(cx2+12,cy2+ch2-9,(cw2-24)*Math.min(1,(w.memory||0)/12),5);}
+   else{const ly=Math.min(PY+PH-58,w.y+(w.r||46)+30);
+    caps(rosterChip(w),w.x+2,ly+2,19,'rgba(0,0,0,.92)','center');
+    caps(rosterChip(w),w.x,ly,19,rc,'center');}}
   // r47 TOAST CUT: memory bubble HERO owl only (was every owl,
   // r46 judge: toasts crowd the map). Roster chips stay on all.
   if(false&&hero){const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
@@ -792,6 +796,19 @@ function drawActors(){
  x.lineCap='butt';
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
+ { // r64 FREE SNEAK in-world: footprint trail behind PIP, dash
+  // chevrons ahead toward EXIT, sound rings off the bell-steps.
+  for(let i=1;i<=7;i++){const fx=player.x-i*38,fy=player.y+34+i*7+(i%2?12:-12);
+   x.save();x.translate(fx,fy);x.rotate(.5);x.fillStyle=`rgba(255,242,207,${.85-i*.09})`;
+   x.beginPath();x.ellipse(0,0,17,9,0,0,7);x.fill();
+   x.beginPath();x.ellipse(10,-8,6,4,0,0,7);x.fill();x.restore();}
+  x.strokeStyle='rgba(169,242,174,.95)';x.lineWidth=7;x.lineCap='round';
+  for(let i=0;i<3;i++){const cx3=player.x+92+i*44;x.beginPath();
+   x.moveTo(cx3,player.y-26);x.lineTo(cx3+26,player.y);x.lineTo(cx3,player.y+26);x.stroke();}
+  x.lineCap='butt';
+  x.strokeStyle='rgba(255,211,106,.9)';x.lineWidth=4;
+  for(const rr of[86,112,138]){x.beginPath();x.arc(player.x,player.y,rr,-2.6,-1.5);x.stroke();}
+  caps('\u266a HEARD, NOT SEEN',player.x-118,player.y-96,25,'rgba(0,0,0,.92)','center');caps('\u266a HEARD, NOT SEEN',player.x-120,player.y-98,25,'#ffd36a','center');}
  actor(player,'#f2b01e',64,'pip');ring(x,player.x,player.y,78,'#fff2cf'); // r61 PIP hero
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
@@ -926,16 +943,10 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 // r61 ONE FRAME TAUGHT SYSTEM: three giant labels painted at the
 // objects themselves (smoke pool / false comb / EXIT) joined by one
 // dashed route inside a single clean frame. No strip, no medallions.
-function plannerStrip(){if(!shot)return; // r62 NEXT MOVE planner in the one large frame
- const opts=[['1 BANK $180','safe · bell +15%','#ffd36a'],['2 FALSE COMB -$44','queen forgets 10.1s','#ffb35c'],['3 WAIT 1.6s','shade 76%\u21929% \u266a bell','#7ee7c8'],['4 CARRY $360','caught $0 \u2192 EXIT','#a9f2ae']];
- x.fillStyle='rgba(4,14,10,.96)';x.fillRect(PX,PY+PH-76,PW,76);
- x.strokeStyle='#ffd36a';x.lineWidth=3;x.beginPath();x.moveTo(PX,PY+PH-76);x.lineTo(PX+PW,PY+PH-76);x.stroke();
- caps('NEXT',PX+44,PY+PH-42,20,'#ffd36a','center');caps('MOVE',PX+44,PY+PH-16,20,'#ffd36a','center');
- opts.forEach((o,i)=>{const bx=PX+92+i*232;
-  x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect(bx,PY+PH-66,220,56,9);x.fill();
-  x.strokeStyle=o[2];x.lineWidth=3;x.stroke();
-  caps(o[0],bx+110,PY+PH-38,21,o[2],'center');
-  caps(o[1],bx+110,PY+PH-15,16,'#ffffff','center');});}
+function plannerStrip(){if(!shot)return; // r64 prices ONE floor line, no cards
+ x.fillStyle='rgba(4,14,10,.96)';x.fillRect(PX,PY+PH-42,PW,42);
+ x.strokeStyle='#ffd36a';x.lineWidth=3;x.beginPath();x.moveTo(PX,PY+PH-42);x.lineTo(PX+PW,PY+PH-42);x.stroke();
+ caps('BANK $180 \u00b7 FALSE COMB -$44 \u00b7 WAIT 76%\u21929% \u00b7 CARRY $360 caught $0',PX+PW/2,PY+PH-13,23,'#fff2cf','center');}
 function almanacBoard(){ // r63 ALMANAC proof board drawn last: rounds/guards/cover
   const ax=352,ay=238,aw=320,ah=138;
   x.fillStyle='rgba(58,36,8,.96)';x.beginPath();x.roundRect(ax,ay,aw,ah,12);x.fill();
@@ -953,10 +964,9 @@ function almanacBoard(){ // r63 ALMANAC proof board drawn last: rounds/guards/co
 function teachLoop(){if(!shot)return; plannerStrip(); if(shot===3)almanacBoard();
  {const dc=dynamicCover(t),sb2=shadeBand(t,PW); // r63 shade pill on top, rides front
   const lx=Math.max(PX+244,Math.min(PX+PW-244,PX+sb2.x+sb2.width/2+60)),ly=PY+114;
-  x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-236,ly-27,472,54,14);x.fill();
+  x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-236,ly-20,472,40,14);x.fill();
   x.strokeStyle='#7ee7f2';x.lineWidth=4;x.stroke();
-  caps(dc.label+' \u00b7 '+dc.detail,lx,ly+2,24,'#e0fbff','center');
-  caps('\u266a BELL MASKS STEPS',lx,ly+22,15,'#ffd36a','center');}
+  caps(dc.label+' \u00b7 '+dc.detail,lx,ly+8,24,'#e0fbff','center');}
  return; // r62 floating labels cut, planner carries loop
  const bSpot=beliefSpot(shot,player,CW,CH);
  const pool=POOL||player;
