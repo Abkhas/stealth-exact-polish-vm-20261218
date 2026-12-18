@@ -18,7 +18,7 @@ import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,rosterLine,rosterState} from './
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
-import {coneColor,coneEdge,CONE_HALF_ANGLE,CONE_RANGE} from './fx/cones.js';
+import {coneColor,coneEdge,CONE_HALF_ANGLE,CONE_RANGE,FLOOR_TONES,heroConeIdx} from './fx/cones.js';
 import {glow} from './fx/glow.js';
 import {ring} from './fx/rings.js';
 import {keys,axis} from './engine/input.js';
@@ -28,7 +28,7 @@ const shot=+new URLSearchParams(location.search).get('shot')||0;
 // r13: playfield share up — rail 132->108, header/footer thinner,
 // NEXT MOVE leaves the board for its own strip below it, so no HUD
 // box buries the play area (r12 Sunthread/internal complaint).
-const PX=4,PY=30,PW=shot===1?1016:924,PH=shot===1?602:500,CW=PW/3,CH=PH/3; // r30 cover ONE clean canal scene: rail off, board full-width 1016x602
+const PX=4,PY=30,PW=shot===1?1016:924,PH=shot===1?602:518,CW=PW/3,CH=PH/3; // r30 cover ONE clean canal scene: rail off, board full-width 1016x602
 let round=shot===1?5:shot===2?2:shot===3?5:shot===4?8:0, t=shot?42.8:0, mode=shot===3?'grade':shot?'play':'title';
 // r9 shot composition: three DISTINCT gameplay states + grade (title
 // shot dropped — half the r8 sheet was meta, gameplay shots identical).
@@ -78,7 +78,7 @@ function drawProp(p){
  const kind=p.k%5,cx=p.x+p.w/2;
  // r26 cover footprint: dark base + bold outline so cover reads at shrink
  // r29 dock platform: warm planks under every cover object (no black slab)
- x.fillStyle='#6e4526';x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill();
+ x.fillStyle='#8a6a44';x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill();
  x.strokeStyle='rgba(40,22,10,.55)';x.lineWidth=2;
  for(let i=1;i<5;i++){x.beginPath();x.moveTo(p.x-7,p.y-5+i*(p.h+14)/5);x.lineTo(p.x+p.w+7,p.y-5+i*(p.h+14)/5);x.stroke();}
  x.strokeStyle='#ffe9b0';x.lineWidth=4;x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.stroke();
@@ -144,13 +144,13 @@ function dockSigns(){const cy0=PY+PH-64; // r31 foreground dock signage in canal
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
-  x.fillStyle=(r+c)%2?'#1b4653':'#22525e'; // r29 midnight bell-foundry canal stone — red fan + gold bells pop
+  x.fillStyle=FLOOR_TONES[(r+c)%2]; // r33 pale desaturated slate floor — hero cone + prints pop, no busy brown
   x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
   // r17 dressing cut: floor pattern + rug block removed (clutter at shrink)
   // r16 warm place: plank seams, woven rug, bunting + string lights
-  x.strokeStyle='rgba(160,220,225,.20)';x.lineWidth=2;
+  x.strokeStyle='rgba(40,70,76,.32)';x.lineWidth=2;
   for(let i=1;i<6;i++){x.beginPath();x.moveTo(rx,ry+i*CH/6);x.lineTo(rx+CW,ry+i*CH/6);x.stroke();}
-  x.fillStyle='rgba(255,190,90,.10)'; // r29 foundry glow pool per room
+  x.fillStyle='rgba(255,220,160,.10)'; // r29 foundry glow pool per room
   x.beginPath();x.ellipse(rx+CW/2,ry+CH*.62,CW*.34,CH*.24,0,0,7);x.fill();
   x.strokeStyle='rgba(90,120,130,.16)';x.lineWidth=2;x.stroke();
   if(false){x.strokeStyle='rgba(90,60,28,.65)'; // r18 bunting cut
@@ -163,7 +163,7 @@ function drawMaze(){
   if(!shot){plate(rx+CW/2-56,ry+10,112,20,'rgba(20,14,8,.72)');caps(ROOMS[r][c],rx+CW/2,ry+24,11,'#f7e8bd','center');}}
  // r29 CANAL: water channel cuts the foundry floor, tide-gate at its end
  {const cy0=PY+PH-64;const wg=x.createLinearGradient(0,cy0,0,cy0+54);
-  wg.addColorStop(0,'#0e5a74');wg.addColorStop(1,'#083a52');x.fillStyle=wg;x.fillRect(PX,cy0,PW,54);
+  wg.addColorStop(0,'#3d8aa0');wg.addColorStop(1,'#2a6d84');x.fillStyle=wg;x.fillRect(PX,cy0,PW,54);
   x.strokeStyle='rgba(170,230,240,.75)';x.lineWidth=3;
   for(let i=0;i<14;i++){const wx=PX+30+i*66;x.beginPath();x.arc(wx,cy0+18+(i%2)*20,20,Math.PI*1.08,Math.PI*1.92);x.stroke();}
   x.strokeStyle='#c9a75e';x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
@@ -187,7 +187,7 @@ function drawMaze(){
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
- walls.forEach(w=>{x.fillStyle='#33202e';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
+ walls.forEach(w=>{x.fillStyle='#4a3a44';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
  // Round 3 signature: moving tide-shade cover band sweeping the board.
  const sb=shadeBand(t,PW),sx=PX+sb.x;
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
@@ -307,21 +307,22 @@ function drawMaze(){
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
  x.closePath();}
-function cone(w){const seen=w.state==='SEEN',range=w.sight||CONE_RANGE;
+function cone(w,hero=true){if(shot===1&&!hero)return; // r33 ONE hero cone on cover
+ const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.66);
  // r11 sweep ghost: fainter cone where the owl looked a beat ago, so
  // patrol motion reads in a still (steam-class cover motion).
- conePath(w,w.angle-.24,range);x.fillStyle=seen?'rgba(255,30,48,.10)':'rgba(255,110,0,.08)';x.fill(); // r30 softer sweep ghost
+ if(hero){conePath(w,w.angle-.24,range);x.fillStyle=seen?'rgba(255,30,48,.10)':'rgba(255,110,0,.08)';x.fill();} // r30 softer sweep ghost, hero only r33
  x.strokeStyle='rgba(24,14,6,.55)';x.lineWidth=3;x.setLineDash([7,6]);x.stroke();x.setLineDash([]);
  // r30 feathered vision fan: wide faint halo -> main wash -> soft core,
  // edges dissolve like lamplight, not a laser beam (WRONGFOOT leg)
- x.save();x.globalAlpha=.16;conePath(w,w.angle,range*1.04);x.fillStyle=coneColor(seen);x.fill();x.restore();
- conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();
+ x.save();x.globalAlpha=hero?.16:.07;conePath(w,w.angle,range*1.04);x.fillStyle=coneColor(seen);x.fill();x.restore();
+ x.save();if(!hero)x.globalAlpha=.42;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore(); // r33 non-hero thin wedge
  x.strokeStyle='rgba(255,235,235,.28)';x.lineWidth=2;
- for(const da of[-.26,-.13,0,.13,.26]){const d=rayHit(w.x,w.y,w.angle+da,walls,range);
+ for(const da of hero?[-.26,-.13,0,.13,.26]:[]){const d=rayHit(w.x,w.y,w.angle+da,walls,range);
   x.beginPath();x.moveTo(w.x,w.y);x.lineTo(w.x+Math.cos(w.angle+da)*d,w.y+Math.sin(w.angle+da)*d);x.stroke();}
- x.beginPath();x.moveTo(w.x,w.y);
+ if(hero){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-.16;a<=.16;a+=.04){const d=rayHit(w.x,w.y,w.angle+a,walls,range*.82);x.lineTo(w.x+Math.cos(w.angle+a)*d,w.y+Math.sin(w.angle+a)*d);}
- x.closePath();x.fillStyle=seen?'rgba(255,80,90,.30)':'rgba(255,120,70,.24)';x.fill(); // r30 soft core
+ x.closePath();x.fillStyle=seen?'rgba(255,80,90,.30)':'rgba(255,120,70,.24)';x.fill();} // r30 soft core, hero only r33
  // r30 soft edge: one translucent rim, no hard laser outline stack
  x.strokeStyle='rgba(255,120,110,.45)';x.lineWidth=5;x.stroke();
  x.strokeStyle=coneEdge(seen);x.globalAlpha=.55;x.lineWidth=2;x.stroke();x.globalAlpha=1;
@@ -391,7 +392,7 @@ function drawActors(){
   w.angle=shot===2&&i===0?Math.atan2(player.y-w.y,player.x-w.x)
    :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
    :shot===1?.55:shot===2?2.7:shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
-  cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||30,'owl');
+  cone(w,i===heroConeIdx(wardens));actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||30,'owl');
   // r24 ONE teaching element, board-scale, NO plate stack: each owl
   // carries its own next-move glyph merged into the actor — a fat
   // curved look-away arrow over the head (turn direction) with the
@@ -495,19 +496,18 @@ function almanac(){plate(4,486,924,44,'#241a10');
   caps(label,cx2+28,521,12,'#ffd98a','left');
   if(i<5){x.strokeStyle='rgba(201,167,94,.45)';x.lineWidth=2;
    x.beginPath();x.moveTo(158+i*154,494);x.lineTo(158+i*154,522);x.stroke();}});}
-function nextMove(){plate(4,534,924,52,'rgba(74,52,32,.97)');
- x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(4,534,924,52);
- caps('NEXT',44,566,17,'#ffd98a','center');
- caps('MOVE',44,586,17,'#ffd98a','center');
+function nextMove(){plate(4,552,924,40,'rgba(74,52,32,.97)'); // r33 strip thinner, board taller
+ x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(4,552,924,40);
+ caps('NEXT MOVE',44,578,14,'#ffd98a','center');
  nextMoveOptions(t).forEach((opt,i)=>{const bx=92+i*278;
-  plate(bx,540,266,40,i===2?'#173d22':SEPIA.panelSoft);
-  x.strokeStyle=NEXT_MOVE_TONES[opt.tone];x.lineWidth=2.6;x.strokeRect(bx,540,266,40);
-  txt(`${opt.n} ${opt.label}`,bx+14,568,22,NEXT_MOVE_TONES[opt.tone],'left','Arial');
-  caps(opt.detail,bx+254,567,15,'#fff2cf','right');});}
-function footer(){plate(4,590,924,44,SEPIA.panel);
- caps('TRICKS',48,619,16,'#ffd98a','center');
- TOOLS.forEach((tool,i)=>{const fx=92+i*208;plate(fx,596,200,32,i?SEPIA.panelSoft:'#6b4c2c');
-  txt(`${i+1} ${tool.name} \u00d7${tool.count} ${tool.price?'-$'+tool.price:'FREE'}`,fx+100,619,16,SEPIA.ink,'center');});}
+  plate(bx,557,266,30,i===2?'#173d22':SEPIA.panelSoft);
+  x.strokeStyle=NEXT_MOVE_TONES[opt.tone];x.lineWidth=2.6;x.strokeRect(bx,557,266,30);
+  txt(`${opt.n} ${opt.label}`,bx+14,579,20,NEXT_MOVE_TONES[opt.tone],'left','Arial');
+  caps(opt.detail,bx+254,578,14,'#fff2cf','right');});}
+function footer(){plate(4,596,924,38,SEPIA.panel); // r33 strip thinner
+ caps('TRICKS',48,621,15,'#ffd98a','center');
+ TOOLS.forEach((tool,i)=>{const fx=92+i*208;plate(fx,601,200,28,i?SEPIA.panelSoft:'#6b4c2c');
+  txt(`${i+1} ${tool.name} \u00d7${tool.count} ${tool.price?'-$'+tool.price:'FREE'}`,fx+100,621,15,SEPIA.ink,'center');});}
 function title(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);drawMaze();x.fillStyle='rgba(6,4,3,.88)';x.fillRect(0,0,1024,640);
  caps('A NIGHT ON THE MIDNIGHT BELL-FOUNDRY CANAL',512,92,15,'#d8b878','center');
  txt('BELLWATCH',512,188,92,'#e8c87e','center');txt('LEDGER',512,262,64,'#f3ead2','center');
@@ -529,7 +529,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
  txt('BANK · CARRY · shade · decoy ✓',250,480,15,'#e9dcbc','center');
  caps('ROUNDS ATLAS — REAL THUMBNAILS',712,84,16,'#ffd98a','center');
  ROUNDS.forEach((r,i)=>{const col=i%3,row=Math.floor(i/3),ax=472+col*168,ay=104+row*118;
-  x.fillStyle=row%2?'#1b4653':'#22525e';x.fillRect(ax,ay,152,84);x.fillStyle='#0e5a74';x.fillRect(ax,ay+66,152,18); // r29 canal thumbs
+  x.fillStyle=FLOOR_TONES[row%2];x.fillRect(ax,ay,152,84);x.fillStyle='#3d8aa0';x.fillRect(ax,ay+66,152,18); // r29 canal thumbs
   x.strokeStyle='#3d2c18';x.lineWidth=3;x.strokeRect(ax,ay,152,84);
   x.strokeStyle='rgba(61,44,24,.8)';x.lineWidth=2;
   x.beginPath();x.moveTo(ax+50,ay);x.lineTo(ax+50,ay+34);x.moveTo(ax+50,ay+52);x.lineTo(ax+50,ay+84);

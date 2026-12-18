@@ -12,6 +12,7 @@ import {tossDecoy} from '../game/src/items/throwables.js';
 import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
 import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,rosterLine,rosterState} from '../game/src/hud/roster.js';
 import {nearMissCounter} from '../game/src/systems/alarm.js';
+import {FLOOR_TONES,heroConeIdx} from '../game/src/fx/cones.js';
 // BFS on 3x3 room grid with door gaps: every variant reachable start->gate
 function reachable(seed){const seen=new Set(['0,2']),q=[[0,2]];
  while(q.length){const[c,r]=q.pop();for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1]]){
@@ -53,7 +54,8 @@ const signOk=DOCK_SIGNS.length===5&&DOCK_SIGNS[0].join(' ')==='12 DISTRICTS'&&DO
  &&forecastWord({name:'MARA',state:'HUNTING'})==='looks away'&&forecastWord({name:'TOLL',state:'SEARCHING'})==='forgets'
  &&forecastWord({name:'VESK',state:'WARY'})==='cooling'&&forecastWord({name:'ODILE',state:'ON ROUNDS'})==='turns south'
  &&forecastWord({name:'MARA',state:'SEEN'})==='break line';
+const floorOk=FLOOR_TONES.length===2&&FLOOR_TONES[0]==='#8fb0b2'&&heroConeIdx([{suspicion:45},{suspicion:76},{suspicion:18}])===1;
 const hudOk=hudPlate(1)==='badge'&&hudPlate(2)==='badge'&&hudPlate(4)==='counter';
 const nmOk=nearMissCounter([{suspicion:76},{suspicion:45}],1).line==='NEAR-MISS 76%\u219218% \u00b7 ALARM 2/3 BELLS'&&nearMissCounter([{suspicion:100}],2).rung===3;
-console.log(JSON.stringify({signOk,nmOk,hudOk,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
-if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk||!nmOk||!signOk||!hudOk)process.exit(1);
+console.log(JSON.stringify({signOk,nmOk,hudOk,floorOk,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
+if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk||!nmOk||!signOk||!hudOk||!floorOk)process.exit(1);
