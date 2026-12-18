@@ -4,5 +4,5 @@
 // Silhouette reads at 192px against the owl wardens.
 export const PLAYER_IDENTITY='PIP the bell-mouse';
 export function makePlayer(x,y){
-  return {x,y,r:29,name:'PIP',species:'bell-mouse',sneak:false,carrying:0,banked:0,caught:0,wary:76,waryTimer:3.4};
+  return {x,y,r:34,name:'PIP',species:'bell-mouse',sneak:false,carrying:0,banked:0,caught:0,wary:76,waryTimer:3.4};
 }

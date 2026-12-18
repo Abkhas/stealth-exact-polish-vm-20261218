@@ -1,2 +1,2 @@
-export const ROOMS=[['BELL FOUNDRY','MARKET STALLS','LANTERN ROW'],['BRASS BELL PIT','STALL AISLE','CUSTOMS STALL'],['CASK MARKET','FOUNDRY YARD','TIDE GATE']];
-export const SCENE_IDENTITY='bell-foundry market stalls';
+export const ROOMS=[['BELL FOUNDRY','CANAL STALLS','LANTERN ROW'],['MOLTEN BELL PIT','CANAL AISLE','CUSTOMS STALL'],['CASK WHARF','FOUNDRY YARD','TIDE GATE']];
+export const SCENE_IDENTITY='midnight bell-foundry canal'; // r29 distinctive place

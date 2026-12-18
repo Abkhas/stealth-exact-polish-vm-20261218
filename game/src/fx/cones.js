@@ -4,11 +4,11 @@
 // edge over a dark outline, so the danger wedge reads at shrink on the
 // cream floor (r10 judge: cones/cover/exit not clear at shrink).
 // Round 4 alpha/range cut kept the wedge narrow; hue now carries it.
-export const CONE_HALF_ANGLE=0.30;
+export const CONE_HALF_ANGLE=0.34; // r29 wider red fan
 export const CONE_RANGE=178;
 export function coneColor(seen){
-  return seen?'rgba(255,30,48,.54)':'rgba(255,110,0,.42)';
+  return seen?'rgba(255,24,48,.62)':'rgba(255,45,45,.52)'; // r29 saturated red fan, all states
 }
 export function coneEdge(seen){
-  return seen?'#ff2e3e':'#ff7a00';
+  return seen?'#ff1740':'#ff2e2e';
 }

@@ -76,8 +76,11 @@ const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/429
 function drawProp(p){
  const kind=p.k%5,cx=p.x+p.w/2;
  // r26 cover footprint: dark base + bold outline so cover reads at shrink
- x.fillStyle='rgba(28,20,12,.88)';x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill();
- x.strokeStyle='#fff2cf';x.lineWidth=4;x.stroke();
+ // r29 dock platform: warm planks under every cover object (no black slab)
+ x.fillStyle='#6e4526';x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill();
+ x.strokeStyle='rgba(40,22,10,.55)';x.lineWidth=2;
+ for(let i=1;i<5;i++){x.beginPath();x.moveTo(p.x-7,p.y-5+i*(p.h+14)/5);x.lineTo(p.x+p.w+7,p.y-5+i*(p.h+14)/5);x.stroke();}
+ x.strokeStyle='#ffe9b0';x.lineWidth=4;x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.stroke();
  x.strokeStyle='#8a6420';x.lineWidth=2;x.beginPath();x.roundRect(p.x-3,p.y-1,p.w+6,p.h+6,8);x.stroke();
  x.fillStyle='rgba(20,12,4,.55)';x.beginPath();x.ellipse(cx,p.y+p.h+4,p.w/2+6,10,0,0,7);x.fill();
  if(kind===0){ // giant foundry bell on timber stand
@@ -125,13 +128,13 @@ function caps(s,a,b,size=11,col='#d8b878',align='left'){txt(s,a,b,size,col,align
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
-  x.fillStyle=(r+c)%2?'#eef6fb':'#fbfdff'; // r22 floor colder/brighter, snow parse (WRONGFOOT leg)
+  x.fillStyle=(r+c)%2?'#1b4653':'#22525e'; // r29 midnight bell-foundry canal stone — red fan + gold bells pop
   x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
   // r17 dressing cut: floor pattern + rug block removed (clutter at shrink)
   // r16 warm place: plank seams, woven rug, bunting + string lights
-  x.strokeStyle='rgba(120,150,170,.16)';x.lineWidth=2;
+  x.strokeStyle='rgba(160,220,225,.20)';x.lineWidth=2;
   for(let i=1;i<6;i++){x.beginPath();x.moveTo(rx,ry+i*CH/6);x.lineTo(rx+CW,ry+i*CH/6);x.stroke();}
-  x.fillStyle='rgba(90,120,130,.05)'; // r18 rugs near-gone
+  x.fillStyle='rgba(255,190,90,.10)'; // r29 foundry glow pool per room
   x.beginPath();x.ellipse(rx+CW/2,ry+CH*.62,CW*.34,CH*.24,0,0,7);x.fill();
   x.strokeStyle='rgba(90,120,130,.16)';x.lineWidth=2;x.stroke();
   if(false){x.strokeStyle='rgba(90,60,28,.65)'; // r18 bunting cut
@@ -142,6 +145,20 @@ function drawMaze(){
    x.beginPath();x.moveTo(bx-11,by);x.lineTo(bx+11,by);x.lineTo(bx,by+20);x.closePath();x.fill();
    glow(x,bx,by+4,26,'rgba(255,190,90,.35)');}} // r17 bunting cover only
   if(!shot){plate(rx+CW/2-56,ry+10,112,20,'rgba(20,14,8,.72)');caps(ROOMS[r][c],rx+CW/2,ry+24,11,'#f7e8bd','center');}}
+ // r29 CANAL: water channel cuts the foundry floor, tide-gate at its end
+ {const cy0=PY+PH-64;const wg=x.createLinearGradient(0,cy0,0,cy0+54);
+  wg.addColorStop(0,'#0e5a74');wg.addColorStop(1,'#083a52');x.fillStyle=wg;x.fillRect(PX,cy0,PW,54);
+  x.strokeStyle='rgba(170,230,240,.75)';x.lineWidth=3;
+  for(let i=0;i<14;i++){const wx=PX+30+i*66;x.beginPath();x.arc(wx,cy0+18+(i%2)*20,20,Math.PI*1.08,Math.PI*1.92);x.stroke();}
+  x.strokeStyle='#c9a75e';x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
+  caps('BELL-FOUNDRY CANAL',PX+PW-210,cy0+36,17,'#bfeaf2','center');}
+ // r29 lantern string + hanging foundry bells across the top rooms
+ {x.strokeStyle='rgba(20,12,6,.8)';x.lineWidth=3;x.beginPath();
+  x.moveTo(PX+10,PY+16);x.quadraticCurveTo(PX+PW/2,PY+58,PX+PW-10,PY+16);x.stroke();
+  for(let i=0;i<11;i++){const u=i/10,lx=PX+40+u*(PW-80),ly=PY+20+Math.sin(u*Math.PI)*30;
+   glow(x,lx,ly+12,34,'rgba(255,170,60,.45)');
+   x.fillStyle=['#ffcf6a','#ff8a5c','#7ee7c8','#ffcf6a'][i%4];
+   x.beginPath();x.ellipse(lx,ly+12,10,13,0,0,7);x.fill();x.strokeStyle='#5d4212';x.lineWidth=2;x.stroke();}}
  if(shot===4){x.fillStyle='rgba(38,58,64,.20)';x.fillRect(PX,PY,PW,PH);} // night-tide round dressing
  if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
  props.forEach(drawProp);
@@ -153,13 +170,13 @@ function drawMaze(){
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
- walls.forEach(w=>{x.fillStyle='#1c1208';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
+ walls.forEach(w=>{x.fillStyle='#33202e';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
  // Round 3 signature: moving tide-shade cover band sweeping the board.
  const sb=shadeBand(t,PW),sx=PX+sb.x;
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
  // Round 4: pale gold-green shade (judge: blue-on-brown busy), ghost
  // trail + arrows + before/after seen% ON the band so motion reads still.
- for(const[off,al]of[[-150,.16],[-76,.30],[0,.52]]){
+ for(const[off,al]of[[-150,.10],[-76,.20],[0,.34]]){ // r29 canal mist, cone owns red
   x.fillStyle=`rgba(96,128,136,${al})`;
   x.beginPath();x.moveTo(sx+off,PY+PH);x.lineTo(sx+off+sb.width,PY+PH);x.lineTo(sx+off+sb.width+120,PY);x.lineTo(sx+off+120,PY);x.closePath();x.fill();}
  x.strokeStyle='#b9cdd1';x.lineWidth=3.5;x.setLineDash([12,7]);
@@ -273,6 +290,13 @@ function cone(w){const seen=w.state==='SEEN',range=w.sight||CONE_RANGE;
  conePath(w,w.angle-.24,range);x.fillStyle=seen?'rgba(255,30,48,.16)':'rgba(255,110,0,.13)';x.fill();
  x.strokeStyle='rgba(24,14,6,.55)';x.lineWidth=3;x.setLineDash([7,6]);x.stroke();x.setLineDash([]);
  conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();
+ // r29 RED FAN ribs + hot core: danger wedge reads at 192px shrink
+ x.strokeStyle='rgba(255,235,235,.55)';x.lineWidth=3;
+ for(const da of[-.26,-.13,0,.13,.26]){const d=rayHit(w.x,w.y,w.angle+da,walls,range);
+  x.beginPath();x.moveTo(w.x,w.y);x.lineTo(w.x+Math.cos(w.angle+da)*d,w.y+Math.sin(w.angle+da)*d);x.stroke();}
+ x.beginPath();x.moveTo(w.x,w.y);
+ for(let a=-.16;a<=.16;a+=.04){const d=rayHit(w.x,w.y,w.angle+a,walls,range*.82);x.lineTo(w.x+Math.cos(w.angle+a)*d,w.y+Math.sin(w.angle+a)*d);}
+ x.closePath();x.fillStyle=seen?'rgba(255,80,90,.45)':'rgba(255,120,70,.38)';x.fill();
  // r11 contrast stack: dark outline, saturated edge, thin white core
  x.strokeStyle='rgba(24,14,6,.9)';x.lineWidth=7.5;x.stroke();
  x.strokeStyle=coneEdge(seen);x.lineWidth=4.2;x.stroke();
@@ -290,6 +314,11 @@ function actor(p,col,r,kind){
  x.strokeStyle='#c9a75e';x.lineWidth=2.6;x.stroke();
  x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(p.x,p.y+r*.85,r,r*.35,0,0,7);x.fill();
  if(kind==='pip'){
+  // r29 PIP signature: scarlet cape streaming behind the bell-mouse
+  x.fillStyle='#c81e3a';x.beginPath();x.moveTo(p.x-r*.4,p.y-r*.5);
+  x.quadraticCurveTo(p.x-r*2.1,p.y-r*.2,p.x-r*1.9,p.y+r*.75);
+  x.quadraticCurveTo(p.x-r*1.1,p.y+r*.45,p.x-r*.35,p.y+r*.8);x.closePath();x.fill();
+  x.strokeStyle='#ffe9b0';x.lineWidth=3;x.stroke();
   x.strokeStyle='#f2b8c6';x.lineWidth=7;x.lineCap='round';x.beginPath();
   x.moveTo(p.x-r*.7,p.y+r*.55);x.quadraticCurveTo(p.x-r*1.7,p.y+r*.9,p.x-r*1.55,p.y-r*.15);x.stroke();x.lineCap='butt';
   for(const sgn of[-1,1]){x.fillStyle='#8a8f98';x.beginPath();x.arc(p.x+sgn*r*.62,p.y-r*.78,r*.46,0,7);x.fill();
@@ -321,6 +350,13 @@ function actor(p,col,r,kind){
    x.strokeStyle='#241a12';x.lineWidth=2.5;x.stroke();
    x.fillStyle='#241a12';x.beginPath();x.arc(p.x+sgn*r*.34,p.y-r*.28,r*.14,0,7);x.fill();
    x.fillStyle='#fff';x.beginPath();x.arc(p.x+sgn*r*.3,p.y-r*.36,3,0,7);x.fill();}
+  // r29 owl signature: gold bell helmet
+  x.fillStyle='#e8c87e';x.beginPath();x.arc(p.x,p.y-r*.62,r*.52,Math.PI,0);x.closePath();x.fill();
+  x.strokeStyle='#5d4212';x.lineWidth=3;x.stroke();
+  x.fillStyle='#5d4212';x.fillRect(p.x-r*.58,p.y-r*.68,r*1.16,6);
+  glow(x,p.x+r*1.05,p.y+r*.55,30,'rgba(255,190,90,.55)');
+  x.fillStyle='#ffd98a';x.beginPath();x.arc(p.x+r*1.05,p.y+r*.55,9,0,7);x.fill();
+  x.strokeStyle='#8a6420';x.lineWidth=2.5;x.stroke();
   x.fillStyle='#ffb35c';x.beginPath();x.moveTo(p.x-9,p.y+r*.02);x.lineTo(p.x+9,p.y+r*.02);x.lineTo(p.x,p.y+r*.3);x.closePath();x.fill();
   x.strokeStyle='#8a5a10';x.lineWidth=2;x.stroke();
   x.strokeStyle='rgba(20,12,6,.55)';x.lineWidth=4;
@@ -331,7 +367,7 @@ function drawActors(){
   w.angle=shot===2&&i===0?Math.atan2(player.y-w.y,player.x-w.x)
    :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
    :shot===1?.55:shot===2?2.7:shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
-  cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||26,'owl');
+  cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||30,'owl');
   // r24 ONE teaching element, board-scale, NO plate stack: each owl
   // carries its own next-move glyph merged into the actor — a fat
   // curved look-away arrow over the head (turn direction) with the
@@ -356,6 +392,17 @@ function drawActors(){
   plate(tx,ty,tw,25,'rgba(23,17,11,.94)');
   x.strokeStyle=gcol;x.lineWidth=2.6;x.strokeRect(tx,ty,tw,25);
   txt(pill,tx+tw/2,ty+18,16,'#fff2cf','center','Arial');
+  // r29 DETECTION REACTION on board: interest arc fills red to the
+  // warden's %, green ghost shows where it cools to, !/? glyph pops
+  const ir=gr+13,aStart=-Math.PI*.75;
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=7;x.beginPath();x.arc(w.x,w.y,ir,aStart,aStart+Math.PI*1.5);x.stroke();
+  x.strokeStyle='#3ddc74';x.beginPath();x.arc(w.x,w.y,ir,aStart,aStart+Math.PI*1.5*(coolsTo/100));x.stroke();
+  x.strokeStyle=w.suspicion>=70?'#ff1740':w.suspicion>=35?'#ff7a1a':'#ffd36a';
+  x.beginPath();x.arc(w.x,w.y,ir,aStart,aStart+Math.PI*1.5*Math.min(1,w.suspicion/100));x.stroke();
+  if(w.suspicion>=35){const gx2=w.x+ir*.78,gy2=w.y-ir*.78;
+   x.fillStyle=w.state==='SEEN'?'#ff1740':'#ffd36a';x.beginPath();x.arc(gx2,gy2,17,0,7);x.fill();
+   x.strokeStyle='#fff';x.lineWidth=3.5;x.stroke();
+   txt(w.state==='SEEN'?'!':'?',gx2,gy2+9,26,w.state==='SEEN'?'#fff':'#4a2c08','center','Arial');}
  });
  ring(x,player.x,player.y,shot===3?58:74,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
@@ -365,7 +412,7 @@ function drawActors(){
  x.lineCap='butt';
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
- actor(player,'#1f9d4d',29,'pip');ring(x,player.x,player.y,34,'#7ee787');
+ actor(player,'#1f9d4d',34,'pip');ring(x,player.x,player.y,40,'#7ee787');
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
@@ -379,7 +426,7 @@ function drawActors(){
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
 function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
- txt(ROUNDS[round][0]+' \u00b7 PIP THE BELL-MOUSE',44,22,16,SEPIA.ink);
+ txt(ROUNDS[round][0]+' \u00b7 PIP \u00b7 FOUNDRY CANAL',44,22,15,SEPIA.ink);
  plate(340,2,300,26,SEPIA.panel);caps('ALARM',352,19,12,SEPIA.muted);
  x.fillStyle='#2a1c0e';x.fillRect(402,10,110,11);
  x.fillStyle=shot===2?'#ff5a6a':shot===4?'#ffb35c':'#7ee787';x.fillRect(402,10,110*(shot===2?.96:shot===4?.45:.76),11);
@@ -428,7 +475,7 @@ function footer(){plate(4,590,924,44,SEPIA.panel);
  TOOLS.forEach((tool,i)=>{const fx=92+i*208;plate(fx,596,200,32,i?SEPIA.panelSoft:'#6b4c2c');
   txt(`${i+1} ${tool.name} \u00d7${tool.count} ${tool.price?'-$'+tool.price:'FREE'}`,fx+100,619,16,SEPIA.ink,'center');});}
 function title(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);drawMaze();x.fillStyle='rgba(6,4,3,.88)';x.fillRect(0,0,1024,640);
- caps('A NIGHT IN THE BELLWATCH CUSTOMS HOUSE',512,92,15,'#d8b878','center');
+ caps('A NIGHT ON THE MIDNIGHT BELL-FOUNDRY CANAL',512,92,15,'#d8b878','center');
  txt('BELLWATCH',512,188,92,'#e8c87e','center');txt('LEDGER',512,262,64,'#f3ead2','center');
  txt('Bank the bell. Carry the tide. Mind the wardens.',512,300,20,'#e9dcbc','center');
  plate(120,330,360,220);caps("THE NIGHT'S ROUNDS",300,358,15,'#ffd98a','center');
@@ -448,7 +495,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
  txt('BANK · CARRY · shade · decoy ✓',250,480,15,'#e9dcbc','center');
  caps('ROUNDS ATLAS — REAL THUMBNAILS',712,84,16,'#ffd98a','center');
  ROUNDS.forEach((r,i)=>{const col=i%3,row=Math.floor(i/3),ax=472+col*168,ay=104+row*118;
-  x.fillStyle=row%2?'#eef6fb':'#fbfdff';x.fillRect(ax,ay,152,84);
+  x.fillStyle=row%2?'#1b4653':'#22525e';x.fillRect(ax,ay,152,84);x.fillStyle='#0e5a74';x.fillRect(ax,ay+66,152,18); // r29 canal thumbs
   x.strokeStyle='#3d2c18';x.lineWidth=3;x.strokeRect(ax,ay,152,84);
   x.strokeStyle='rgba(61,44,24,.8)';x.lineWidth=2;
   x.beginPath();x.moveTo(ax+50,ay);x.lineTo(ax+50,ay+34);x.moveTo(ax+50,ay+52);x.lineTo(ax+50,ay+84);
@@ -463,7 +510,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
  plate(92,508,840,66,'#241a10');x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(92,508,840,66);
  ALMANAC_GIANT.forEach(([num,label],i)=>{ // r21 grade-only almanac, label SAME size as number
   txt(num+' '+label,162+i*140,551,21,'#fff2cf','center','Arial');});
- txt('PIP the bell-mouse · one tide gate',512,606,18,'#f3ead2','center');}
+ txt('PIP the bell-mouse · midnight bell-foundry canal · one tide gate',512,606,18,'#f3ead2','center');}
 function draw(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);
  if(mode==='title'){title();return;}
  if(mode==='grade'){grade();return;}
