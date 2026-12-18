@@ -6,7 +6,7 @@
 
 **PIP the bee-thief banks the honey. Carry the comb. Mind the queen.**
 
-Round 59: giant hero frame — PIP/guard bees and cover enlarged, caption plate cut to one slim decision+scale plate, EXIT-only gate text, roster chips compacted; dark floor, saturated cone and roster kept.
+Round 60: taught mechanic depth — the loop taught on sheet in three numbered priced steps (1 SMOKE HIDES YOU seen 76%→9% · 2 FALSE COMB -$44 queen believes, cools 76%→18% · 3 BANK $180 / CARRY $360), numbered medallions at the smoke pool, false-comb belief spot and EXIT gate joined by a dashed route, priced teach strip along the canal; actor scale back to PIP r56 / guards r50 (giant read as clutter). Round 59: giant hero frame — PIP/guard bees and cover enlarged, caption plate cut to one slim decision+scale plate, EXIT-only gate text, roster chips compacted; dark floor, saturated cone and roster kept.
 
 Round 58: dark deep-green floor, wider saturated red hero cone with white-hot rim, and a roster chip on every guard (name, suspicion %, state, countdown, suspicion bar). Round 57: NEW FAMILY — THE GLASS BEEKEEPER. One glass apiary at dawn in every shot (glass dome arcs, great hive, sunflower rows, orchard trees); smoke is the moving cover, the queen and her guard-bees remember, cool, and believe a false comb (-$44). Four hive machines in-scene: comb vault, queen cell, glass-dome sunbeam, honey press. One plate, HIDE tag, bank $180 / carry $360 kept.
 
