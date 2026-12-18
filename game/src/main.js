@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,PLACES,LEVEL_MACHINE,levelLine} from './hud/roster.js'; // r47 distinct places
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine} from './hud/roster.js'; // r58 roster chips
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -262,7 +262,7 @@ function foregroundDepth(){ // r51 dark foreground silhouettes = parallax
 // queen and her guard-bees remember, cool, and believe false comb.
 function coherentScene(){
  const sky=x.createLinearGradient(0,PY,0,PY+170);
- sky.addColorStop(0,'rgba(255,183,92,.95)');sky.addColorStop(1,'rgba(255,183,92,0)');
+ sky.addColorStop(0,'rgba(255,183,92,.42)');sky.addColorStop(1,'rgba(255,183,92,0)'); // r58 dawn wash cut, dark floor owns
  x.fillStyle=sky;x.fillRect(PX,PY,PW,170);
  glow(x,PX+PW-128,PY+56,92,'rgba(255,220,130,.75)');
  x.fillStyle='#fff3c4';x.beginPath();x.arc(PX+PW-128,PY+56,30,0,7);x.fill();
@@ -301,7 +301,7 @@ function coherentScene(){
    x.ellipse(fx+Math.cos(a)*17,fy+Math.sin(a)*17,12,7,a,0,7);x.fill();}
   x.fillStyle='#5d3a14';x.beginPath();x.arc(fx,fy,13,0,7);x.fill();}
  // honey path to the hive gate
- x.fillStyle='rgba(255,243,196,.4)';x.beginPath();
+ x.fillStyle='rgba(255,243,196,.16)';x.beginPath(); // r58 honey path faint on dark floor
  x.moveTo(PX+30,PY+PH-70);x.lineTo(PX+PW*.46,PY+PH*.52);x.lineTo(PX+PW-84,PY+CH*1.25+92);
  x.lineTo(PX+PW-84,PY+CH*1.25+128);x.lineTo(PX+PW*.52,PY+PH*.66);x.lineTo(PX+190,PY+PH-64);x.closePath();x.fill();
 }
@@ -309,7 +309,8 @@ function coherentScene(){
 function depthScene(){
  // r57 apiary systems in-scene: patrol loops + a different hive
  // machine per shot, honey loot piles, bees in the air.
- x.save();x.strokeStyle='rgba(90,58,16,.55)';x.lineWidth=3.5;x.setLineDash([4,10]);x.lineCap='round';
+ x.save();x.strokeStyle='rgba(255,233,168,.5)';x.lineWidth=3.5; // r58 patrol loops light on dark
+ x.setLineDash([4,10]);x.lineCap='round';
  for(const w of wardens){x.beginPath();x.ellipse(w.x,w.y+58,118,42,0,0,7);x.stroke();}
  x.restore();
  const cx=PX+PW/2;
@@ -384,9 +385,9 @@ function drawMaze(){hideTags=0; // r55
  fg.addColorStop(0,PLACE.floor[0]);fg.addColorStop(.55,PLACE.floor[1]);fg.addColorStop(1,PLACE.floor[2]);
  x.fillStyle=fg;x.fillRect(PX,PY,PW,PH);
  // continuous plank seams across the whole level, never per-room
- x.strokeStyle='rgba(40,80,92,.20)';x.lineWidth=2;
+ x.strokeStyle='rgba(169,242,174,.16)';x.lineWidth=2; // r58 seams light on dark
  for(let i=1;i<12;i++){x.beginPath();x.moveTo(PX,PY+i*PH/12);x.lineTo(PX+PW,PY+i*PH/12);x.stroke();}
- x.strokeStyle='rgba(40,80,92,.12)';
+ x.strokeStyle='rgba(169,242,174,.09)';
  for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
  // r57 sceneDepth bells/windows retired: apiary dawn carries depth
  coherentScene(); // r53 one place, original art identity over back wall
@@ -607,10 +608,14 @@ function cone(w,hero=true){if(!hero)return; // r40 ONE hero cone per shot, other
   x.beginPath();x.moveTo(w.x,w.y);x.lineTo(w.x+Math.cos(w.angle+da)*d,w.y+Math.sin(w.angle+da)*d);x.stroke();}
  if(hero){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-.16;a<=.16;a+=.04){const d=rayHit(w.x,w.y,w.angle+a,walls,range*.82);x.lineTo(w.x+Math.cos(w.angle+a)*d,w.y+Math.sin(w.angle+a)*d);}
- x.closePath();x.fillStyle=seen?'rgba(255,80,90,.30)':'rgba(255,120,70,.24)';x.fill();} // r30 soft core, hero only r33
- // r30 soft edge: one translucent rim, no hard laser outline stack
- x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=7; // r49 cone glance edgex.stroke();
- x.strokeStyle=coneEdge(seen);x.globalAlpha=.95;x.lineWidth=4;x.stroke();x.globalAlpha=1;
+ x.closePath();x.fillStyle=seen?'rgba(255,80,90,.42)':'rgba(255,120,70,.36)'; // r58 core hotter
+ x.fill();} // r30 soft core, hero only r33
+ // r58 cone glance stack: dark under-outline, white-hot rim,
+ // saturated red edge — the fan boundary survives shrink.
+ conePath(w,w.angle,range);
+ x.strokeStyle='rgba(20,4,2,.92)';x.lineWidth=11;x.stroke();
+ x.strokeStyle='rgba(255,255,255,.96)';x.lineWidth=6;x.stroke();
+ x.strokeStyle=coneEdge(seen);x.lineWidth=3.5;x.stroke();
  // sight-radius arc ticks at the cone mouth: patrol range is visible
  x.strokeStyle='rgba(255,160,140,.35)';x.lineWidth=4;x.beginPath();
  x.arc(w.x,w.y,range,w.angle-CONE_HALF_ANGLE,w.angle+CONE_HALF_ANGLE);x.stroke();
@@ -710,6 +715,16 @@ function drawActors(){
     x.restore();}
    x.restore();}
   actor(w,w.state==='SEEN'?'#c1122f':w.name==='QUEEN'?'#8a4a08':'#a85a10',w.r||30,'bee'); // r57 queen/guard bees
+  { // r58 ROSTER CHIP every guard: name + suspicion% + state +
+   // countdown + suspicion bar, riding the actor (INKPAW/VM55 tell).
+   const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
+   const cw2=238,ch2=42,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
+   const cy2=w.y<PY+196?w.y+60:Math.max(PY+92,w.y-114);
+   x.fillStyle='rgba(4,14,10,.94)';x.beginPath();x.roundRect(cx2,cy2,cw2,ch2,9);x.fill();
+   x.strokeStyle=rc;x.lineWidth=3.5;x.stroke();
+   caps(rosterChip(w),cx2+cw2/2,cy2+19,16,'#ffffff','center');
+   x.fillStyle='rgba(255,255,255,.22)';x.fillRect(cx2+10,cy2+27,cw2-20,7);
+   x.fillStyle=rc;x.fillRect(cx2+10,cy2+27,(cw2-20)*Math.min(1,w.suspicion/100),7);}
   // r47 TOAST CUT: memory bubble HERO owl only (was every owl,
   // r46 judge: toasts crowd the map). Roster chips stay on all.
   if(false&&hero){const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;

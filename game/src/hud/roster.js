@@ -9,12 +9,13 @@ export const DOCK_SIGNS=[['12','DISTRICTS'],['4','WARDENS'],['4','TRICKS'],['20'
 export const BREADTH_SIGN='384 LEVELS \u00b7 1,152 MEDALS'; // r43 shorter breadth, off shade arrow
 export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
+export function rosterChip(w){return `${w.name} ${Math.round(w.suspicion)}% ${w.state} ${w.timer.toFixed(1)}s`;} // r58 per-guard roster tell
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};
-export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge-only',singleLevel:true,distinctPlaces:1,coherentLevel:true,artIdentity:'glass-beekeeper-smoke',memoryBubbles:'none',districtGiant:false,plannerTell:true,coneCoverGlance:true,dominantLevel:true,hud:'badge-only',internalWalls:false,dockSigns:false,header:false,sceneDepth:'lighting+shadow+props',backWall:true,lightShafts:true,castShadows:true,foreground:true,dynamicCover:'shade-front+moon',rosterVerb:false,onePlate:true,hideTags:1,depthEvidence:'apiary-systems+honey+patrol',family:'glass-beekeeper',multiLevelMachine:'12-rounds-x-32-variants',levelSign:false,distinctLevels:4,levelLayouts:'seeded-per-level'}; // r52 dynamic cover + planner dock + roster verb
+export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge-only',singleLevel:true,distinctPlaces:1,coherentLevel:true,artIdentity:'glass-beekeeper-smoke',memoryBubbles:'none',districtGiant:false,plannerTell:true,coneCoverGlance:true,dominantLevel:true,hud:'badge-only',internalWalls:false,dockSigns:false,header:false,sceneDepth:'lighting+shadow+props',backWall:true,lightShafts:true,castShadows:true,foreground:true,dynamicCover:'shade-front+moon',rosterVerb:false,onePlate:true,hideTags:1,depthEvidence:'apiary-systems+honey+patrol',family:'glass-beekeeper',multiLevelMachine:'12-rounds-x-32-variants',levelSign:false,distinctLevels:4,levelLayouts:'seeded-per-level',darkFloor:'deep-green-brown',cone:'saturated-hero-fan',rosterChips:'every-guard-state-timer'}; // r58 dark floor + cone + roster
 // r47 FOUR DISTINCT PLACES, r48 hue separation pushed hard: teal /
 // amber / blue / violet floors a judge cannot merge at 384px, each
 // r49 giant word removed (watermark), hue separation kept.
-const ONE_PLACE={name:'GLASS APIARY',giant:'APIARY',floor:['#f2d492','#e3b95e','#c98f2e'],canal:['#8a5a10','#5d3a08'],rugs:[],rail:'rgba(74,44,8,.92)',railTop:'#fff2cf',platform:'#6b4c1c',sign:'#3a2408',propOffset:0,lanterns:['#ffd36a','#ffb35c','#fff2cf','#f2b8c6']};
+const ONE_PLACE={name:'GLASS APIARY',giant:'APIARY',floor:['#173d2a','#102e20','#081c13'],canal:['#0b3b3a','#062625'],rugs:[],rail:'rgba(8,28,20,.94)',railTop:'#a9f2ae',platform:'#2b2114',sign:'#07150f',propOffset:0,lanterns:['#ffd36a','#ffb35c','#fff2cf','#f2b8c6']}; // r58 dark floor: amber bees + red cone pop
 export const PLACES=[null,ONE_PLACE,ONE_PLACE,ONE_PLACE,ONE_PLACE]; // r53 ONE coherent level, same place every shot
 
 // r54 MULTI-LEVEL MACHINE evidence inside the ONE coherent place:
