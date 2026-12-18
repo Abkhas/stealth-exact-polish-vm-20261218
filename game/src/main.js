@@ -28,7 +28,7 @@ const shot=+new URLSearchParams(location.search).get('shot')||0;
 // r13: playfield share up — rail 132->108, header/footer thinner,
 // NEXT MOVE leaves the board for its own strip below it, so no HUD
 // box buries the play area (r12 Sunthread/internal complaint).
-const PX=4,PY=30,PW=(shot===1||shot===3)?1016:924,PH=(shot===1||shot===3)?602:558,CW=PW/3,CH=PH/3; // r37 shot3 grade/meta -> third gameplay state, full-width like cover
+const PX=4,PY=30,PW=1016,PH=602,CW=PW/3,CH=PH/3; // r44 HERO FRAME: every shot full-width dominant level, no rail/footer postage stamps
 let round=shot===1?5:shot===2?2:shot===3?11:shot===4?8:0, t=shot?42.8:0, mode=shot?'play':'title'; // r37 no meta shot on sheet
 // r9 shot composition: three DISTINCT gameplay states + grade (title
 // shot dropped — half the r8 sheet was meta, gameplay shots identical).
@@ -44,6 +44,7 @@ wardens[0].suspicion=shot===2?100:76; wardens[0].state=shot===2?'SEEN':'HUNTING'
 wardens[1].suspicion=45; wardens[1].state='SEARCHING'; wardens[1].timer=2.4;
 wardens[2].suspicion=18; wardens[2].state='WARY'; wardens[2].timer=1.4;
 wardens[3].suspicion=0; wardens[3].state='ON ROUNDS'; wardens[3].timer=3.8;
+wardens.forEach(w=>w.r=38); // r44 hero-scale owls
 if(shot===1){wardens[0].x=PX+CW*.48;wardens[0].y=PY+CH*.9;} // r11 chip clears big badge
 if(shot===2){ // MARA on the player, others closing from other rooms
  wardens[0].x=PX+CW*1.55;wardens[0].y=PY+CH*1.62;
@@ -372,7 +373,7 @@ function drawMaze(){
  txt('EXIT',PX+PW-41,PY+CH*1.25+30,21,'#e3eeee','center','Arial');
  txt('TIDE',PX+PW-41,PY+CH*1.25+60,16,'#c3d8db','center','Arial');
  txt('GATE',PX+PW-41,PY+CH*1.25+82,16,'#c3d8db','center','Arial');
- if(shot===1||shot===3)dockSigns(); // r37 signage kept on both full-width shots (grade almanac gone)
+ dockSigns(); // r44 priced planks / count signs on every hero frame
 }
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
@@ -569,7 +570,7 @@ function drawActors(){
  x.lineCap='butt';
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
- actor(player,'#0f7a34',34,'pip');ring(x,player.x,player.y,40,'#7ee787'); // r36
+ actor(player,'#0f7a34',42,'pip');ring(x,player.x,player.y,50,'#7ee787'); // r44 hero-scale PIP
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
@@ -588,9 +589,25 @@ function drawActors(){
   plate(nx2,ny2,660,46,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,660,46); // r37 counter one line
   txt('\uD83D\uDD14',nx2+26,ny2+31,22,'#ffd98a','center');
   caps(badgeLine(shot),nx2+348,ny2+30,19,'#fff2cf','center');}
+ // r44 ROSTER TIMER words on the hero frame: every guard's next
+ // move + seconds in one glance line under the badge (INKPAW roster tell)
+ {const rl=wardens.map(w=>`${w.name} ${forecastWord(w)} ${w.timer.toFixed(1)}s`).join('  \u00b7  ');
+  x.font='bold 20px Arial,serif';x.textAlign='center';
+  x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=5;x.lineJoin='round';
+  x.strokeText(rl,512,PY+84);x.fillStyle='#10222a';x.fillText(rl,512,PY+84);}
+ // r44 ONE recovery inset (bottom-left, small): near-miss cools in shade
+ {const ix=PX+14,iy=PY+PH-196,iw=252,ih=104;
+  x.fillStyle='rgba(16,34,42,.92)';x.beginPath();x.roundRect(ix,iy,iw,ih,10);x.fill();
+  x.strokeStyle='#7ee787';x.lineWidth=3.5;x.stroke();
+  x.fillStyle='rgba(38,58,64,.95)';x.beginPath();x.ellipse(ix+62,iy+58,46,32,0,0,7);x.fill();
+  x.strokeStyle='#93b8be';x.lineWidth=3;x.setLineDash([8,6]);x.stroke();x.setLineDash([]);
+  actor({x:ix+62,y:iy+54},'#0f7a34',20,'pip');
+  caps('RECOVERY',ix+158,iy+34,17,'#7ee787','center');
+  caps('NEAR MISS',ix+158,iy+58,19,'#fff2cf','center');
+  caps('76% \u2192 18%',ix+158,iy+84,21,'#ffd98a','center');}
  // r41 ONE planner sentence chalked on the floor, in-world, no plate
  {const ps=plannerSentence(shot);
-  const pos=shot===3?[480,PY+92]:shot===2?[PX+PW/2,PY+158]:shot===4?[450,PY+PH-132]:[650,PY+PH-172];
+  const pos=shot===3?[560,PY+170]:shot===2?[PX+PW/2,PY+158]:shot===4?[450,PY+PH-132]:[650,PY+PH-172];
   x.save();x.translate(pos[0],pos[1]);x.rotate(-.008);
   x.font='bold 27px Arial,serif';x.textAlign='center';
   const tw=x.measureText(ps).width;
@@ -607,7 +624,7 @@ function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','ce
  x.fillStyle='#2a1c0e';x.fillRect(402,10,110,11);
  x.fillStyle=shot===2?'#ff5a6a':shot===4?'#ffb35c':'#7ee787';x.fillRect(402,10,110*(shot===2?.96:shot===4?.45:shot===3?.48:.76),11);
  txt((shot===2?'100% SEEN':shot===4?'45% SEARCHING':shot===3?'48% COOLING':'76% HUNTING'),632,22,16,shot===2?'#ffb3ba':'#ffd98a','right','Arial');
- plate(646,2,(shot===1||shot===3)?374:282,26,SEPIA.panel);txt(clock(t),660,24,22,SEPIA.ink,'left','Arial');caps((shot===1||shot===3)?'384 LEVELS \u00b7 ONE TIDE GATE':'',1008,21,15,'#ffd98a','right');if(shot!==1&&shot!==3)txt('$'+player.banked,916,24,20,'#ffd98a','right','Arial');} // r30 cover header carries scale, rail gone
+ plate(646,2,374,26,SEPIA.panel);txt(clock(t),660,24,22,SEPIA.ink,'left','Arial');caps('384 LEVELS \u00b7 ONE TIDE GATE',1008,21,15,'#ffd98a','right');} // r44 header scale every hero frame
 function rail(){const rx=932;plate(rx,2,88,636,SEPIA.panel);
  // r20 rail lines cut hard: almanac/roster/NEXT MOVE moved to board
  // scale below; rail keeps only state + shade + bank/carry.
@@ -689,7 +706,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 function draw(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);
  if(mode==='title'){title();return;}
  if(mode==='grade'){grade();return;}
- drawMaze();drawActors();header();if(shot!==1&&shot!==3){rail();footer();}} // r37 full-width shots carry no rail/footer // r34 planner merged into plate, NEXT MOVE strip retired; r30 cover one clean canal scene
+ drawMaze();drawActors();header();} // r44 no rail/footer on any shot: one hero level frame
 let last=performance.now();
 function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!shot&&mode==='play'){t+=dt;const a=axis();player.sneak=!!keys.shift;
