@@ -160,16 +160,15 @@ function drawMaze(){
  x.strokeStyle='#b9cdd1';x.lineWidth=3.5;x.setLineDash([12,7]);
  x.beginPath();x.moveTo(sx,PY+PH);x.lineTo(sx+120,PY);x.stroke();
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();x.setLineDash([]);
- // r22 shade drift fat: ONE thick east arrow + timer plate on the band
+ // r23 shade drift: ONE thick east arrow, NO timer plate (subtract)
  const ay=PY+PH-112,ax0=sx+16,ax1=sx+sb.width+96;
  x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=26;x.lineCap='round';
  x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();
  x.strokeStyle='#a9c6cb';x.lineWidth=17;x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();x.lineCap='butt';
  x.fillStyle='#7fa8b0';x.beginPath();x.moveTo(ax1+8,ay);x.lineTo(ax1-44,ay-30);x.lineTo(ax1-44,ay+30);x.closePath();x.fill();
  x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=4;x.stroke();
- if(shot!==4){const tx=Math.max(PX+8,sx-80); // r22 timer plate clear of TOLL owl; shot4 arrow only (clatter plate carries)
- plate(tx,ay-92,270,48,'rgba(20,34,40,.94)');x.strokeStyle='#93b8be';x.lineWidth=3.5;x.strokeRect(tx,ay-92,270,48);
- caps('SHADE \u2192 EAST \u00b7 '+shadeDrift(t).turnsIn.toFixed(1)+'s',tx+135,ay-60,23,'#e3eeee','center');}
+ // r23 shade timer plate SUBTRACTED: fat arrow carries plain timer, no plate
+ if(shot!==4){caps(shadeDrift(t).turnsIn.toFixed(1)+'s',(ax0+ax1)/2-18,ay+8,21,'#10222a','center');}
  // r9: shade-band plate dropped (fewer plates; pool plate carries it)
  x.restore();
  // R6: player visibly INSIDE a labelled shade pool (steam-equivalent cover)
@@ -331,12 +330,11 @@ function drawActors(){
  const badge=sceneBadge(shot);
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
  const mw=shot===1?500:560,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?190:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=shot===2?68:104; // r22 cools board-scale third line
- const my=shot===2?PY+10:Math.max(PY+8,player.y-172);
+ const mh=78; // r23 plate SUBTRACT: intent line dropped, cools+shade merged ONE fat line
+ const my=shot===2?PY+10:Math.max(PY+8,player.y-146);
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badge.text,mx+mw/2,my+30,25,badge.col,'center');
- caps(intentLine(fw,shot),mx+mw/2,my+56,shot===1?14.5:17,'#ffe9a8','center');
- if(shot!==2)caps(shot===4?'NEAR MISS cools 45%\u219218% \u00b7 2.8s':'NEAR MISS cools 76%\u219218% \u00b7 3.4s',mx+mw/2,my+92,27,'#a9f2ae','center');
+ caps(badge.text,mx+mw/2,my+31,25,badge.col,'center');
+ caps(shot===2?'seen 100%\u21929% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':shot===4?'cools 45%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':'cools 76%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s',mx+mw/2,my+64,26,'#a9f2ae','center');
  // r20 roster chips ON the board at board scale (rail text died at
  // shrink): name + interest% + state/timer, one chip per warden.
  [...wardens].sort((a,b)=>b.suspicion-a.suspicion).slice(0,2).forEach((w,ci)=>{const cw2=210,ch2=32; // r21 chips cut 4->2
@@ -366,7 +364,7 @@ function rail(){const rx=932;plate(rx,2,88,636,SEPIA.panel);
  caps('LEVELS',rx+44,128,13,SEPIA.muted,'center');
  x.strokeStyle=SEPIA.line;x.lineWidth=2;x.beginPath();x.moveTo(rx+8,146);x.lineTo(rx+80,146);x.stroke();
  caps(shot===2?'! SEEN':shot===4?'? SEARCH':'? HUNT',rx+44,190,17,shot===2?'#ffb3ba':'#ffd98a','center');
- caps('cools \u219218%',rx+44,218,14,'#7ee787','center');
+ // r23 rail cools duplicate subtracted (merged plate carries it)
  plate(rx+4,238,80,64,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+4,238,80,64);
  caps(shot===2?'BREAK':'IN SHADE',rx+44,268,15,shot===2?'#ffb3ba':'#c9ffb0','center');
  caps(shot===2?'seen \u21929%':'seen 9%',rx+44,292,13,shot===2?'#ffb3ba':'#eaffb8','center');
