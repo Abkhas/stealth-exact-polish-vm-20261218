@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS,R75_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -263,10 +263,10 @@ function foregroundDepth(){ // r51 dark foreground silhouettes = parallax
 // queen and her guard-bees remember, cool, and believe false comb.
 function coherentScene(){
  const sky=x.createLinearGradient(0,PY,0,PY+170);
- sky.addColorStop(0,'rgba(255,183,92,.16)');sky.addColorStop(1,'rgba(255,183,92,0)'); // r58 dawn wash cut, dark floor owns
+ sky.addColorStop(0,'rgba(255,183,92,.05)');sky.addColorStop(1,'rgba(255,183,92,0)'); // r58 dawn wash cut, dark floor owns
  x.fillStyle=sky;x.fillRect(PX,PY,PW,170);
- glow(x,PX+PW-64,PY+118,64,'rgba(255,220,130,.6)');
- x.fillStyle='#fff3c4';x.beginPath();x.arc(PX+PW-64,PY+118,22,0,7);x.fill(); // r61 sun clear of headline
+ glow(x,PX+PW-64,PY+118,40,'rgba(255,220,130,.22)');
+ x.fillStyle='#c9b078';x.beginPath();x.arc(PX+PW-64,PY+118,13,0,7);x.fill(); // r75 sun dimmed small
  x.strokeStyle='#e8a13a';x.lineWidth=4;x.stroke();
  // glass dome arcs over the whole apiary
  if(!shot){x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=5; // r62 dome arcs cut on shots: dotted-arc read
@@ -286,10 +286,10 @@ function coherentScene(){
   for(let i=0;i<8;i++){x.beginPath();x.arc(tx2+((i*53)%110-55)*ts,ty2+((i*37)%76-40)*ts,7*ts,0,7);x.fill();}}
  // the great hive centre-back: stacked golden rings + entrance
  const hx=PX+PW/2;
- glow(x,hx,PY+168,120,'rgba(255,200,80,.5)');
+ glow(x,hx,PY+168,80,'rgba(255,200,80,.16)');
  for(let i=0;i<5;i++){const hw=150-i*17,hy=PY+218-i*30;
   const hg=x.createLinearGradient(hx-hw,0,hx+hw,0);
-  hg.addColorStop(0,'#a8741c');hg.addColorStop(.5,'#ffd36a');hg.addColorStop(1,'#a8741c');
+  hg.addColorStop(0,'#3a2a0c');hg.addColorStop(.5,'#7a5c1c');hg.addColorStop(1,'#3a2a0c'); // r75 hive muted dark
   x.fillStyle=hg;x.beginPath();x.ellipse(hx,hy,hw,26,0,0,7);x.fill();
   x.strokeStyle='#7a4a08';x.lineWidth=3.5;x.stroke();}
  x.fillStyle='#3a2408';x.beginPath();x.ellipse(hx,PY+222,34,17,0,0,7);x.fill();
@@ -316,18 +316,18 @@ function depthScene(){
  x.restore();
  const cx=PX+PW/2;
  if(shot===1){ // COMB VAULT: wall of honeycomb cells, some capped gold
-  x.fillStyle='rgba(122,74,8,.94)';x.beginPath();x.roundRect(PX+26,PY+150,252,214,14);x.fill();
+  x.fillStyle='rgba(36,26,10,.96)';x.beginPath();x.roundRect(PX+26,PY+150,252,214,14);x.fill(); // r75 vault dark
   x.strokeStyle='#fff2cf';x.lineWidth=5;x.stroke();
   for(let r2=0;r2<5;r2++)for(let c2=0;c2<5;c2++){
    const hx2=PX+62+c2*46+(r2%2)*23,hy2=PY+188+r2*40;
-   x.fillStyle=(r2+c2)%3?'#ffd36a':'#e8a13a';x.beginPath();
+   x.fillStyle=(r2+c2)%3?'#7a5c1c':'#5d4212';x.beginPath();
    for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;
     const vx=hx2+Math.cos(a)*21,vy=hy2+Math.sin(a)*21;k?x.lineTo(vx,vy):x.moveTo(vx,vy);}
    x.closePath();x.fill();x.strokeStyle='#7a4a08';x.lineWidth=3;x.stroke();}
  }else if(shot===2){ // QUEEN CELL: giant royal cell, alarm red
-  glow(x,cx,PY+252,190,'rgba(255,60,80,.35)');
+  glow(x,cx,PY+252,150,'rgba(255,60,80,.20)');
   const qg=x.createLinearGradient(cx-90,0,cx+90,0);
-  qg.addColorStop(0,'#a8741c');qg.addColorStop(.5,'#ffe9a8');qg.addColorStop(1,'#a8741c');
+  qg.addColorStop(0,'#4a340e');qg.addColorStop(.5,'#9a7a34');qg.addColorStop(1,'#4a340e'); // r75 queen cell muted
   x.fillStyle=qg;x.beginPath();x.moveTo(cx,PY+118);
   x.quadraticCurveTo(cx+104,PY+210,cx+62,PY+330);
   x.quadraticCurveTo(cx,PY+392,cx-62,PY+330);
@@ -340,13 +340,13 @@ function depthScene(){
   x.strokeStyle='#a8741c';x.lineWidth=4;x.stroke();
  }else if(shot===3){ // GLASS DOME: sunbeam shaft through the dome
   const bg2=x.createLinearGradient(cx+260,PY,cx-180,PY+470);
-  bg2.addColorStop(0,'rgba(255,240,180,.6)');bg2.addColorStop(1,'rgba(255,240,180,0)');
+  bg2.addColorStop(0,'rgba(255,240,180,.16)'); // r75 beam faintbg2.addColorStop(1,'rgba(255,240,180,0)');
   x.fillStyle=bg2;x.beginPath();x.moveTo(cx+300,PY);x.lineTo(cx+430,PY);
   x.lineTo(cx+40,PY+500);x.lineTo(cx-260,PY+500);x.closePath();x.fill();
   x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=5;
   x.beginPath();x.arc(cx,PY+PH-40,470,Math.PI*1.2,Math.PI*1.8);x.stroke();
-  glow(x,cx+360,PY+70,90,'rgba(255,230,160,.7)');
-  x.fillStyle='#fff3c4';x.beginPath();x.arc(cx+360,PY+70,34,0,7);x.fill();
+  glow(x,cx+360,PY+70,56,'rgba(255,230,160,.25)');
+  x.fillStyle='#c9b078';x.beginPath();x.arc(cx+360,PY+70,20,0,7);x.fill();
   x.strokeStyle='#e8a13a';x.lineWidth=4;x.stroke();
  }else if(shot===4){ // HONEY PRESS: giant press + jars, smoker weighed
   const sx3=PX+PW-238,sy3=PY+176;
@@ -358,7 +358,7 @@ function depthScene(){
   x.strokeStyle='#ffd36a';x.lineWidth=7;x.lineCap='round';
   x.beginPath();x.moveTo(sx3,sy3+70);x.lineTo(sx3,sy3+118);x.stroke();x.lineCap='butt';
   for(const jx of[sx3-96,sx3+96]){glow(x,jx,sy3+128,44,'rgba(255,200,80,.5)');
-   x.fillStyle='#e8a13a';x.beginPath();x.roundRect(jx-30,sy3+92,60,74,12);x.fill();
+   x.fillStyle='#7a5c1c';x.beginPath();x.roundRect(jx-30,sy3+92,60,74,12);x.fill(); // r75 jars muted
    x.strokeStyle='#7a4a08';x.lineWidth=3.5;x.stroke();
    x.fillStyle='#5d3a14';x.fillRect(jx-34,sy3+84,68,14);}
  }
@@ -383,7 +383,7 @@ function drawMaze(){hideTags=0; // r55
  // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
  // checkerboard room panels (r45 judge: four panels / test reel).
  const fg=x.createLinearGradient(PX,PY,PX+PW,PY+PH); // r47 floor hue per district
- const FL=shot===1?['#061a10','#04120b','#020805']:PLACE.floor; // r73 cover floor darkened
+ const FL=['#050d08','#030906','#010403']; // r75 dark scene: near-black floor every shot, cones only saturated
  fg.addColorStop(0,FL[0]);fg.addColorStop(.55,FL[1]);fg.addColorStop(1,FL[2]);
  x.fillStyle=fg;x.fillRect(PX,PY,PW,PH);
  // continuous plank seams across the whole level, never per-room
@@ -419,11 +419,11 @@ function drawMaze(){hideTags=0; // r55
  if(shot){const CR={1:[792,400],2:[452,438],3:[648,398],4:[308,438]}[shot]; // r62 HIDE crate stack
   const[cx3,cy3]=CR;hideTags=1;
   for(const[ox,oy,ww,hh]of[[0,44,168,62],[18,0,132,52]]){
-   x.fillStyle='#8a5a14';x.beginPath();x.roundRect(cx3+ox,cy3+oy,ww,hh,8);x.fill();
+   x.fillStyle='#3d2c10';x.beginPath();x.roundRect(cx3+ox,cy3+oy,ww,hh,8);x.fill(); // r75 crates dark
    x.strokeStyle='#fff2cf';x.lineWidth=4;x.stroke();
    x.strokeStyle='rgba(58,36,8,.8)';x.lineWidth=3;
    x.beginPath();x.moveTo(cx3+ox,cy3+oy);x.lineTo(cx3+ox+ww,cy3+oy+hh);x.moveTo(cx3+ox+ww,cy3+oy);x.lineTo(cx3+ox,cy3+oy+hh);x.stroke();
-   for(let hx4=0;hx4<4;hx4++){x.fillStyle='#ffd36a';x.beginPath();x.arc(cx3+ox+24+hx4*(ww-48)/3,cy3+oy+hh/2,11,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2.5;x.stroke();}}
+   for(let hx4=0;hx4<4;hx4++){x.fillStyle='#8a6420';x.beginPath();x.arc(cx3+ox+24+hx4*(ww-48)/3,cy3+oy+hh/2,11,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2.5;x.stroke();}}
   } // r69 HIDE pill cut with its label
  else props.forEach(drawProp);
  if(!shot)foregroundDepth(); // r61 foreground silhouettes cut on shots
@@ -461,13 +461,13 @@ function drawMaze(){hideTags=0; // r55
  // r52 DYNAMIC COVER: deep teal shade front you cannot miss, ghost
  // of where it was west, dashed future front east where it lands.
  for(const[off,al]of[[-170,.06],[-86,.12],[0,.32]]){
-  x.fillStyle=off?`rgba(190,230,235,${al})`:`rgba(45,170,180,${al})`; // r63 moving shade cover, solid teal front
+  x.fillStyle=off?`rgba(190,200,195,${al*.6})`:`rgba(160,175,168,${al*.45})`; // r75 smoke-grey shade, cones stay saturated
   x.beginPath();x.moveTo(sx+off,PY+PH);x.lineTo(sx+off+sb.width,PY+PH);x.lineTo(sx+off+sb.width+120,PY);x.lineTo(sx+off+120,PY);x.closePath();x.fill();}
- x.fillStyle='rgba(45,170,180,.16)'; // r63 future shade footprint
+ x.fillStyle='rgba(160,175,168,.07)'; // r75 future footprint faint
  x.beginPath();x.moveTo(sx+sb.width+64,PY+PH);x.lineTo(sx+sb.width+294,PY+PH);x.lineTo(sx+sb.width+414,PY);x.lineTo(sx+sb.width+184,PY);x.closePath();x.fill();
  x.strokeStyle='rgba(90,70,40,.95)';x.lineWidth=4;x.setLineDash([16,10]);
  x.beginPath();x.moveTo(sx+sb.width+64,PY+PH);x.lineTo(sx+sb.width+184,PY);x.stroke();x.setLineDash([]);
- x.strokeStyle='#ffffff';x.lineWidth=7; // r57 smoke leading edge
+ x.strokeStyle='rgba(230,238,232,.75)';x.lineWidth=4; // r75 smoke edge thin
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();
  x.strokeStyle='rgba(8,47,73,.85)';x.lineWidth=3;
  x.beginPath();x.moveTo(sx,PY+PH);x.lineTo(sx+120,PY);x.stroke();
@@ -509,9 +509,9 @@ function drawMaze(){hideTags=0; // r55
   x.fillStyle=`rgba(38,58,64,${.30-gi*.11})`;
   x.beginPath();x.ellipse(pool.x-gi*86,pool.y+6+gi*4,104-gi*14,66-gi*9,0,0,7);x.fill();
   x.strokeStyle=`rgba(147,184,190,${.55-gi*.18})`;x.lineWidth=3.5;x.setLineDash([10,9]);x.stroke();x.setLineDash([]);}
- x.fillStyle='rgba(245,242,235,.68)';x.beginPath();x.ellipse(pool.x,pool.y+6,104,66,0,0,7);x.fill();
+ x.fillStyle='rgba(220,228,222,.30)';x.beginPath();x.ellipse(pool.x,pool.y+6,104,66,0,0,7);x.fill(); // r75 pool faint smoke
  x.strokeStyle='#8a6420'; // r57 smoke poolx.lineWidth=4.5;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
- x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(pool.x-22,pool.y-10,62,36,-.4,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.ellipse(pool.x-22,pool.y-10,62,36,-.4,0,7);x.fill();
  if(shot===2){ // break-the-line escape path player -> shade target
   x.strokeStyle='#ff5a6a';x.lineWidth=7;x.setLineDash([18,11]);x.beginPath();
   x.moveTo(player.x+40,player.y+26);x.quadraticCurveTo(player.x+150,player.y+86,pool.x-30,pool.y+30);x.stroke();x.setLineDash([]);
@@ -573,10 +573,10 @@ function drawMaze(){hideTags=0; // r55
   if(shot===4){ // r65 HOOK FIRST: the false comb is a physical giant decoy —
    // gold hex comb chunk + priced belief sign, not a HUD label.
    const ccx=bSpot.x,ccy=bSpot.y+(shot===1?34:0);
-   glow(x,ccx,ccy,104,'rgba(255,200,80,.55)');
+   glow(x,ccx,ccy,80,'rgba(255,200,80,.25)');
    for(let r2=0;r2<3;r2++)for(let c2=0;c2<4;c2++){
     const hx2=ccx-66+c2*44+(r2%2)*22,hy2=ccy-40+r2*40;
-    x.fillStyle=(r2+c2)%3?'#ffd36a':'#e8a13a';x.beginPath();
+    x.fillStyle=(r2+c2)%3?'#9a7a34':'#7a5c1c';x.beginPath();
     for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;
      const vx=hx2+Math.cos(a)*25,vy=hy2+Math.sin(a)*25;k?x.lineTo(vx,vy):x.moveTo(vx,vy);}
     x.closePath();x.fill();x.strokeStyle='#7a4a08';x.lineWidth=3.5;x.stroke();}
@@ -594,8 +594,8 @@ function drawMaze(){hideTags=0; // r55
   // r45 belief line subtracted, badge carries it
  }
  // exit — r11 gate enlarged on cover (62x132, glow spill, big EXIT)
- glow(x,PX+PW-41,PY+CH*1.25+46,104,'rgba(255,200,80,.55)'); // r57 hive gate glow
- x.fillStyle='#7a4a08';x.fillRect(PX+PW-72,PY+CH*1.25-20,62,132);
+ glow(x,PX+PW-41,PY+CH*1.25+46,70,'rgba(255,200,80,.25)'); // r75 gate glow dim
+ x.fillStyle='#33240c';x.fillRect(PX+PW-72,PY+CH*1.25-20,62,132); // r75 gate dark
  x.strokeStyle='#7fa8b0';x.lineWidth=4.5;x.strokeRect(PX+PW-72,PY+CH*1.25-20,62,132);
  x.strokeStyle='rgba(195,216,219,.5)';x.lineWidth=2;
  for(let i=0;i<4;i++){x.beginPath();x.moveTo(PX+PW-72,PY+CH*1.25+8+i*30);
@@ -884,13 +884,13 @@ function levelSign(){if(!shot)return;const m=LEVEL_MACHINE[shot];
  if(hudPlate(shot)==='badge'){
  caps(badgeLine(shot),PX+PW/2+3,PY+43,badgeLine(shot).length<34?38:30,'rgba(0,0,0,.88)','center');
  caps(badgeLine(shot),PX+PW/2,PY+40,badgeLine(shot).length<34?38:30,badge.col,'center');
- caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 12\u00d732 LEVELS \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
+ caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 384 LEVELS \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){ // r61 painted headline, no plate
   caps(badgeLine(shot),PX+PW/2+3,PY+43,34,'rgba(0,0,0,.88)','center');
   caps(badgeLine(shot),PX+PW/2,PY+40,34,'#ffb35c','center');
-  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 12\u00d732 LEVELS \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
+  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 384 LEVELS \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
  // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
@@ -986,12 +986,12 @@ function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
  // wooden roster/almanac plank + price plank on posts, comb trim.
  const fh=shot===3?104:88,fy=PY+PH-fh; // r74 state-panel fence 88, campaign 104 shot3
  x.fillStyle='#3a2a18';for(let i=0;i<6;i++)x.fillRect(PX+36+i*188,fy-10,12,fh+10); // fence posts
- const wg4=x.createLinearGradient(0,fy,0,fy+fh);wg4.addColorStop(0,'#6b4c22');wg4.addColorStop(1,'#453014');
+ const wg4=x.createLinearGradient(0,fy,0,fy+fh);wg4.addColorStop(0,'#2e2110');wg4.addColorStop(1,'#1c1408'); // r75 fence dark plank
  x.fillStyle=wg4;x.fillRect(PX,fy,PW,fh);
  x.strokeStyle='rgba(40,22,10,.65)';x.lineWidth=2;
  for(const yy of[fy+fh/2]){x.beginPath();x.moveTo(PX,yy);x.lineTo(PX+PW,yy);x.stroke();}
  x.strokeStyle='#ffd36a';x.lineWidth=3.5;x.beginPath();x.moveTo(PX,fy);x.lineTo(PX+PW,fy);x.stroke();
- for(let i=0;shot!==3&&i<24;i++){x.fillStyle=i%2?'#ffd36a':'#e8a13a';x.beginPath(); // comb trim (r69 off shot3 map)
+ for(let i=0;shot!==3&&i<24;i++){x.fillStyle=i%2?'#8a6420':'#6b4c14';x.beginPath(); // r75 comb trim muted (r69 off shot3 map)
   x.arc(PX+24+i*42,fy+6,6,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2;x.stroke();}
  if(shot===3){ // r69 CAMPAIGN MAP fence: 12 district nodes, stars, grade proof
   caps('CAMPAIGN MAP',PX+16,fy+40,30,'#ffd36a','left');
@@ -1045,10 +1045,10 @@ function teachLoop(){if(!shot)return; plannerStrip(); // r65 almanac on fence, c
   x.moveTo(738,262);x.lineTo(784,308);x.moveTo(784,262);x.lineTo(738,308);x.stroke();
   x.strokeStyle='#ffffff';x.lineWidth=4;x.beginPath();x.moveTo(738,262);x.lineTo(784,308);x.moveTo(784,262);x.lineTo(738,308);x.stroke();
   x.lineCap='butt';
-  glow(x,ccx,ccy,112,'rgba(255,200,80,.6)');
+  glow(x,ccx,ccy,84,'rgba(255,200,80,.28)');
   for(let r2=0;r2<2;r2++)for(let c2=0;c2<3;c2++){ // r71 comb thinned: 6 large cells
    const hx2=ccx-58+c2*58+(r2%2)*29,hy2=ccy-30+r2*58;
-   x.fillStyle=(r2+c2)%3?'#ffd36a':'#e8a13a';x.beginPath();
+   x.fillStyle=(r2+c2)%3?'#9a7a34':'#7a5c1c';x.beginPath();
    for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;
     const vx=hx2+Math.cos(a)*34,vy=hy2+Math.sin(a)*34;k?x.lineTo(vx,vy):x.moveTo(vx,vy);}
    x.closePath();x.fill();x.strokeStyle='#7a4a08';x.lineWidth=4;x.stroke();}

@@ -215,3 +215,11 @@ export function nearMissSentence(shot){
 }
 export const R74_SYSTEMS={panel:'per-keeper-state-columns',recovery:'near-miss-sentence-fence',tags:'name-only-all-shots',heroChip:'retired-panel-carries-state',campaign:'shot3-map-kept'};
 export const r74Line=()=>R74_SYSTEMS.panel+' \u00b7 '+R74_SYSTEMS.recovery+' \u00b7 '+R74_SYSTEMS.tags;
+
+// r75 DARK SCENE (R74 verdict: busy honey palette, crowded cover
+// shapes, cone/cover blur vs dark-floor rivals; banner scale misread
+// as 34 levels). Near-black floor every shot, hive/vault/crates/
+// fence muted dark, smoke-grey shade band, cones the only saturated
+// shapes, banner spells 384 LEVELS giant.
+export const R75_SYSTEMS={scene:'dark-near-black-floor',props:'muted-dark-cover',cones:'only-saturated-shapes',banner:'384-LEVELS-giant'};
+export const r75Line=()=>R75_SYSTEMS.scene+' \u00b7 '+R75_SYSTEMS.cones+' \u00b7 '+R75_SYSTEMS.banner;
