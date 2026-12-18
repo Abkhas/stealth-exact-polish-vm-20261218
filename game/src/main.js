@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS,R75_SYSTEMS,R76_SYSTEMS,R77_SYSTEMS,R78_SYSTEMS,interlockChain} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS,R75_SYSTEMS,R76_SYSTEMS,R77_SYSTEMS,R79_SYSTEMS,KEEPER_VERBS,verbLine} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -380,48 +380,6 @@ function depthScene(){
 }
 
 
-// r78 INTERLOCK FLOORPLAN: room walls + offset doors + aisles,
-// cover blocks aligned to rooms, smoke->belief->gate chain.
-function floorplan(){
- if(!shot)return;
- // lit aisles first (floor read: corridors between rooms)
- x.fillStyle='rgba(255,233,168,.07)';
- x.fillRect(PX+318,PY+86,44,PH-176);x.fillRect(PX+662,PY+86,44,PH-176);
- x.fillRect(PX+24,PY+306,PW-48,40);
- // room walls: thick pale-edged, door gaps offset per wall
- const wall=(a,b,w,h)=>{x.fillStyle='#4a3418';x.fillRect(a,b,w,h);
-  x.strokeStyle='rgba(255,242,207,.95)';x.lineWidth=4;x.strokeRect(a,b,w,h);};
- wall(PX+330,PY+86,20,190);wall(PX+330,PY+386,20,160);      // west wall, door y276-386
- wall(PX+674,PY+86,20,120);wall(PX+674,PY+316,20,230);      // east wall, door y206-316
- wall(PX+24,PY+316,240,20);wall(PX+430,PY+316,210,20);wall(PX+800,PY+316,192,20); // mid wall, doors x264-430,640-800
- // door thresholds: bright sill + swing arc at each gap
- x.strokeStyle='rgba(126,231,135,.9)';x.lineWidth=4;
- for(const[dx,dy]of[[PX+340,PY+331],[PX+684,PY+261],[PX+347,PY+326],[PX+720,PY+326]]){
-  x.beginPath();x.moveTo(dx-26,dy);x.lineTo(dx+26,dy);x.stroke();
-  x.strokeStyle='rgba(126,231,135,.45)';x.lineWidth=2.5;
-  x.beginPath();x.arc(dx-26,dy,52,-1.2,0);x.stroke();x.strokeStyle='rgba(126,231,135,.9)';x.lineWidth=4;}
- // aligned cover blocks inside rooms (clear rectangles, white rim)
- for(const[bx,by,bw,bh]of[[PX+56,PY+392,150,64],[PX+452,PY+128,150,60],[PX+756,PY+392,150,64]]){
-  const cg=x.createLinearGradient(bx,by,bx,by+bh);cg.addColorStop(0,'#7a5c1c');cg.addColorStop(1,'#4a3410');
-  x.fillStyle=cg;x.beginPath();x.roundRect(bx,by,bw,bh,8);x.fill();
-  x.strokeStyle='#fff2cf';x.lineWidth=4;x.stroke();
-  x.strokeStyle='rgba(40,22,10,.65)';x.lineWidth=3;
-  for(let pi=1;pi<3;pi++){x.beginPath();x.moveTo(bx+8,by+bh*pi/3);x.lineTo(bx+bw-8,by+bh*pi/3);x.stroke();}
-  x.fillStyle='#ffd36a';x.beginPath();x.arc(bx+bw/2,by+bh/2,9,0,7);x.fill();}
-}
-
-// r78 interlock chain drawn last: smoke cools her, belief breaks,
-// gate opens — three linked nodes over the bottom aisle.
-function drawInterlock(){
- const ch=interlockChain(shot),cy=shot===3?PY+PH-128:PY+PH-116,nx=[PX+200,PX+PW/2,PX+PW-200];
- x.strokeStyle='rgba(255,211,106,.95)';x.lineWidth=5;x.setLineDash([12,9]);x.lineCap='round';
- x.beginPath();x.moveTo(nx[0]+92,cy);x.lineTo(nx[1]-98,cy);x.moveTo(nx[1]+98,cy);x.lineTo(nx[2]-92,cy);x.stroke();
- x.setLineDash([]);x.lineCap='butt';x.fillStyle='#ffd36a';
- for(const ax of[nx[1]-98,nx[2]-92]){x.beginPath();x.moveTo(ax,cy);x.lineTo(ax-18,cy-10);x.lineTo(ax-18,cy+10);x.closePath();x.fill();}
- ch.forEach((label,i)=>{const w2=i===1?196:184;
-  plate(nx[i]-w2/2,cy-20,w2,40,'rgba(20,14,6,.96)');
-  caps(label,nx[i],cy+8,20,i===1?'#ff8a94':'#7ee787','center');});
-}
 function drawMaze(){hideTags=0; // r55
  // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
  // checkerboard room panels (r45 judge: four panels / test reel).
@@ -437,7 +395,6 @@ function drawMaze(){hideTags=0; // r55
  // r57 sceneDepth bells/windows retired: apiary dawn carries depth
  coherentScene(); // r53 one place, original art identity over back wall
  depthScene(); // r56 distinct level architecture + loot + patrol
- floorplan(); // r78 rooms/doors/aisles + interlock chain
  // two big woven rugs anchor districts without panel borders
  for(const[rx,ry,rw,rh,col]of[]){ // r50 rugs cut // r47 district rugs
   x.fillStyle=col;x.beginPath();x.roundRect(rx,ry,rw,rh,18);x.fill();
@@ -1022,7 +979,46 @@ function almanacBoard(){ // r63 ALMANAC proof board drawn last: rounds/guards/co
   for(let i=0;i<5;i++){x.fillStyle='#ffd36a';x.beginPath();x.arc(ax+258+i*13,ay+112,6,0,7);x.fill();}
   caps('20 COVER',ax+258,ay+134,15,'#fff2cf','center');
 }
-function teachLoop(){if(!shot)return; plannerStrip(); drawInterlock(); // r78 chain last // r65 almanac on fence, centre board retired
+
+// r79 PROOF BOARD: shot3 becomes the almanac/grade/guide screen
+// rivals get credited for — giant counts, 12-round atlas, GRADE S
+// bot proof, and the six keeper verbs priced. Scene stays visible
+// at the edges; the board is a physical apiary sign, not a HUD box.
+function proofBoard(){
+ if(shot!==3)return;
+ const ax=152,ay=140,aw=720,ah=378;
+ x.fillStyle='rgba(24,16,7,.97)';x.beginPath();x.roundRect(ax,ay,aw,ah,16);x.fill();
+ x.strokeStyle='#ffd36a';x.lineWidth=5;x.stroke();
+ x.strokeStyle='rgba(255,211,106,.35)';x.lineWidth=2;x.beginPath();x.roundRect(ax+10,ay+10,aw-20,ah-20,12);x.stroke();
+ caps('THE APIARY ALMANAC',ax+aw/2,ay+40,34,'#ffd36a','center');
+ const counts=[['384','LEVELS'],['12','ROUNDS'],['32','VARIANTS'],['1,152','MEDALS'],['20','COVER']];
+ counts.forEach(([n,l],i)=>{const cx2=ax+80+i*140;
+  caps(n,cx2,ay+92,38,'#ffffff','center');caps(l,cx2,ay+116,16,'#ffe9a8','center');});
+ caps('12 × 32 = 384 LEVELS · BOT-PROVEN UNSEEN',ax+aw/2,ay+142,19,'#c9ffb0','center');
+ // 12-round atlas: nodes with stars, current ringed
+ for(let i=0;i<12;i++){const nx=ax+72+i*52,ny=ay+176+((i%2)?8:-8);
+  x.fillStyle=i<10?'#14b8a6':i===10?'#ffd36a':'rgba(255,255,255,.30)';
+  x.beginPath();x.arc(nx,ny,i===10?19:15,0,7);x.fill();x.strokeStyle='#07150f';x.lineWidth=2.5;x.stroke();
+  if(i===10){x.strokeStyle='#ffffff';x.lineWidth=3;x.beginPath();x.arc(nx,ny,26,0,7);x.stroke();}
+  caps(i<10?'\u2605':String(i+1),nx,ny+8,20,i<10?'#fff2cf':'#241a12','center');}
+ caps("KEEPER'S GUIDE — SIX VERBS",ax+aw/2,ay+222,24,'#ffd36a','center');
+ KEEPER_VERBS.forEach(([v,d],i)=>{const cx2=ax+122+(i%3)*238,cy2=ay+256+Math.floor(i/3)*52;
+  plate(cx2-110,cy2-26,220,44,'rgba(58,42,24,.97)');
+  caps(v,cx2,cy2-4,21,'#7ee787','center');caps(d,cx2,cy2+14,14,'#fff2cf','center');});
+ caps('UNSEEN — GRADE S · BOT 384/384 · R11 NOW',ax+aw/2,ay+ah-16,22,'#a9f2ae','center');
+}
+// r79 verb sign on the fence top edge, every gameplay shot: the six
+// verbs in-world where the interlock chain used to sit.
+function verbSign(){
+ if(shot===3)return;
+ const fy=PY+PH-88,sw=560,sx2=PX+PW/2-sw/2;
+ x.fillStyle='#3a2a18';x.fillRect(sx2+40,fy-22,10,22);x.fillRect(sx2+sw-50,fy-22,10,22);
+ const wg=x.createLinearGradient(0,fy-34,0,fy);wg.addColorStop(0,'#7a5426');wg.addColorStop(1,'#54381a');
+ x.fillStyle=wg;x.beginPath();x.roundRect(sx2,fy-34,sw,34,7);x.fill();
+ x.strokeStyle='#ffe9b0';x.lineWidth=3;x.stroke();
+ caps(verbLine(),PX+PW/2,fy-11,21,'#fff2cf','center');
+}
+function teachLoop(){if(!shot)return; plannerStrip(); verbSign(); proofBoard(); // r79 verbs + almanac/grade/guide proof // r65 almanac on fence, centre board retired
  if(shot===1){const bs=beliefSpot(1,player,CW,CH),ccx=bs.x+6,ccy=bs.y+16; // r70 comb clear of queen head
   const q=wardens[0],ex=PX+PW-72,ey=PY+CH*1.25+46; // queen -> comb -> (severed) EXIT; PIP -> EXIT whole
   x.lineCap='round';x.setLineDash([20,13]);

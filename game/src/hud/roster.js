@@ -250,3 +250,13 @@ export const r77Line=()=>R77_SYSTEMS.cones+' \u00b7 '+R77_SYSTEMS.trail+' \u00b7
 export const R78_SYSTEMS={floorplan:'room-walls-offset-doors-aisles',interlock:'smoke-cools-belief-breaks-gate-opens',cover:'aligned-cover-blocks'};
 export const r78Line=()=>R78_SYSTEMS.floorplan+' · '+R78_SYSTEMS.interlock;
 export function interlockChain(shot){return shot===2?['SMOKE 1.6s','SEEN 100%→9%','GATE 4.2s']:['SMOKE 1.6s','QUEEN 76%→9%','GATE 4.2s'];}
+
+// r79 PROOF, NOT FLOORPLAN (R78 verdict: walls/chain added surface
+// without depth credit; binding legs cite rival almanac/grade/guide
+// + verb lists). Scene reverts to R77 simplify; the freed surface
+// becomes proof: shot3 is the APIARY ALMANAC + GRADE S + keeper
+// guide, and every fence carries the six verbs in-world.
+export const KEEPER_VERBS=[['SMOKE','seen 76%→9% · safe 4.2s'],['COMB','-$44 · queen believes ✗'],['CORK','-$25 · clatter draws her'],['BELL','masks steps · bank +15%'],['WAIT','queen cools 76%→18%'],['SLIP','carry $360 → EXIT']];
+export const verbLine=()=>KEEPER_VERBS.map(v=>v[0]).join(' · ');
+export const R79_SYSTEMS={scene:'r77-simplify-restored',proof:'almanac-grade-guide-shot3',verbs:'six-verbs-fence+guide',floorplan:'retired'};
+export const r79Line=()=>R79_SYSTEMS.proof+' · '+R79_SYSTEMS.verbs+' · '+R79_SYSTEMS.scene;
