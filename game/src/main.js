@@ -4,13 +4,13 @@ import {rayHit, } from './world/raycast.js';
 import {patrolPoint} from './world/patrol.js';
 import {lightAt} from './world/lightMap.js';
 import {makePlayer} from './actors/player.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastWord,forecastPaint,forecastLine,intentLine} from './actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastWord,forecastPaint,forecastLine,intentLine,memoryGlyph} from './actors/warden.js';
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
-import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
+import {forecast,nextMoveOptions,shadeBand,shadeDrift,windCover} from './systems/forecast.js';
 import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE,BELIEF_HERO} from './systems/belief.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
-import {sceneBadge,hudPlate,plannerLine,badgeLine} from './hud/badges.js';
+import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
@@ -251,9 +251,31 @@ function drawMaze(){
  if(shot!==4){caps('SHADE MOVES',(ax0+ax1)/2-18,ay+8,21,'#10222a','center');} // r40 words, no timer number
  // r9: shade-band plate dropped (fewer plates; pool plate carries it)
  x.restore();
+ // r41 WIND MOVES COVER: mist ribbons + leaves stream east with the
+ // shade band so the cover's motion reads in a still, no new plate.
+ {const wc=windCover(t);x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
+  for(let i=0;i<wc.ribbons;i++){const wy=PY+PH*(.24+i*.19),wx0=sx-190+i*36;
+   x.strokeStyle=`rgba(215,238,242,${.34-i*.05})`;x.lineWidth=9-i;x.lineCap='round';
+   x.beginPath();x.moveTo(wx0,wy);
+   x.bezierCurveTo(wx0+150,wy-26,wx0+300,wy+22,wx0+470,wy-8);x.stroke();
+   x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=3;
+   x.beginPath();x.moveTo(wx0+30,wy-7);
+   x.bezierCurveTo(wx0+170,wy-30,wx0+310,wy+12,wx0+440,wy-14);x.stroke();x.lineCap='butt';}
+  for(let i=0;i<wc.leaves;i++){const lx=sx-160+((i*97)%560),ly=PY+70+((i*131)%(PH-170));
+   x.save();x.translate(lx,ly);x.rotate(.5+(i%3)*.35);
+   x.fillStyle=i%2?'rgba(126,231,135,.75)':'rgba(255,217,138,.8)';
+   x.beginPath();x.ellipse(0,0,13,6,0,0,7);x.fill();
+   x.strokeStyle='rgba(20,40,30,.6)';x.lineWidth=2;
+   x.beginPath();x.moveTo(-13,0);x.lineTo(13,0);x.stroke();x.restore();}
+  x.restore();}
  // R6: player visibly INSIDE a labelled shade pool (steam-equivalent cover)
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
  const pool=POOL||player;
+ // r41 ghost pools: where the moving cover just was, fading west
+ for(let gi=1;gi<=windCover(t).ghosts;gi++){
+  x.fillStyle=`rgba(38,58,64,${.30-gi*.11})`;
+  x.beginPath();x.ellipse(pool.x-gi*86,pool.y+6+gi*4,104-gi*14,66-gi*9,0,0,7);x.fill();
+  x.strokeStyle=`rgba(147,184,190,${.55-gi*.18})`;x.lineWidth=3.5;x.setLineDash([10,9]);x.stroke();x.setLineDash([]);}
  x.fillStyle='rgba(38,58,64,.82)';x.beginPath();x.ellipse(pool.x,pool.y+6,104,66,0,0,7);x.fill();
  x.strokeStyle='#93b8be';x.lineWidth=4.5;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
  x.fillStyle='rgba(147,184,190,.24)';x.beginPath();x.ellipse(pool.x-22,pool.y-10,62,36,-.4,0,7);x.fill();
@@ -421,8 +443,17 @@ function actor(p,col,r,kind){
   x.fillStyle='rgba(255,242,207,.9)';x.beginPath();x.ellipse(p.x,p.y+r*.42,r*.52,r*.42,0,0,7);x.fill();
   for(const sgn of[-1,1]){x.fillStyle='#fff';x.beginPath();x.arc(p.x+sgn*r*.34,p.y-r*.28,r*.3,0,7);x.fill();
    x.strokeStyle='#241a12';x.lineWidth=2.5;x.stroke();
-   x.fillStyle='#241a12';x.beginPath();x.arc(p.x+sgn*r*.34,p.y-r*.28,r*.14,0,7);x.fill();
-   x.fillStyle='#fff';x.beginPath();x.arc(p.x+sgn*r*.3,p.y-r*.36,3,0,7);x.fill();}
+   const pxo=Math.cos(p.angle||0)*3.5,pyo=Math.sin(p.angle||0)*2.5; // r41 pupils track facing
+   x.fillStyle='#241a12';x.beginPath();x.arc(p.x+sgn*r*.34+pxo,p.y-r*.28+pyo,r*.14,0,7);x.fill();
+   x.fillStyle='#fff';x.beginPath();x.arc(p.x+sgn*r*.3+pxo,p.y-r*.36+pyo,3,0,7);x.fill();
+   // r41 eyelid aperture = memory state: wide hunting, half searching,
+   // droopy cooling, calm narrow on rounds
+   const lid=p.state==='SEEN'||p.state==='HUNTING'?0:p.state==='SEARCHING'?.42:p.state==='WARY'?.62:.78;
+   if(lid){x.fillStyle=col;x.beginPath();
+    x.ellipse(p.x+sgn*r*.34,p.y-r*.28-r*.3*(1-lid),r*.31,r*.3*lid+.1,0,0,7);x.fill();
+    x.strokeStyle='rgba(20,12,6,.7)';x.lineWidth=2.5;x.beginPath();
+    x.moveTo(p.x+sgn*r*.34-r*.3,p.y-r*.28+r*.3*(2*lid-1));
+    x.lineTo(p.x+sgn*r*.34+r*.3,p.y-r*.28+r*.3*(2*lid-1));x.stroke();}}
   // r29 owl signature: gold bell helmet
   x.fillStyle='#e8c87e';x.beginPath();x.arc(p.x,p.y-r*.62,r*.52,Math.PI,0);x.closePath();x.fill();
   x.strokeStyle='#5d4212';x.lineWidth=3;x.stroke();
@@ -443,6 +474,27 @@ function drawActors(){
    shot===4?[2.6,0,-2.2,.8][i]:shot===3?[2.8,-2.4,.6,-.7][i]:Math.atan2(player.y-w.y,player.x-w.x); // r37 owls face away from shade
   const hero=i===heroConeIdx(wardens);
   cone(w,hero);actor(w,w.state==='SEEN'?'#8f0f1e':'#5e141c',w.r||30,'owl'); // r36 darker owls on snow floor
+  // r41 MEMORY BUBBLE on every owl: PIP's face held at memory strength
+  {const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
+   const bx=w.x+side*62,by=Math.max(PY+46,w.y-62);
+   x.fillStyle='rgba(255,248,230,.92)';
+   for(const[dx,dy,rr]of[[side*22,34,6],[side*36,20,9]]){
+    x.beginPath();x.arc(w.x+dx,w.y-30+dy-34,rr,0,7);x.fill();
+    x.strokeStyle='rgba(90,60,28,.65)';x.lineWidth=2;x.stroke();}
+   x.beginPath();x.ellipse(bx,by,34,27,0,0,7);x.fill();
+   x.strokeStyle=w.state==='SEEN'?'#ff1740':w.state==='HUNTING'?'#b3202e':w.state==='SEARCHING'?'#c98a1f':'rgba(90,60,28,.65)';
+   x.lineWidth=3.5;if(mg.kind==='empty')x.setLineDash([6,5]);x.stroke();x.setLineDash([]);
+   if(mg.kind!=='empty'){x.save();x.globalAlpha=.18+.82*mg.fill;
+    const fs=.72+.28*mg.fill;
+    for(const sgn of[-1,1]){x.fillStyle='#8a8f98';x.beginPath();x.arc(bx+sgn*11*fs,by-11*fs,8*fs,0,7);x.fill();
+     x.fillStyle='#f2b8c6';x.beginPath();x.arc(bx+sgn*11*fs,by-11*fs,4.5*fs,0,7);x.fill();}
+    x.fillStyle='#0f7a34';x.beginPath();x.arc(bx,by+2,15*fs,0,7);x.fill();
+    x.fillStyle='#f7ead0';x.beginPath();x.ellipse(bx,by-1,9*fs,8*fs,0,0,7);x.fill();
+    x.fillStyle='#241a12';x.beginPath();x.arc(bx-4*fs,by-3,2.2,0,7);x.arc(bx+4*fs,by-3,2.2,0,7);x.fill();
+    x.fillStyle='#e86a8a';x.beginPath();x.ellipse(bx,by+2,3.4,2.6,0,0,7);x.fill();
+    x.restore();}
+   else{x.strokeStyle='rgba(90,60,28,.55)';x.lineWidth=3;x.lineCap='round';
+    x.beginPath();x.moveTo(bx-12,by+2);x.quadraticCurveTo(bx,by-6,bx+12,by+2);x.stroke();x.lineCap='butt';}}
   if(!hero)return; // r34 HUD density: glyph pill + interest arc HERO warden only, others actor-only
   // r24 ONE teaching element, board-scale, NO plate stack: each owl
   // carries its own next-move glyph merged into the actor — a fat
@@ -516,6 +568,17 @@ function drawActors(){
   plate(nx2,ny2,660,46,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,660,46); // r37 counter one line
   txt('\uD83D\uDD14',nx2+26,ny2+31,22,'#ffd98a','center');
   caps(badgeLine(shot),nx2+348,ny2+30,19,'#fff2cf','center');}
+ // r41 ONE planner sentence chalked on the floor, in-world, no plate
+ {const ps=plannerSentence(shot);
+  const pos=shot===3?[480,PY+92]:shot===2?[PX+PW/2,PY+158]:shot===4?[450,PY+PH-132]:[650,PY+PH-172];
+  x.save();x.translate(pos[0],pos[1]);x.rotate(-.008);
+  x.font='bold 27px Arial,serif';x.textAlign='center';
+  const tw=x.measureText(ps).width;
+  x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=6;x.lineJoin='round';
+  x.strokeText(ps,0,0);x.fillStyle='#10222a';x.fillText(ps,0,0);
+  x.strokeStyle='#1f7d5a';x.lineWidth=4;x.lineCap='round';
+  x.beginPath();x.moveTo(-tw/2,10);x.lineTo(tw/2,10);x.stroke();x.lineCap='butt';
+  x.restore();}
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
 function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');

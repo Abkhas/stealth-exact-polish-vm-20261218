@@ -18,6 +18,11 @@ export function shadeDrift(t){
   const turnsIn=(((46.2-t)%7)+7)%7; // cover moment: turns east in 3.4s
   return {dir:'east',turnsIn,plan:`plan: shade turns east in ${turnsIn.toFixed(1)}s`};
 }
+// r41 wind moves the cover visibly: mist ribbons + leaves stream
+// east with the shade band, ghost pools trail where cover just was.
+export function windCover(t){
+  const drift=shadeDrift(t);
+  return {dir:drift.dir,ribbons:4,leaves:9,ghosts:2,plan:drift.plan};}
 export function nextMoveOptions(t){
   const f=forecast(t);
   return [

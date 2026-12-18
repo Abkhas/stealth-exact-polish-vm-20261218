@@ -59,6 +59,14 @@ export function forecastWord(w){
 // density that sank internal/WRONGFOOT in r34.
 export function forecastPaint(w){ // r40 words-only hero paint: no timer, no % on the board
   return `${w.name} ${forecastWord(w)}`;}
+// r41 memory as SCENE: every owl carries a thought bubble holding
+// PIP's face at the strength it remembers him — solid when hunting,
+// fading while searching/cooling, empty on rounds. No numbers.
+export function memoryGlyph(w){
+  const fill=Math.max(0,Math.min(1,w.suspicion/100));
+  const kind=w.state==='SEEN'||w.state==='HUNTING'?'remembers':
+    w.state==='SEARCHING'?'fading':w.state==='WARY'?'cooling':'empty';
+  return {kind,fill,label:memoryState(w)};}
 // Round 12: ONE guard-behavior forecast plate on the board — next
 // turn, what the owl does next, and the seen% after it. VM55 won the
 // r11 internal call on guard-behavior teaching; costs move off-panel.

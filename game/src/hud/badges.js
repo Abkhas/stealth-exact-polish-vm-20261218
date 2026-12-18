@@ -26,6 +26,14 @@ export function sceneBadge(shot){
 
 // r37 badge+planner ONE line (sheet crowd subtract): belief/state +
 // cools arc + priced option in a single 46px plate, no second row.
+// r41 ONE planner sentence chalked in-world on the floor per shot:
+// the decision in plain words, no plate, no numbers (r40 subtract kept).
+export function plannerSentence(shot){
+  if(shot===2) return 'Break her line \u2014 shade swallows the alarm.';
+  if(shot===3) return 'Stay in shade \u2014 Mara cools, then carry.';
+  if(shot===4) return 'Cork pulls Toll away \u2014 bank while bells cool.';
+  return 'Wait for shade, then bank \u2014 Mara forgets.';
+}
 export function badgeLine(shot){
   if(shot===2) return 'SEEN \u2014 BREAK THE LINE'; // r40 badge one clause, numbers subtracted
   if(shot===3) return 'WAIT IN SHADE \u2014 MARA COOLS'; // r40 one clause; count signs carry breadth
