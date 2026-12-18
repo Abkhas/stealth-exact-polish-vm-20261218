@@ -170,25 +170,22 @@ function dockSigns(){const cy0=PY+PH-64; // r39 hybrid: cover NEXT MOVE planks, 
     x.restore();});
 }
 function drawMaze(){
- x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
- for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
-  x.fillStyle=shot===3?['#bcd9e4','#a9cbd9'][(r+c)%2]:FLOOR_TONES[(r+c)%2]; // r45 brighter floors every shot
-  x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
-  // r17 dressing cut: floor pattern + rug block removed (clutter at shrink)
-  // r16 warm place: plank seams, woven rug, bunting + string lights
-  x.strokeStyle='rgba(40,80,92,.26)';x.lineWidth=2; // r36
-  for(let i=1;i<6;i++){x.beginPath();x.moveTo(rx,ry+i*CH/6);x.lineTo(rx+CW,ry+i*CH/6);x.stroke();}
-  x.fillStyle='rgba(255,220,160,.05)'; // r36 glow pool halved (busy similar-tone)
-  x.beginPath();x.ellipse(rx+CW/2,ry+CH*.62,CW*.34,CH*.24,0,0,7);x.fill();
-  x.strokeStyle='rgba(90,120,130,.16)';x.lineWidth=2;x.stroke();
-  if(false){x.strokeStyle='rgba(90,60,28,.65)'; // r18 bunting cut
-  x.lineWidth=2.5;x.beginPath();
-  x.moveTo(rx+8,ry+12);x.quadraticCurveTo(rx+CW/2,ry+42,rx+CW-8,ry+12);x.stroke();
-  for(let i=0;i<7;i++){const bx=rx+24+i*(CW-48)/6,by=ry+16+Math.sin(i/6*Math.PI)*20;
-   x.fillStyle=['#b3202e','#e8a13a','#1f7d5a','#ffd98a'][i%4];
-   x.beginPath();x.moveTo(bx-11,by);x.lineTo(bx+11,by);x.lineTo(bx,by+20);x.closePath();x.fill();
-   glow(x,bx,by+4,26,'rgba(255,190,90,.35)');}} // r17 bunting cover only
-  if(!shot){plate(rx+CW/2-56,ry+10,112,20,'rgba(20,14,8,.72)');caps(ROOMS[r][c],rx+CW/2,ry+24,11,'#f7e8bd','center');}}
+ // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
+ // checkerboard room panels (r45 judge: four panels / test reel).
+ const fg=x.createLinearGradient(PX,PY,PX+PW,PY+PH);
+ if(shot===3){fg.addColorStop(0,'#c4dde8');fg.addColorStop(.55,'#aecfdd');fg.addColorStop(1,'#9fc3d4');}
+ else{fg.addColorStop(0,'#eef7f8');fg.addColorStop(.55,'#ddeef2');fg.addColorStop(1,'#cfe4ec');}
+ x.fillStyle=fg;x.fillRect(PX,PY,PW,PH);
+ // continuous plank seams across the whole level, never per-room
+ x.strokeStyle='rgba(40,80,92,.20)';x.lineWidth=2;
+ for(let i=1;i<12;i++){x.beginPath();x.moveTo(PX,PY+i*PH/12);x.lineTo(PX+PW,PY+i*PH/12);x.stroke();}
+ x.strokeStyle='rgba(40,80,92,.12)';
+ for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
+ // two big woven rugs anchor districts without panel borders
+ for(const[rx,ry,rw,rh,col]of[[PX+70,PY+90,360,210,'rgba(179,32,46,.16)'],[PX+560,PY+250,370,215,'rgba(31,125,90,.16)']]){
+  x.fillStyle=col;x.beginPath();x.roundRect(rx,ry,rw,rh,18);x.fill();
+  x.strokeStyle='rgba(90,60,28,.35)';x.lineWidth=3;x.stroke();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.beginPath();x.roundRect(rx+14,ry+14,rw-28,rh-28,12);x.stroke();}
  // r29 CANAL: water channel cuts the foundry floor, tide-gate at its end
  {const cy0=PY+PH-64;const wg=x.createLinearGradient(0,cy0,0,cy0+54);
   wg.addColorStop(0,shot===3?'#1d4e6e':'#3d8aa0');wg.addColorStop(1,shot===3?'#102f4a':'#2a6d84');x.fillStyle=wg;x.fillRect(PX,cy0,PW,54); // r39 night-tide canal
@@ -224,7 +221,7 @@ function drawMaze(){
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
- walls.forEach(w=>{x.fillStyle=shot===3?'#2c3a52':'#3d2c42';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle=shot===3?'#cfe6f2':'#e8c87e';x.fillRect(w.x,w.y,w.w,3);}); // r39 night-tide walls
+ walls.forEach(w=>{const inset=w.w===12?3:0,insetY=w.h===12?3:0;const ww=w.w===12?6:w.w,hh=w.h===12?6:w.h;x.fillStyle=shot===3?'rgba(44,58,82,.88)':'rgba(61,44,66,.88)';x.fillRect(w.x+inset,w.y+insetY,ww,hh);x.fillStyle=shot===3?'#cfe6f2':'#e8c87e';x.fillRect(w.x+inset,w.y+insetY,ww,2.5);}); // r46 low rails, one level not nine rooms
  // Round 3 signature: moving tide-shade cover band sweeping the board.
  const sb=shadeBand(t,PW),sx=PX+sb.x;
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
@@ -504,6 +501,13 @@ function drawActors(){
     x.restore();}
    else{x.strokeStyle='rgba(90,60,28,.55)';x.lineWidth=3;x.lineCap='round';
     x.beginPath();x.moveTo(bx-12,by+2);x.quadraticCurveTo(bx,by-6,bx+12,by+2);x.stroke();x.lineCap='butt';}}
+  // r46 ROSTER TIMER CHIP on every owl (INKPAW tell back):
+  // named guard + suspicion% + countdown, riding the actor.
+  {const chipCol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
+   const label=w.name+' '+Math.round(w.suspicion)+'% \u00b7 '+w.timer.toFixed(1)+'s';
+   const chw=158,chx=Math.max(PX+6,Math.min(PX+PW-chw-6,w.x-chw/2)),chy=w.y+50>PY+PH-150?w.y-92:w.y+50; // r46 chip flips above owl near planks
+   plate(chx,chy,chw,30,'rgba(23,17,11,.94)');x.strokeStyle=chipCol;x.lineWidth=3;x.strokeRect(chx,chy,chw,30);
+   caps(label,chx+chw/2,chy+21,18,chipCol,'center');}
   if(!hero)return; // r34 HUD density: glyph pill + interest arc HERO warden only, others actor-only
   // r24 ONE teaching element, board-scale, NO plate stack: each owl
   // carries its own next-move glyph merged into the actor — a fat
@@ -559,7 +563,7 @@ function drawActors(){
   plate(nx2,ny2,720,54,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,720,54); // r45 sole counter plate
   txt('\uD83D\uDD14',nx2+28,ny2+36,24,'#ffd98a','center');
   caps(badgeLine(shot),nx2+376,ny2+35,22,'#fff2cf','center');}
- // r45 roster timers + recovery inset + planner sentence subtracted (badge only)
+ // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
 function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
