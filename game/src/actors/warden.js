@@ -67,6 +67,13 @@ export function memoryGlyph(w){
   const kind=w.state==='SEEN'||w.state==='HUNTING'?'remembers':
     w.state==='SEARCHING'?'fading':w.state==='WARY'?'cooling':'empty';
   return {kind,fill,label:memoryState(w)};}
+// r42 turn timing as SCENE: each owl's next turn is a sweep-ghost
+// arc ahead of its facing with footstep pips along it — pip count =
+// seconds until it turns (learnable patrol timing, no number plate).
+export function turnTiming(w){
+  const pips=Math.max(1,Math.min(4,Math.round(w.timer)));
+  return {pips,sweep:1.35,dir:TURN_DIR[w.name]||'east',
+    label:`turns ${TURN_DIR[w.name]||'east'} in ${pips} steps`};}
 // Round 12: ONE guard-behavior forecast plate on the board — next
 // turn, what the owl does next, and the seen% after it. VM55 won the
 // r11 internal call on guard-behavior teaching; costs move off-panel.

@@ -6,6 +6,7 @@ export const ALMANAC_GIANT=[['384','LEVELS'],['1,152','MEDALS'],['20','COVER'],[
 // r31: breadth evidence WITHOUT rail — almanac counts painted on
 // dock sign planks standing in the canal on the cover (in-scene).
 export const DOCK_SIGNS=[['12','DISTRICTS'],['4','WARDENS'],['4','TRICKS'],['20','COVER'],['1,152','MEDALS']];
+export const BREADTH_SIGN='384 LEVELS \u00b7 1,152 MEDALS \u00b7 20 COVER KINDS'; // r42 breadth sign painted on cover
 export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};
