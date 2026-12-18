@@ -4,7 +4,7 @@ import {rayHit, } from './world/raycast.js';
 import {patrolPoint} from './world/patrol.js';
 import {lightAt} from './world/lightMap.js';
 import {makePlayer} from './actors/player.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,forecastLine,intentLine} from './actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastLine,intentLine} from './actors/warden.js';
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
@@ -329,10 +329,12 @@ function drawActors(){
   x.lineTo(hx+Math.cos(ha+2.5)*12,hy+Math.sin(ha+2.5)*12);
   x.lineTo(hx+Math.cos(ha-2.5)*12,hy+Math.sin(ha-2.5)*12);
   x.closePath();x.fill();x.stroke();
-  const tw=58,tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2)),ty=Math.max(PY+4,w.y-gr-30);
+  const top=w.suspicion>=Math.max(...wardens.map(v=>v.suspicion));
+  const pill=(dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s'+(top?' '+reasonWord(w):''); // r25 reason word in glyph pill, no plate
+  const tw=top?58+reasonWord(w).length*9:58,tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2)),ty=Math.max(PY+4,w.y-gr-30);
   plate(tx,ty,tw,25,'rgba(23,17,11,.94)');
   x.strokeStyle=gcol;x.lineWidth=2.6;x.strokeRect(tx,ty,tw,25);
-  txt((dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s',tx+tw/2,ty+18,16,'#fff2cf','center','Arial');
+  txt(pill,tx+tw/2,ty+18,16,'#fff2cf','center','Arial');
  });
  ring(x,player.x,player.y,shot===3?58:74,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
@@ -373,7 +375,7 @@ function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','ce
  x.fillStyle='#2a1c0e';x.fillRect(402,10,110,11);
  x.fillStyle=shot===2?'#ff5a6a':shot===4?'#ffb35c':'#7ee787';x.fillRect(402,10,110*(shot===2?.96:shot===4?.45:.76),11);
  txt((shot===2?'100% SEEN':shot===4?'45% SEARCHING':'76% HUNTING'),632,22,16,shot===2?'#ffb3ba':'#ffd98a','right','Arial');
- plate(646,2,282,26,SEPIA.panel);txt(clock(t),660,24,22,SEPIA.ink,'left','Arial');txt('$'+player.banked,916,24,20,'#ffd98a','right','Arial');}
+ plate(646,2,282,26,SEPIA.panel);txt(clock(t),660,24,22,SEPIA.ink,'left','Arial');if(shot!==1)txt('$'+player.banked,916,24,20,'#ffd98a','right','Arial');} // r25 cover: currency counters subtracted
 function rail(){const rx=932;plate(rx,2,88,636,SEPIA.panel);
  // r20 rail lines cut hard: almanac/roster/NEXT MOVE moved to board
  // scale below; rail keeps only state + shade + bank/carry.
@@ -387,8 +389,8 @@ function rail(){const rx=932;plate(rx,2,88,636,SEPIA.panel);
  plate(rx+4,238,80,64,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+4,238,80,64);
  caps(shot===2?'BREAK':'IN SHADE',rx+44,268,15,shot===2?'#ffb3ba':'#c9ffb0','center');
  caps(shot===2?'seen \u21929%':'seen 9%',rx+44,292,13,shot===2?'#ffb3ba':'#eaffb8','center');
- caps('BANK',rx+44,356,15,'#ffd98a','center');txt('$180',rx+44,390,28,SEPIA.ink,'center','Arial');
- caps('CARRY',rx+44,436,15,'#7ee787','center');txt('$360',rx+44,470,28,SEPIA.ink,'center','Arial');
+ if(shot!==1){caps('BANK',rx+44,356,15,'#ffd98a','center');txt('$180',rx+44,390,28,SEPIA.ink,'center','Arial');
+ caps('CARRY',rx+44,436,15,'#7ee787','center');txt('$360',rx+44,470,28,SEPIA.ink,'center','Arial');} // r25 cover rail: no currency counters
  x.beginPath();x.moveTo(rx+8,500);x.lineTo(rx+80,500);x.stroke();
  caps('PIP',rx+44,540,18,'#a9f2ae','center');
  caps('BELL-',rx+44,566,13,SEPIA.muted,'center');

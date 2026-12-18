@@ -3,7 +3,7 @@ import {COVER_KINDS} from '../game/src/world/coverKinds.js';
 import {bank,carryOut,BANK_VALUE,CARRY_VALUE} from '../game/src/systems/bankCarry.js';
 import {recover} from '../game/src/systems/recovery.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems/forecast.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,forecastLine,intentLine} from '../game/src/actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,reasonWord,forecastLine,intentLine} from '../game/src/actors/warden.js';
 import {makePlayer,PLAYER_IDENTITY} from '../game/src/actors/player.js';
 import {sceneBadge} from '../game/src/hud/badges.js';
 import {scentTrail,beliefSpot,beliefLine} from '../game/src/systems/belief.js';
@@ -36,7 +36,7 @@ const shotOk=sceneBadge(2).text.includes('BREAK THE LINE')&&sceneBadge(4).text.i
 const toll=makeWarden('TOLL',0,0,[]);toll.state='SEARCHING';toll.suspicion=45;
 const vesk=makeWarden('VESK',0,0,[]);vesk.state='WARY';vesk.suspicion=18;
 const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name==='PIP'
- &&memoryState(mara)==='remembers you'&&memoryState(toll)==='losing interest'
+ &&reasonWord(mara)==='remembers'&&reasonWord(toll)==='forgetting'&&reasonWord(vesk)==='cooling'&&memoryState(mara)==='remembers you'&&memoryState(toll)==='losing interest'
  &&memoryLine(vesk)==='VESK curious, cooling \u00b7 18%'
  &&plateWorthy(mara)&&plateWorthy(toll)&&!plateWorthy(vesk)&&forecastLine({...mara,timer:2.0})==='forecast: turns east 2.0s \u2192 looks away \u2192 seen 18%'&&forecastLine(toll).includes('forgets')&&intentLine({...mara,timer:2.0})==='MARA follows your bell-scent \u2192 wrong stall \u00b7 turns east 2.0s \u2192 seen 18%'&&intentLine({...toll,timer:2.4},4).includes('cork was you')
  &&!plateWorthy({state:'ON ROUNDS'})

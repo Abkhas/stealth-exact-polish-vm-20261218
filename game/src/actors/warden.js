@@ -37,6 +37,12 @@ export function memoryState(w){
     w.state==='SEARCHING'?'losing interest':
     w.state==='WARY'?'curious, cooling':'on rounds';}
 export function memoryLine(w){return `${w.name} ${memoryState(w)} \u00b7 ${Math.round(w.suspicion)}%`;}
+// r25: ONE reason word merged into the top warden's glyph pill —
+// why it turns, taught on the actor, no new plate.
+export function reasonWord(w){
+  return w.state==='SEEN'||w.state==='HUNTING'?'remembers':
+    w.state==='SEARCHING'?'forgetting':
+    w.state==='WARY'?'cooling':'patrolling';}
 // Round 12: ONE guard-behavior forecast plate on the board — next
 // turn, what the owl does next, and the seen% after it. VM55 won the
 // r11 internal call on guard-behavior teaching; costs move off-panel.
