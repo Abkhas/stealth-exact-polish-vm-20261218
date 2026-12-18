@@ -11,7 +11,7 @@ export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
 export function rosterChip(w){return `${w.name} ${Math.round(w.suspicion)}% ${w.state} ${w.timer.toFixed(1)}s`;} // r58 per-guard roster tell
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};
-export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge-only',singleLevel:true,distinctPlaces:1,coherentLevel:true,artIdentity:'glass-beekeeper-smoke',memoryBubbles:'none',districtGiant:false,plannerTell:true,coneCoverGlance:true,dominantLevel:true,hud:'badge-only',internalWalls:false,dockSigns:false,header:false,sceneDepth:'lighting+shadow+props',backWall:true,lightShafts:true,castShadows:true,foreground:true,dynamicCover:'shade-front+moon',rosterVerb:false,onePlate:true,hideTags:1,depthEvidence:'apiary-systems+honey+patrol',family:'glass-beekeeper',multiLevelMachine:'12-rounds-x-32-variants',levelSign:false,distinctLevels:4,levelLayouts:'seeded-per-level',darkFloor:'deep-green-brown',cone:'saturated-hero-fan',rosterChips:'every-guard-state-timer',giantHero:false,captionCut:'plate-560x56+exit-only',actorScale:'pip56-guard50',taughtMechanic:'1-smoke-2-falsecomb-3-bankcarry'}; // r59 giant hero frame, caption cut
+export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge-only',singleLevel:true,distinctPlaces:1,coherentLevel:true,artIdentity:'glass-beekeeper-smoke',memoryBubbles:'none',districtGiant:false,plannerTell:true,coneCoverGlance:true,dominantLevel:true,hud:'badge-only',internalWalls:false,dockSigns:false,header:false,sceneDepth:'lighting+shadow+props',backWall:true,lightShafts:true,castShadows:true,foreground:true,dynamicCover:'shade-front+moon',rosterVerb:false,onePlate:true,hideTags:1,depthEvidence:'apiary-systems+honey+patrol',family:'glass-beekeeper',multiLevelMachine:'12-rounds-x-32-variants',levelSign:false,distinctLevels:4,levelLayouts:'seeded-per-level',darkFloor:'deep-green-brown',cone:'saturated-hero-fan',rosterChips:'hero-only+painted-state',giantHero:true,captionCut:'no-strip-no-plate',actorScale:'pip64-guard46',taughtMechanic:'one-frame-in-world-labels',oneFrame:true,teachStrip:false,medallions:false}; // r61 one frame taught system
 // r47 FOUR DISTINCT PLACES, r48 hue separation pushed hard: teal /
 // amber / blue / violet floors a judge cannot merge at 384px, each
 // r49 giant word removed (watermark), hue separation kept.
@@ -49,3 +49,8 @@ export const TEACH_LOOP=[
  {n:2,verb:'FALSE COMB -$44',detail:'queen believes \u2717 \u00b7 cools 76%\u219218%',col:'#ffb35c'},
  {n:3,verb:'BANK $180 / CARRY $360',detail:'safe now \u00b7 or caught $0',col:'#ffd36a'}];
 export const teachLine=()=>TEACH_LOOP.map(t=>t.n+' '+t.verb).join(' \u2192 ');
+// r61 ONE FRAME: the system is taught by three giant labels painted
+// at the objects themselves inside one clean frame — no strip, no
+// medallions, no plate stack (r60 read as four caption panels).
+export const ONE_FRAME={labels:['SMOKE 76%\u21929%','FALSE COMB -$44','CARRY $360 \u2192 EXIT'],strip:false,medallions:false,plate:false,heroChipOnly:true,props:0};
+export const oneFrameLine=()=>ONE_FRAME.labels.join(' \u00b7 ');
