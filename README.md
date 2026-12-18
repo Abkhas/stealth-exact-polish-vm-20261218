@@ -6,6 +6,11 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 27: bell-scent false trail is a priced tool — F lays backwards
+prints for -$44 of banked loot, the hunting owl searches the wrong
+stall and seen cools 76%→18%; price tag rides the trail, badge
+decision line reads FALSE SCENT -$44 · BANK safe · WAIT cools, roster
+chips + rail identity text subtracted, big cover props kept.
 Round 21: lever change — actors shrink (PIP r38→29, owls r34→26), roster chips cut 4→2, strips off the cover (board 452→556px, one clean scene: cone + EXIT + shade), almanac counts on the grade shot only with labels the same size as numbers. Round 19: almanac counts (12 districts, 4 wardens, 4 tricks, 20
 cover, 1,152 medals), roster interest % and NEXT MOVE odds move to
 the cover rail only; belief headline + pale cold floor kept, board
@@ -66,6 +71,6 @@ pool), fewer/bigger board plates (one merged sight+curiosity chip, no
 per-warden tag wall), and larger characters (player r38, wardens r34).
 Three gameplay shots + grade/almanac proof.
 
-Play: open `game/index.html`. WASD/arrows move, Shift tiptoe, E
+Play: open `game/index.html`. WASD/arrows move, Shift tiptoe, F lay false scent (-$44), E
 take/bank/pinch lamp, 1-3 tools, mouse+click toss, P/Esc pause, R restart.
 Verify: `node tools/verify.mjs` — bot 384/384, BANK/CARRY/catch tested.

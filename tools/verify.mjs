@@ -6,7 +6,7 @@ import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems
 import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,reasonWord,forecastLine,intentLine} from '../game/src/actors/warden.js';
 import {makePlayer,PLAYER_IDENTITY} from '../game/src/actors/player.js';
 import {sceneBadge} from '../game/src/hud/badges.js';
-import {scentTrail,beliefSpot,beliefLine} from '../game/src/systems/belief.js';
+import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE} from '../game/src/systems/belief.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
 import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
@@ -32,7 +32,10 @@ const chipOk=wardenChip(mara)==='MARA HUNTING 76% · sight 196px · looks away i
 updateSuspicion(mara,0,0.5,false);
 const waryOk=waryLabel(76,3.4)==='NEAR MISS cools 76%→18% · 3.4s'&&mara.timer<2.0;
 const sb1=shadeBand(42.8),sb2=shadeBand(44.8),shadeOk=sb2.x!==sb1.x&&sb1.width===230&&LEVELS===12*32&&MEDALS===384*3;
-const shotOk=sceneBadge(2).text.includes('BREAK THE LINE')&&sceneBadge(4).text.includes('CLATTER')&&sceneBadge(1).decision==='BANK safe · CARRY caught · WAIT cools'&&!sceneBadge(1).decision.includes('$')&&makePlayer(0,0).r===29&&mara.r===26;
+const shotOk=sceneBadge(2).text.includes('BREAK THE LINE')&&sceneBadge(4).text.includes('CLATTER')&&sceneBadge(1).decision==='FALSE SCENT -$44 · BANK safe · WAIT cools'&&makePlayer(0,0).r===29&&mara.r===26;
+const fp={banked:275,falseTrail:false},fw={name:'MARA',state:'HUNTING',suspicion:76,timer:2};
+const ft=layFalseTrail(fp,fw);
+const falseOk=FALSE_SCENT_PRICE===44&&ft.price===44&&fp.banked===231&&fw.state==='SEARCHING'&&fw.suspicion===45&&layFalseTrail(fp,fw)===null&&layFalseTrail({banked:10},fw)===null;
 const toll=makeWarden('TOLL',0,0,[]);toll.state='SEARCHING';toll.suspicion=45;
 const vesk=makeWarden('VESK',0,0,[]);vesk.state='WARY';vesk.suspicion=18;
 const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name==='PIP'
@@ -45,5 +48,5 @@ const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name===
    &&Math.abs(tr[10].x-sp.x)<.01&&beliefSpot(2,pl,301,165)===null
    &&beliefLine(mara,sp)==='MARA follows your bell-scent \u2192 wrong stall';})();
 const rosterOk=ALMANAC_GIANT.length===6&&ALMANAC_GIANT[0][0]==='384'&&ALMANAC_COUNTS.length===5&&ALMANAC_COUNTS[0]==='12 DISTRICTS'&&rosterLine({name:'MARA',suspicion:76})==='MARA 76%'&&rosterState({state:'HUNTING',timer:2})==='HUNTING · 2.0s';
-console.log(JSON.stringify({rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
-if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk)process.exit(1);
+console.log(JSON.stringify({falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('MARKET'))},null,1));
+if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='bell-foundry market stalls'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk)process.exit(1);

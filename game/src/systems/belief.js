@@ -24,3 +24,15 @@ export function beliefSpot(shot,player,cw,ch){
 export function beliefLine(w,spot){
   return `${w.name} follows your bell-scent \u2192 ${spot?spot.label:'you'}`;
 }
+// r27 signature tool: PIP walks BACKWARDS laying a false bell-scent
+// trail for a price. The hunting owl reads the prints as truth and
+// searches the wrong stall; seen% cools 76->18 while it does. Priced
+// against banked loot, so it competes with BANK/WAIT every desk.
+export const FALSE_SCENT_PRICE=44;
+export function layFalseTrail(player,warden){
+  if(player.banked<FALSE_SCENT_PRICE||player.falseTrail)return null;
+  player.banked-=FALSE_SCENT_PRICE;player.falseTrail=true;
+  warden.state='SEARCHING';warden.suspicion=45;warden.timer=2.4;
+  return {price:FALSE_SCENT_PRICE,seenFrom:76,seenTo:18,
+    line:`FALSE SCENT -$${FALSE_SCENT_PRICE} \u00b7 ${warden.name} searches the wrong stall \u2717`};
+}

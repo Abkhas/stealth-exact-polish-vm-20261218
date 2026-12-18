@@ -8,7 +8,7 @@ import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,mem
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
-import {scentTrail,beliefSpot,beliefLine} from './systems/belief.js';
+import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE} from './systems/belief.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
 import {sceneBadge} from './hud/badges.js';
 import {speechLine,SPEECH} from './hud/speech.js';
@@ -217,12 +217,27 @@ function drawMaze(){
  const bSpot=beliefSpot(shot,player,CW,CH);
  if(bSpot&&(shot===1||shot===4)){
   const bw=shot===4?wardens[1]:wardens[0];
-  scentTrail(player,bSpot,9).forEach((pt,i)=>{ // r22 tokens cut 13->9, smaller
+  const trail=scentTrail(player,bSpot,9);
+  trail.forEach((pt,i)=>{ // r22 tokens cut 13->9, smaller
    if(i===0)return;
    x.fillStyle='rgba(20,12,4,.92)';x.beginPath();x.arc(pt.x,pt.y,10-pt.u*3,0,7);x.fill();
    x.fillStyle='#ffd36a';x.beginPath();x.arc(pt.x,pt.y,8-pt.u*2,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.2;x.stroke();
    x.fillStyle='#8a6420';x.beginPath();x.arc(pt.x,pt.y,4,0,7);x.fill();
-   x.beginPath();x.arc(pt.x-7,pt.y-9,3,0,7);x.arc(pt.x+7,pt.y-9,3,0,7);x.fill();});
+   x.beginPath();x.arc(pt.x-7,pt.y-9,3,0,7);x.arc(pt.x+7,pt.y-9,3,0,7);x.fill();
+   // r27 prints point BACK toward PIP: PIP walked backwards laying
+   // them, so the owl reads the route in reverse to the wrong stall
+   if(i<trail.length-1){const nx=trail[i+1],ang=Math.atan2(pt.y-nx.y,pt.x-nx.x);
+    x.strokeStyle='#b3202e';x.lineWidth=4;x.lineCap='round';x.beginPath();
+    x.moveTo(pt.x+Math.cos(ang+2.6)*13,pt.y+Math.sin(ang+2.6)*13);
+    x.lineTo(pt.x+Math.cos(ang)*15,pt.y+Math.sin(ang)*15);
+    x.lineTo(pt.x+Math.cos(ang-2.6)*13,pt.y+Math.sin(ang-2.6)*13);x.stroke();x.lineCap='butt';}});
+  // r27 ONE price tag riding the trail itself (no HUD plate):
+  // the false scent costs loot, the badge line names the decision
+  const mid=trail[4]; // r27 tag off cover (badge line prices it), on shot4 trail
+  if(shot!==1){x.fillStyle='#ffd36a';x.strokeStyle='#5d4212';x.lineWidth=3;
+  x.beginPath();x.roundRect(mid.x-52,mid.y-58,104,34,8);x.fill();x.stroke();
+  x.beginPath();x.moveTo(mid.x-10,mid.y-24);x.lineTo(mid.x,mid.y-8);x.lineTo(mid.x+10,mid.y-24);x.closePath();x.fill();x.stroke();
+  caps('-$'+FALSE_SCENT_PRICE,mid.x,mid.y-34,24,'#4a2c08','center');}
   // owl intent arrow toward the false spot
   x.strokeStyle='rgba(179,32,46,.95)';x.lineWidth=8;x.setLineDash([10,8]);x.beginPath();
   x.moveTo(bw.x+30,bw.y-24);x.lineTo(bSpot.x-34,bSpot.y+16);x.stroke();x.setLineDash([]);
@@ -362,18 +377,7 @@ function drawActors(){
  caps(badge.text,mx+mw/2,my+28,shot===4?20:23,badge.col,'center');
  caps(shot===2?'seen 100%\u21929% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':shot===4?'cools 45%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':'cools 76%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s',mx+mw/2,my+57,22,'#a9f2ae','center');
  caps(badge.decision,mx+mw/2,my+83,19,'#ffd98a','center');
- // r20 roster chips ON the board at board scale (rail text died at
- // shrink): name + interest% + state/timer, one chip per warden.
- [...wardens].sort((a,b)=>b.suspicion-a.suspicion).slice(0,2).forEach((w,ci)=>{const cw2=210,ch2=32; // r21 chips cut 4->2
-  let cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
-  let cy2=w.y>PY+118?w.y-92:w.y+56;
-  if(shot===1){cx2=ci?PX+PW-cw2-8:PX+8;cy2=PY+PH-ch2-8;} // r21 cover chips pin to board corners, off the scene
-  if(cx2<mx+mw&&cx2+cw2>mx&&cy2<my+mh&&cy2+ch2>my)cy2=my+mh+8; // clear plate
-  plate(cx2,cy2,cw2,ch2,'rgba(23,17,11,.94)');
-  x.strokeStyle=w.state==='SEEN'?'#ff8a94':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
-  x.lineWidth=3;x.strokeRect(cx2,cy2,cw2,ch2);
-  txt(rosterLine(w),cx2+12,cy2+22,17,'#fff2cf','left','Arial');
-  caps(rosterState(w).replace('HUNTING','HUNT').replace('SEARCHING','SEARCH').replace('ON ROUNDS','ROUNDS'),cx2+cw2-10,cy2+21,13,'#ffd98a','right');});
+ // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
 function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
  txt(ROUNDS[round][0]+' \u00b7 PIP THE BELL-MOUSE',44,22,16,SEPIA.ink);
@@ -398,10 +402,7 @@ function rail(){const rx=932;plate(rx,2,88,636,SEPIA.panel);
  if(shot!==1){caps('BANK',rx+44,356,15,'#ffd98a','center');txt('$180',rx+44,390,28,SEPIA.ink,'center','Arial');
  caps('CARRY',rx+44,436,15,'#7ee787','center');txt('$360',rx+44,470,28,SEPIA.ink,'center','Arial');} // r25 cover rail: no currency counters
  x.beginPath();x.moveTo(rx+8,500);x.lineTo(rx+80,500);x.stroke();
- caps('PIP',rx+44,540,18,'#a9f2ae','center');
- caps('BELL-',rx+44,566,13,SEPIA.muted,'center');
- caps('MOUSE',rx+44,586,13,SEPIA.muted,'center');
- caps('EXIT \u2192',rx+44,622,14,'#c3d8db','center');}
+ caps('EXIT \u2192',rx+44,622,14,'#c3d8db','center');} // r27 rail identity text subtracted
 function almanac(){plate(4,486,924,44,'#241a10');
  x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(4,486,924,44);
  // r20 board-scale almanac: giant counts readable at 384px shrink.
@@ -431,7 +432,7 @@ function title(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);drawMaze();x.fil
  ROUNDS.slice(0,7).forEach((r,i)=>{txt(`${i+1}. ${r[0]}`,142,388+i*23,15,'#f3ead2');
   txt(`${r[1]} · par ${r[2]}`,458,388+i*23,13,r[1]==='HEIST'?'#ff8a94':'#cbb98d','right','Arial');});
  plate(544,330,360,220);caps('THE HANDS',724,358,15,'#ffd98a','center');
- ['WASD / arrows — move','Shift — tiptoe, quiet steps','E — take · bank · pinch lamp','1 2 3 — cork · lint · pick','Mouse + click — aim and toss','P/Esc pause · R restart'].forEach((s,i)=>txt(s,570,392+i*27,16,'#e9dcbc'));
+ ['WASD / arrows — move','Shift — tiptoe, quiet steps','E — take · bank · pinch lamp','F — lay false scent, -$44','1 2 3 — cork · lint · pick','Mouse + click — aim and toss'].forEach((s,i)=>txt(s,570,392+i*27,16,'#e9dcbc'));
  txt('ENTER start    L rounds',512,586,18,'#a9f2ae','center','Arial');
  txt('384 levels · 1,152 medals · 20 cover kinds · 48 wardens · one tide gate',512,616,17,'#f3ead2','center');}
 function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
@@ -472,6 +473,8 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!walls.some(w=>player.x+14>w.x&&player.x-14<w.x+w.w&&ny+14>w.y&&ny-14<w.y+w.h))player.y=ny;
   wardens.forEach(w=>updateSuspicion(w,seenBy(player,w,(px,py,ang)=>rayHit(px,py,ang,walls,245)),dt,lightAt(player,lamps)));
   if(keys.e&&player.carrying){player.banked+=180;player.carrying=0;}
+  if(keys.f){const hunt=wardens.find(w=>w.state==='HUNTING'||w.state==='SEEN');
+   if(hunt)layFalseTrail(player,hunt);keys.f=false;}
   if(player.x>PX+PW-70&&player.carrying){player.banked+=360;player.carrying=0;round=(round+1)%12;player.x=PX+70;player.y=PY+PH-70;player.carrying=1;}
  }
  if(keys.enter)mode='play';
