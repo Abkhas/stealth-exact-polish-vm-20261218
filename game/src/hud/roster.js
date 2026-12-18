@@ -178,3 +178,15 @@ export function priceFence(shot){
 }
 export const R72_SYSTEMS={routes:'one-queen-route-only',forecast:'at-guard-tag+memory-arc',fence:'prices-only-one-line',floor:'darkened-cones-pop',hook:HOOK};
 export const r72Line=()=>R72_SYSTEMS.routes+' \u00b7 '+R72_SYSTEMS.forecast+' \u00b7 '+R72_SYSTEMS.fence+' \u00b7 '+R72_SYSTEMS.floor;
+
+// r73 HERO FORECAST (R72 verdict: subtraction bought +0.019, binding
+// still cover label/bubble overlap + honey-palette muddle vs dark-
+// floor rivals). Cover carries ONE forecast only — the QUEEN hero
+// tag, enlarged; TOLL/VESK/ODILE drop to painted name-only on the
+// cover (their forecast + memory state still rides shots 2-4).
+// Cover floor darkened further toward WICKTRACE/LANTERN values so
+// cones and the crimson route separate at shrink. Shot3 campaign
+// proof grows: fence 88->104px, nodes/grade bigger at sheet scale.
+export const R73_SYSTEMS={forecast:'hero-queen-only-cover',others:'name-only-cover-full-shots234',floor:'cover-darkened',campaign:'fence-104-big-nodes-grade'};
+export const r73Line=()=>R73_SYSTEMS.forecast+' \u00b7 '+R73_SYSTEMS.others+' \u00b7 '+R73_SYSTEMS.floor+' \u00b7 '+R73_SYSTEMS.campaign;
+export function coverTag(w,shot){return shot===1&&w.name!=='QUEEN'?w.name:guardForecast(w);}

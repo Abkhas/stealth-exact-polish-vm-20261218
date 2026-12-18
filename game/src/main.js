@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -383,7 +383,8 @@ function drawMaze(){hideTags=0; // r55
  // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
  // checkerboard room panels (r45 judge: four panels / test reel).
  const fg=x.createLinearGradient(PX,PY,PX+PW,PY+PH); // r47 floor hue per district
- fg.addColorStop(0,PLACE.floor[0]);fg.addColorStop(.55,PLACE.floor[1]);fg.addColorStop(1,PLACE.floor[2]);
+ const FL=shot===1?['#061a10','#04120b','#020805']:PLACE.floor; // r73 cover floor darkened
+ fg.addColorStop(0,FL[0]);fg.addColorStop(.55,FL[1]);fg.addColorStop(1,FL[2]);
  x.fillStyle=fg;x.fillRect(PX,PY,PW,PH);
  // continuous plank seams across the whole level, never per-room
  x.strokeStyle='rgba(169,242,174,.16)';x.lineWidth=2; // r58 seams light on dark
@@ -759,12 +760,14 @@ function drawActors(){
    x.restore();}
   actor(w,guardLook(w).col,w.r||30,'bee'); // r67 body colour = role, even SEEN
   if(w.state==='SEEN'){x.strokeStyle='#ff1740';x.lineWidth=6;x.beginPath();x.arc(w.x,w.y,(w.r||46)+14,0,7);x.stroke();}
-  const tag=guardForecast(w); // r72 forecast at the guard, no strip
-  const tagY=w.y>460?w.y-(w.r||46)-16:w.y+(w.r||46)+32; // r72 tag flips clear of fence
-  const tagW=tag.length*11.5+18;
-  x.fillStyle='rgba(3,10,7,.88)';x.beginPath();x.roundRect(w.x-tagW/2,tagY-20,tagW,27,8);x.fill();
-  x.strokeStyle=guardLook(w).col;x.lineWidth=2.5;x.stroke();
-  caps(tag,w.x,tagY,20,'#ffffff','center');
+  const heroTag=shot===1&&i===0; // r73 hero forecast: QUEEN only on cover, enlarged
+  const tag=coverTag(w,shot); // r73 others name-only on cover, full forecast shots 2-4
+  const tagY=(shot===1&&w.name==='VESK')?w.y-(w.r||46)-16:w.y>460?w.y-(w.r||46)-16:w.y+(w.r||46)+32; // r73 VESK name clear of route X
+  const tagFs=heroTag?26:shot===1?17:20,tagW=tag.length*(tagFs*.58)+18;
+  const tagX=Math.max(PX+tagW/2+6,Math.min(PX+PW-tagW/2-6,w.x)); // r73 hero tag never clips frame
+  x.fillStyle='rgba(3,10,7,.88)';x.beginPath();x.roundRect(tagX-tagW/2,tagY-tagFs,tagW,tagFs+9,8);x.fill();
+  x.strokeStyle=guardLook(w).col;x.lineWidth=heroTag?4:2.5;x.stroke();
+  caps(tag,tagX,tagY,tagFs,'#ffffff','center');
   { // r64 SUBTRACT: boxed chip HERO guard only; others painted
    // name/%/forgets on the floor, memory as a shrinking teal arc.
    const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
@@ -981,7 +984,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 // dashed route inside a single clean frame. No strip, no medallions.
 function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
  // wooden roster/almanac plank + price plank on posts, comb trim.
- const fh=shot===3?88:48,fy=PY+PH-fh; // r72 price fence slim 48, campaign 88 shot3
+ const fh=shot===3?104:48,fy=PY+PH-fh; // r72 price fence slim 48, campaign 88 shot3
  x.fillStyle='#3a2a18';for(let i=0;i<6;i++)x.fillRect(PX+36+i*188,fy-10,12,fh+10); // fence posts
  const wg4=x.createLinearGradient(0,fy,0,fy+fh);wg4.addColorStop(0,'#6b4c22');wg4.addColorStop(1,'#453014');
  x.fillStyle=wg4;x.fillRect(PX,fy,PW,fh);
@@ -991,19 +994,19 @@ function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
  for(let i=0;shot!==3&&i<24;i++){x.fillStyle=i%2?'#ffd36a':'#e8a13a';x.beginPath(); // comb trim (r69 off shot3 map)
   x.arc(PX+24+i*42,fy+6,6,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2;x.stroke();}
  if(shot===3){ // r69 CAMPAIGN MAP fence: 12 district nodes, stars, grade proof
-  caps('CAMPAIGN MAP',PX+16,fy+34,26,'#ffd36a','left');
-  caps('R11/12 \u00b7 384 LEVELS',PX+16,fy+64,19,'#fff2cf','left');
-  const mx0=PX+252,mx1=PX+PW-216,my=fy+36;
+  caps('CAMPAIGN MAP',PX+16,fy+40,30,'#ffd36a','left');
+  caps('R11/12 \u00b7 384 LEVELS',PX+16,fy+76,21,'#fff2cf','left');
+  const mx0=PX+262,mx1=PX+PW-226,my=fy+42;
   x.strokeStyle='rgba(255,242,207,.75)';x.lineWidth=6;x.setLineDash([12,9]);x.lineCap='round';
   x.beginPath();for(let i=0;i<12;i++){const nx=mx0+(mx1-mx0)*i/11,ny=my+((i%2)?11:-11);i?x.lineTo(nx,ny):x.moveTo(nx,ny);}x.stroke();x.setLineDash([]);x.lineCap='butt';
   for(let i=0;i<12;i++){const nx=mx0+(mx1-mx0)*i/11,ny=my+((i%2)?11:-11);
    x.fillStyle=i<10?'#14b8a6':i===10?'#ffd36a':'rgba(255,255,255,.35)';
-   x.beginPath();x.arc(nx,ny,i===10?19:15,0,7);x.fill();x.strokeStyle='#07150f';x.lineWidth=2.5;x.stroke();
-   if(i===10){x.strokeStyle='#ffffff';x.lineWidth=3;x.beginPath();x.arc(nx,ny,26,0,7);x.stroke();}
-   caps(i<10?'\u2605':String(i+1),nx,ny+8,20,i<10?'#fff2cf':'#241a12','center');}
-  caps('GRADE S',PX+PW-16,fy+36,32,'#a9f2ae','right');
-  caps('BOT 384/384',PX+PW-16,fy+66,19,'#fff2cf','right');
-  caps('10\u2605 CLEARED \u00b7 R11 NOW',(mx0+mx1)/2,fy+78,19,'#ffe9a8','center');}
+   x.beginPath();x.arc(nx,ny,i===10?23:18,0,7);x.fill();x.strokeStyle='#07150f';x.lineWidth=2.5;x.stroke();
+   if(i===10){x.strokeStyle='#ffffff';x.lineWidth=3;x.beginPath();x.arc(nx,ny,31,0,7);x.stroke();}
+   caps(i<10?'\u2605':String(i+1),nx,ny+9,24,i<10?'#fff2cf':'#241a12','center');}
+  caps('GRADE S',PX+PW-16,fy+42,38,'#a9f2ae','right');
+  caps('BOT 384/384',PX+PW-16,fy+78,21,'#fff2cf','right');
+  caps('10\u2605 CLEARED \u00b7 R11 NOW',(mx0+mx1)/2,fy+94,21,'#ffe9a8','center');}
  else{ // r72 fence back to prices only, one large line
   caps(priceFence(shot),PX+PW/2,fy+34,30,'#fff2cf','center');}}
 function almanacBoard(){ // r63 ALMANAC proof board drawn last: rounds/guards/cover
