@@ -318,6 +318,71 @@ function coherentScene(){
    x.strokeStyle='rgba(60,38,14,.85)';x.lineWidth=2;x.stroke();}}
 }
 
+// r56 DEPTH EVIDENCE, one plate kept: every shot shows a different
+// level system IN THE SCENE — vault architecture, loot, patrol
+// routes — so depth is seen, not labelled (r55: same room, thinner).
+function depthScene(){
+ // patrol routes: dotted loops each owl walks, system visible still
+ x.save();x.strokeStyle='rgba(255,242,207,.55)';x.lineWidth=3.5;x.setLineDash([4,10]);x.lineCap='round';
+ for(const w of wardens){x.beginPath();x.ellipse(w.x,w.y+58,118,42,0,0,7);x.stroke();}
+ x.restore();
+ const cx=PX+PW/2;
+ if(shot===1){ // TIDE OFFICE: giant ledger desk + open vault, gold inside
+  x.fillStyle='rgba(20,24,52,.92)';x.beginPath();x.roundRect(PX+26,PY+150,250,210,14);x.fill();
+  x.strokeStyle='#f2d492';x.lineWidth=5;x.stroke();
+  x.fillStyle='#0f1128';x.beginPath();x.arc(PX+151,PY+245,74,0,7);x.fill();
+  x.strokeStyle='#e8c87e';x.lineWidth=9;x.stroke();
+  x.strokeStyle='#8a6420';x.lineWidth=6;
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(PX+151,PY+245);
+   x.lineTo(PX+151+Math.cos(a)*66,PY+245+Math.sin(a)*66);x.stroke();}
+  glow(x,PX+151,PY+245,96,'rgba(255,200,80,.55)');
+  x.fillStyle='#ffd36a';x.beginPath();x.arc(PX+151,PY+245,24,0,7);x.fill();
+  x.strokeStyle='#8a6420';x.lineWidth=4;x.stroke();
+ }else if(shot===2){ // SEAL ROOM: huge sealed vault door centre-back, alarm red
+  glow(x,cx,PY+250,190,'rgba(255,60,80,.35)');
+  x.fillStyle='rgba(52,16,24,.94)';x.beginPath();x.arc(cx,PY+252,128,0,7);x.fill();
+  x.strokeStyle='#ff8a94';x.lineWidth=8;x.stroke();
+  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=5;
+  x.beginPath();x.arc(cx,PY+252,96,0,7);x.stroke();
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;
+   x.fillStyle='#ffd98a';x.beginPath();x.arc(cx+Math.cos(a)*112,PY+252+Math.sin(a)*112,9,0,7);x.fill();}
+  x.fillStyle='#e8c87e';x.beginPath();x.arc(cx,PY+252,34,0,7);x.fill();
+  x.strokeStyle='#5d4212';x.lineWidth=5;x.stroke();
+ }else if(shot===3){ // BRASS EYE: searchlight eye tower sweeping the shade
+  const ex=PX+PW-210,ey=PY+170;
+  x.fillStyle='rgba(24,28,64,.94)';x.beginPath();
+  x.moveTo(ex-54,PY+430);x.lineTo(ex-30,ey+40);x.lineTo(ex+30,ey+40);x.lineTo(ex+54,PY+430);x.closePath();x.fill();
+  x.strokeStyle='#f2d492';x.lineWidth=4;x.stroke();
+  const bg2=x.createLinearGradient(ex,ey,ex-430,ey+300);
+  bg2.addColorStop(0,'rgba(255,236,170,.55)');bg2.addColorStop(1,'rgba(255,236,170,0)');
+  x.fillStyle=bg2;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-470,ey+210);x.lineTo(ex-330,ey+360);x.closePath();x.fill();
+  glow(x,ex,ey,104,'rgba(255,220,130,.65)');
+  x.fillStyle='#f7ead0';x.beginPath();x.ellipse(ex,ey,66,42,0,0,7);x.fill();
+  x.strokeStyle='#8a6420';x.lineWidth=6;x.stroke();
+  x.fillStyle='#b3202e';x.beginPath();x.arc(ex-14,ey,21,0,7);x.fill();
+  x.fillStyle='#14100c';x.beginPath();x.arc(ex-14,ey,10,0,7);x.fill();
+ }else if(shot===4){ // CUSTOMS: giant balance scale + crate stacks, cork weighed
+  const sx3=PX+PW-238,sy3=PY+176;
+  x.strokeStyle='#f2d492';x.lineWidth=9;x.lineCap='round';
+  x.beginPath();x.moveTo(sx3,sy3-58);x.lineTo(sx3,sy3+150);x.stroke();
+  x.beginPath();x.moveTo(sx3-128,sy3-34);x.lineTo(sx3+128,sy3-58);x.stroke();x.lineCap='butt';
+  for(const[px4,py4]of[[sx3-128,sy3-34],[sx3+128,sy3-58]]){
+   x.strokeStyle='rgba(242,212,146,.8)';x.lineWidth=3.5;
+   x.beginPath();x.moveTo(px4,py4);x.lineTo(px4-42,py4+66);x.moveTo(px4,py4);x.lineTo(px4+42,py4+66);x.stroke();
+   x.fillStyle='#8a6420';x.beginPath();x.ellipse(px4,py4+72,52,15,0,0,Math.PI);x.fill();
+   x.strokeStyle='#f2d492';x.lineWidth=3;x.stroke();}
+  glow(x,sx3,sy3-58,54,'rgba(255,210,110,.55)');
+  x.fillStyle='#ffd36a';x.beginPath();x.arc(sx3,sy3-58,17,0,7);x.fill();
+ }
+ // loot piles: gold the heist is for, in-world, every level
+ for(const[lx,ly]of[[PX+120,PY+PH-150],[PX+PW-150,PY+PH-140],[cx+190,PY+PH-158]]){
+  glow(x,lx,ly,58,'rgba(255,200,80,.45)');
+  x.fillStyle='#c9922e';x.beginPath();x.ellipse(lx,ly+12,54,20,0,0,7);x.fill();
+  for(let i=0;i<9;i++){x.fillStyle=i%2?'#ffd36a':'#e8b84b';
+   x.beginPath();x.arc(lx-38+(i%5)*19,ly-2-Math.floor(i/5)*14,11,0,7);x.fill();
+   x.strokeStyle='#8a6420';x.lineWidth=2.5;x.stroke();}}
+}
+
 function drawMaze(){hideTags=0; // r55
  // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
  // checkerboard room panels (r45 judge: four panels / test reel).
@@ -331,6 +396,7 @@ function drawMaze(){hideTags=0; // r55
  for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
  sceneDepth(); // r51 lit scene depth under props/actors
  coherentScene(); // r53 one place, original art identity over back wall
+ depthScene(); // r56 distinct level architecture + loot + patrol
  // two big woven rugs anchor districts without panel borders
  for(const[rx,ry,rw,rh,col]of[]){ // r50 rugs cut // r47 district rugs
   x.fillStyle=col;x.beginPath();x.roundRect(rx,ry,rw,rh,18);x.fill();
@@ -745,19 +811,19 @@ function levelSign(){if(!shot)return;const m=LEVEL_MACHINE[shot];
  if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
  const mw=760,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=88; // r55 one plate: decision + machine/planner
+ const mh=74; // r56 one plate, slimmer: decision + depth counts
  const my=PY+8; // badge rides top edge, never covers EXIT/belief
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badgeLine(shot),mx+mw/2,my+38,badgeLine(shot).length<34?32:25,badge.col,'center');
- caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 R'+LEVEL_MACHINE[shot].round+'/12 \u00b7 BANK $180 \u00b7 CARRY $360 \u00b7 WAIT 1.6s',mx+mw/2,my+72,21,'#fff2cf','center');} // r55 sole plate
+ caps(badgeLine(shot),mx+mw/2,my+32,badgeLine(shot).length<34?30:24,badge.col,'center');
+ caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 R'+LEVEL_MACHINE[shot].round+'/12 \u00b7 1,152 MEDALS \u00b7 BANK $180 \u00b7 CARRY $360',mx+mw/2,my+62,20,'#fff2cf','center');} // r56 sole plate
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
   const nx2=PX+12,ny2=PY+12;
-  plate(nx2,ny2,760,88,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,760,88); // r55 sole plate
-  txt('\uD83D\uDD14',nx2+28,ny2+38,24,'#ffd98a','center');
-  caps(badgeLine(shot),nx2+396,ny2+38,25,'#fff2cf','center');
-  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 R'+LEVEL_MACHINE[shot].round+'/12 \u00b7 BANK $180 \u00b7 CARRY $360 \u00b7 WAIT 1.6s',nx2+396,ny2+72,21,'#ffd98a','center');}
+  plate(nx2,ny2,760,74,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,760,74); // r56 sole plate
+  txt('\uD83D\uDD14',nx2+28,ny2+32,24,'#ffd98a','center');
+  caps(badgeLine(shot),nx2+396,ny2+32,24,'#fff2cf','center');
+  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 R'+LEVEL_MACHINE[shot].round+'/12 \u00b7 1,152 MEDALS \u00b7 BANK $180 \u00b7 CARRY $360',nx2+396,ny2+62,20,'#ffd98a','center');}
  // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }

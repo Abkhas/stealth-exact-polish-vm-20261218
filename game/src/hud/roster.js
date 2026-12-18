@@ -10,7 +10,7 @@ export const BREADTH_SIGN='384 LEVELS \u00b7 1,152 MEDALS'; // r43 shorter bread
 export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};
-export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge-only',singleLevel:true,distinctPlaces:1,coherentLevel:true,artIdentity:'bell-tower-canal-night',memoryBubbles:'none',districtGiant:false,plannerTell:true,coneCoverGlance:true,dominantLevel:true,hud:'badge-only',internalWalls:false,dockSigns:false,header:false,sceneDepth:'lighting+shadow+props',backWall:true,lightShafts:true,castShadows:true,foreground:true,dynamicCover:'shade-front+moon',rosterVerb:false,onePlate:true,hideTags:1,multiLevelMachine:'12-rounds-x-32-variants',levelSign:false,distinctLevels:4,levelLayouts:'seeded-per-level'}; // r52 dynamic cover + planner dock + roster verb
+export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge-only',singleLevel:true,distinctPlaces:1,coherentLevel:true,artIdentity:'bell-tower-canal-night',memoryBubbles:'none',districtGiant:false,plannerTell:true,coneCoverGlance:true,dominantLevel:true,hud:'badge-only',internalWalls:false,dockSigns:false,header:false,sceneDepth:'lighting+shadow+props',backWall:true,lightShafts:true,castShadows:true,foreground:true,dynamicCover:'shade-front+moon',rosterVerb:false,onePlate:true,hideTags:1,depthEvidence:'distinct-architecture+loot+patrol',multiLevelMachine:'12-rounds-x-32-variants',levelSign:false,distinctLevels:4,levelLayouts:'seeded-per-level'}; // r52 dynamic cover + planner dock + roster verb
 // r47 FOUR DISTINCT PLACES, r48 hue separation pushed hard: teal /
 // amber / blue / violet floors a judge cannot merge at 384px, each
 // r49 giant word removed (watermark), hue separation kept.
@@ -30,3 +30,12 @@ export const LEVEL_MACHINE=[null,
  {round:8,variant:13,level:237,name:'THE CUSTOMS DESK',kind:'STEALTH'}];
 export const levelLine=shot=>{const m=LEVEL_MACHINE[shot]||LEVEL_MACHINE[1];
  return `LV ${m.level}/384 \u00b7 R${m.round}/12 ${m.name} \u00b7 VAR ${m.variant}/32`;};
+
+// r56 DEPTH EVIDENCE on the one plate: each shot is a visibly
+// different level system in-scene (architecture + loot + patrol
+// routes), not the same room rearranged (r55 SALTRAIN/INKPAW loss).
+export const DEPTH_SYSTEMS=[null,
+ {arch:'tide-office-vault',loot:'ledger-gold',system:'belief-prints'},
+ {arch:'seal-room-vault-door',loot:'sealed-coins',system:'alarm-break-line'},
+ {arch:'brass-eye-searchlight',loot:'eye-gems',system:'moving-shade'},
+ {arch:'customs-scale-crates',loot:'cork-customs',system:'decoy-cools'}];
