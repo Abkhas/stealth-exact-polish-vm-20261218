@@ -240,3 +240,13 @@ export const r76Line=()=>R76_SYSTEMS.labels+' \u00b7 '+R76_SYSTEMS.route+' \u00b
 // rain/embers/pools thinned. State panel + prices kept.
 export const R77_SYSTEMS={cones:'one-solid-fan-one-rim',trail:'prints-only',shade:'one-smoke-band',scene:'empty-floor'};
 export const r77Line=()=>R77_SYSTEMS.cones+' \u00b7 '+R77_SYSTEMS.trail+' \u00b7 '+R77_SYSTEMS.scene;
+
+// r78 INTERLOCK FLOORPLAN (R77 verdict: binding legs cite rival
+// system interlock + floorplan legibility — LANTERN lamp/oil/storm,
+// GLOAMWICK legible rooms). Thick room walls with offset door gaps
+// and lit aisles make the level read as a floorplan at shrink;
+// one interlock chain in-world: SMOKE cools the queen, her belief
+// breaks to the false comb, the bell gate opens for the safe window.
+export const R78_SYSTEMS={floorplan:'room-walls-offset-doors-aisles',interlock:'smoke-cools-belief-breaks-gate-opens',cover:'aligned-cover-blocks'};
+export const r78Line=()=>R78_SYSTEMS.floorplan+' · '+R78_SYSTEMS.interlock;
+export function interlockChain(shot){return shot===2?['SMOKE 1.6s','SEEN 100%→9%','GATE 4.2s']:['SMOKE 1.6s','QUEEN 76%→9%','GATE 4.2s'];}
