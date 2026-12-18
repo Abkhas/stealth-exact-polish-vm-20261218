@@ -10,7 +10,7 @@ export const BREADTH_SIGN='384 LEVELS \u00b7 1,152 MEDALS'; // r43 shorter bread
 export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};
-export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge+roster-chips',singleLevel:true,distinctPlaces:4,memoryBubbles:'hero-only',districtGiant:false,plannerTell:false,coneCoverGlance:true}; // r49 subtract giant/badge, hue+cone/cover
+export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge+roster-chips',singleLevel:true,distinctPlaces:4,memoryBubbles:'none',districtGiant:false,plannerTell:false,coneCoverGlance:true,dominantLevel:true,hud:'badge+chips',internalWalls:false,dockSigns:false,header:false}; // r50 one dominant level, HUD cut
 // r47 FOUR DISTINCT PLACES, r48 hue separation pushed hard: teal /
 // amber / blue / violet floors a judge cannot merge at 384px, each
 // r49 giant word removed (watermark), hue separation kept.

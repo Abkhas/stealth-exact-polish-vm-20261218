@@ -91,3 +91,5 @@ take/bank/pinch lamp, 1-3 tools, mouse+click toss, P/Esc pause, R restart.
 Verify: `node tools/verify.mjs` — bot 384/384, BANK/CARRY/catch tested.
 
 Round 49: giant district paint and badge planner line subtracted; hue separation kept, hero cone widened/saturated, cover objects carry HIDE tags with safe rims.
+
+Round 50: one dominant level per shot — internal room walls, header, dock planks, memory bubble and glyph HUD cut; HUD is badge + roster timer chips only, owls/PIP/cover at glance scale, scale painted in the canal.

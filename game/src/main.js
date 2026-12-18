@@ -29,7 +29,7 @@ const PLACE=PLACES[shot]||PLACES[1]; // r47 district identity per shot
 // r13: playfield share up — rail 132->108, header/footer thinner,
 // NEXT MOVE leaves the board for its own strip below it, so no HUD
 // box buries the play area (r12 Sunthread/internal complaint).
-const PX=4,PY=30,PW=1016,PH=602,CW=PW/3,CH=PH/3; // r44 HERO FRAME: every shot full-width dominant level, no rail/footer postage stamps
+const PX=4,PY=4,PW=1016,PH=632,CW=PW/3,CH=PH/3; // r50 ONE dominant level, header cut // r44 HERO FRAME: every shot full-width dominant level, no rail/footer postage stamps
 let round=shot===1?5:shot===2?2:shot===3?11:shot===4?8:0, t=shot?42.8:0, mode=shot?'play':'title'; // r37 no meta shot on sheet
 // r9 shot composition: three DISTINCT gameplay states + grade (title
 // shot dropped — half the r8 sheet was meta, gameplay shots identical).
@@ -45,7 +45,7 @@ wardens[0].suspicion=shot===2?100:76; wardens[0].state=shot===2?'SEEN':'HUNTING'
 wardens[1].suspicion=45; wardens[1].state='SEARCHING'; wardens[1].timer=2.4;
 wardens[2].suspicion=18; wardens[2].state='WARY'; wardens[2].timer=1.4;
 wardens[3].suspicion=0; wardens[3].state='ON ROUNDS'; wardens[3].timer=3.8;
-wardens.forEach(w=>w.r=38); // r44 hero-scale owls
+wardens.forEach(w=>w.r=50); // r50 SALTRAIN-scale owls
 if(shot===1){wardens[0].x=PX+CW*.48;wardens[0].y=PY+CH*.9;} // r11 chip clears big badge
 if(shot===2){ // MARA on the player, others closing from other rooms
  wardens[0].x=PX+CW*1.55;wardens[0].y=PY+CH*1.62;
@@ -62,23 +62,19 @@ if(shot===4){ // clatter recovery: TOLL turns to the cork, MARA cools
  wardens[1].x=PX+CW*1.85;wardens[1].y=PY+CH*1.05;wardens[1].suspicion=45;wardens[1].state='SEARCHING';wardens[1].timer=2.4;
  wardens[2].x=PX+CW*2.6;wardens[2].y=PY+CH*2.45;wardens[2].suspicion=18;wardens[2].state='WARY';wardens[2].timer=1.4;
  wardens[3].x=PX+CW*.55;wardens[3].y=PY+CH*.55;wardens[3].suspicion=0;wardens[3].state='ON ROUNDS';wardens[3].timer=3.8;}
+// r50 explicit glance positions: actors clear badge, chips, canal
+{const POS={1:[[170,225],[315,445],[745,205],[705,445]],2:[[605,315],[225,205],[825,205],[225,465]],3:[[225,230],[800,230],[225,475],[800,475]],4:[[545,445],[675,290],[880,510],[225,225]]}[shot];
+ if(POS)POS.forEach(([wx,wy],i)=>{wardens[i].x=wx;wardens[i].y=wy;});}
 const DECOY={x:PX+CW*2.45,y:PY+CH*1.18};
 let lamps=[]; for(let r=0;r<3;r++)for(let c=0;c<3;c++)lamps.push({x:PX+CW*c+70,y:PY+CH*r+52,on:true});
 let walls=[];
-function buildWalls(){walls=[];
- for(let i=1;i<3;i++){ // vertical shared walls with door gaps
-  for(let r=0;r<3;r++){const wx=PX+CW*i-6,wy=PY+CH*r,dy=wy+CH/2;
-   walls.push({x:wx,y:wy,w:12,h:CH/2-34},{x:wx,y:dy+34,w:12,h:CH/2-34});}}
- for(let i=1;i<3;i++){for(let c=0;c<3;c++){const wy=PY+CH*i-6,wx=PX+CW*c,dx=wx+CW/2;
-   walls.push({x:wx,y:wy,w:CW/2-34,h:12},{x:dx+34,y:wy,w:CW/2-34,h:12});}}
- walls.push({x:PX,y:PY,w:PW,h:10},{x:PX,y:PY+PH-10,w:PW,h:10},{x:PX,y:PY,w:10,h:PH},{x:PX+PW-10,y:PY,w:10,h:PH});
-}
+function buildWalls(){walls=[{x:PX,y:PY,w:PW,h:10},{x:PX,y:PY+PH-10,w:PW,h:10},{x:PX,y:PY,w:10,h:PH},{x:PX+PW-10,y:PY,w:10,h:PH}];} // r50 no internal room walls: one level
 buildWalls();
 function cwOff(cw,w){return (cw-w)/2;}
 const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){ if((r+c)%2)continue; // r37 props fewer/bigger: 5 cover objects, checkerboard rooms empty
-  const w=178+rnd()*38,h=104+rnd()*24;
-  const px2=c===0?PX+14:c===2?PX+PW-w-14:PX+CW+cwOff(CW,w),py2=r===0?PY+16:r===2?PY+PH-h-72:PY+CH+18; // r37 props hug room edges, actors stand clear
+  const w=196+rnd()*30,h=112+rnd()*18; // r50 cover at glance scale
+  const px2=c===0?PX+34:c===2?PX+PW-w-34:PX+CW+cwOff(CW,w),py2=r===0?PY+82:r===2?PY+PH-h-88:PY+CH+24; // r50 props clear badge/canal // r37 props hug room edges, actors stand clear
   props.push({x:px2,y:py2,w,h,k:Math.floor(rnd()*20)});}
  // r40 empty floor: no cover object crowds PIP or the EXIT gate
  const exitC={x:PX+PW-41,y:PY+CH*1.25+46};
@@ -183,7 +179,7 @@ function drawMaze(){
  x.strokeStyle='rgba(40,80,92,.12)';
  for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
  // two big woven rugs anchor districts without panel borders
- for(const[rx,ry,rw,rh,col]of[[PX+70,PY+90,360,210,PLACE.rugs[0]],[PX+560,PY+250,370,215,PLACE.rugs[1]]]){ // r47 district rugs
+ for(const[rx,ry,rw,rh,col]of[]){ // r50 rugs cut // r47 district rugs
   x.fillStyle=col;x.beginPath();x.roundRect(rx,ry,rw,rh,18);x.fill();
   x.strokeStyle='rgba(90,60,28,.35)';x.lineWidth=3;x.stroke();
   x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.beginPath();x.roundRect(rx+14,ry+14,rw-28,rh-28,12);x.stroke();}
@@ -197,7 +193,7 @@ function drawMaze(){
   x.strokeStyle=PLACE.railTop;x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
 } // r30 label clear of props
  // r29 lantern string + hanging foundry bells across the top rooms
- {x.strokeStyle='rgba(20,12,6,.8)';x.lineWidth=3;x.beginPath();
+ if(false){x.strokeStyle='rgba(20,12,6,.8)';x.lineWidth=3;x.beginPath(); // r50 lantern string cut
   x.moveTo(PX+10,PY+16);x.quadraticCurveTo(PX+PW/2,PY+58,PX+PW-10,PY+16);x.stroke();
   for(let i=0;i<11;i++){const u=i/10,lx=PX+40+u*(PW-80),ly=PY+20+Math.sin(u*Math.PI)*30;
    glow(x,lx,ly+12,34,'rgba(255,170,60,.45)');
@@ -226,11 +222,12 @@ function drawMaze(){
   x.moveTo(bx2,by2);x.lineTo(bx2+34,by2);x.lineTo(bx2+17,by2+30);x.closePath();x.fill();
   x.strokeStyle='rgba(40,22,60,.6)';x.lineWidth=2;x.stroke();}}
  // r49 giant district paint subtracted (watermark); hue separation kept
- caps(PLACE.name,PX+26,PY+PH-122,27,'rgba(255,255,255,.85)','left');
- caps(PLACE.name,PX+24,PY+PH-124,27,PLACE.sign,'left');
- lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,44,'rgba(255,190,90,.18)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
+ caps(PLACE.name+' \u00b7 384 LEVELS \u00b7 1,152 MEDALS',PX+PW/2+2,PY+PH-16,24,'rgba(10,20,26,.9)','center');caps(PLACE.name+' \u00b7 384 LEVELS \u00b7 1,152 MEDALS',PX+PW/2,PY+PH-18,24,'#ffffff','center'); // r50 scale painted in canal
+ if(false)lamps.forEach(l=> // r50 lamp clutter cut
+{if(l.on)glow(x,l.x,l.y,44,'rgba(255,190,90,.18)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
  // patrol dotted
- wardens.filter(w=>shot!==1&&chipWorthy(w)).forEach(w=>{x.save();x.strokeStyle='rgba(255,240,200,.85)';x.setLineDash([5,7]);x.lineWidth=2;x.beginPath();
+ wardens.filter(w=>false&&shot!==1&&chipWorthy(w)).forEach // r50 patrol dotted cut
+(w=>{x.save();x.strokeStyle='rgba(255,240,200,.85)';x.setLineDash([5,7]);x.lineWidth=2;x.beginPath();
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
@@ -248,9 +245,9 @@ function drawMaze(){
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();x.setLineDash([]);
  // r23 shade drift: ONE thick east arrow, NO timer plate (subtract)
  const ay=PY+PH-112,ax0=sx+16,ax1=sx+sb.width+96;
- x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=26;x.lineCap='round';
+ x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=10;x.lineCap='round'; // r50 shade arrow slim
  x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();
- x.strokeStyle='#a9c6cb';x.lineWidth=17;x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();x.lineCap='butt';
+ x.strokeStyle='#a9c6cb';x.lineWidth=6;x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();x.lineCap='butt';
  x.fillStyle='#7fa8b0';x.beginPath();x.moveTo(ax1+8,ay);x.lineTo(ax1-44,ay-30);x.lineTo(ax1-44,ay+30);x.closePath();x.fill();
  x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=4;x.stroke();
  // r23 shade timer plate SUBTRACTED: fat arrow carries plain timer, no plate
@@ -258,7 +255,7 @@ function drawMaze(){
  x.restore();
  // r41 WIND MOVES COVER: mist ribbons + leaves stream east with the
  // shade band so the cover's motion reads in a still, no new plate.
- {const wc=windCover(t);x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
+ if(false){const wc=windCover(t);x.save(); // r50 wind cutx.beginPath();x.rect(PX,PY,PW,PH);x.clip();
   for(let i=0;i<wc.ribbons;i++){const wy=PY+PH*(.24+i*.19),wx0=sx-190+i*36;
    x.strokeStyle=`rgba(215,238,242,${.34-i*.05})`;x.lineWidth=9-i;x.lineCap='round';
    x.beginPath();x.moveTo(wx0,wy);
@@ -277,7 +274,7 @@ function drawMaze(){
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
  const pool=POOL||player;
  // r41 ghost pools: where the moving cover just was, fading west
- for(let gi=1;gi<=windCover(t).ghosts;gi++){
+ for(let gi=1;gi<=0;gi++){ // r50 ghost pools cut
   x.fillStyle=`rgba(38,58,64,${.30-gi*.11})`;
   x.beginPath();x.ellipse(pool.x-gi*86,pool.y+6+gi*4,104-gi*14,66-gi*9,0,0,7);x.fill();
   x.strokeStyle=`rgba(147,184,190,${.55-gi*.18})`;x.lineWidth=3.5;x.setLineDash([10,9]);x.stroke();x.setLineDash([]);}
@@ -371,7 +368,7 @@ function drawMaze(){
  txt('EXIT',PX+PW-41,PY+CH*1.25+32,25,'#ffffff','center','Arial');
  txt('TIDE',PX+PW-41,PY+CH*1.25+60,16,'#c3d8db','center','Arial');
  txt('GATE',PX+PW-41,PY+CH*1.25+82,16,'#c3d8db','center','Arial');
- dockSigns(); // r44 priced planks / count signs on every hero frame
+ // r50 dock planks/count signs cut: badge+chips only
 }
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
@@ -475,7 +472,7 @@ function drawActors(){
   cone(w,hero);
   // r43 SUBTRACT: turn arc HERO owl only, thinner/fainter — r42
   // arcs on every owl read as clutter and INKPAW collapsed.
-  if(hero){const tt=turnTiming(w),tcol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
+  if(false&&hero){const tt=turnTiming(w),tcol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
    const tr2=64,a0=w.angle-.15,a1=w.angle+tt.sweep;
    x.save();x.strokeStyle=tcol;x.globalAlpha=.5;x.lineWidth=3;x.setLineDash([8,7]);x.lineCap='round';
    x.beginPath();x.arc(w.x,w.y,tr2,a0,a1);x.stroke();x.setLineDash([]);x.globalAlpha=1;
@@ -495,7 +492,7 @@ function drawActors(){
   actor(w,w.state==='SEEN'?'#c1122f':'#7d1a2b',w.r||30,'owl'); // r45 brighter owls on bright floor
   // r47 TOAST CUT: memory bubble HERO owl only (was every owl,
   // r46 judge: toasts crowd the map). Roster chips stay on all.
-  if(hero){const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
+  if(false&&hero){const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
    const bx=w.x+side*62,by=Math.max(PY+46,w.y-62);
    x.fillStyle='rgba(255,248,230,.92)';
    for(const[dx,dy,rr]of[[side*22,34,6],[side*36,20,9]]){
@@ -519,10 +516,10 @@ function drawActors(){
   // named guard + suspicion% + countdown, riding the actor.
   {const chipCol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
    const label=w.name+' '+Math.round(w.suspicion)+'% \u00b7 '+w.timer.toFixed(1)+'s';
-   const chw=158,chx=Math.max(PX+6,Math.min(PX+PW-chw-6,w.x-chw/2)),chy=w.y+50>PY+PH-150?w.y-92:w.y+50; // r46 chip flips above owl near planks
-   plate(chx,chy,chw,30,'rgba(23,17,11,.94)');x.strokeStyle=chipCol;x.lineWidth=3;x.strokeRect(chx,chy,chw,30);
-   caps(label,chx+chw/2,chy+21,18,chipCol,'center');}
-  if(!hero)return; // r34 HUD density: glyph pill + interest arc HERO warden only, others actor-only
+   const chw=182,chx=Math.max(PX+6,Math.min(PX+PW-chw-6,w.x-chw/2)),chy=w.y+64>PY+PH-120?w.y-104:w.y+64; // r46 chip flips above owl near planks
+   plate(chx,chy,chw,36,'rgba(23,17,11,.94)');x.strokeStyle=chipCol;x.lineWidth=3;x.strokeRect(chx,chy,chw,36);
+   caps(label,chx+chw/2,chy+25,20,chipCol,'center');}
+  return; // r50 HUD cut to badge+chips: no glyph/pop: glyph pill + interest arc HERO warden only, others actor-only
   // r24 ONE teaching element, board-scale, NO plate stack: each owl
   // carries its own next-move glyph merged into the actor — a fat
   // curved look-away arrow over the head (turn direction) with the
@@ -550,7 +547,7 @@ function drawActors(){
    txt(w.state==='SEEN'?'!':'?',gx2,gy2+8,22,w.state==='SEEN'?'#fff':'#4a2c08','center','Arial');}
  });
  // r45 forecast paint subtracted: badge is the only label; turn arrow carries forecast
- ring(x,player.x,player.y,shot===3?58:74,'rgba(126,231,135,.65)',[6,6]);
+ ring(x,player.x,player.y,shot===3?70:88,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
  x.lineCap='round';
  for(let i=0;i<(shot===1?0:3);i++){x.strokeStyle=`rgba(126,231,135,${.75-i*.2})`; // r21 no dash streaks on coverx.lineWidth=6-i;
@@ -558,25 +555,25 @@ function drawActors(){
  x.lineCap='butt';
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
- actor(player,'#14a34a',42,'pip');ring(x,player.x,player.y,50,'#7ee787'); // r44 hero-scale PIP
+ actor(player,'#14a34a',56,'pip');ring(x,player.x,player.y,66,'#7ee787'); // r50 hero PIP // r44 hero-scale PIP
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
  const badge=sceneBadge(shot); // r32 one floating plate per shot
  if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const mw=720,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=54; // r49 badge height back to r47, planner line subtracted
+ const mw=760,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const mh=58; // r50 sole badge back to r47, planner line subtracted
  const my=PY+8; // badge rides top edge, never covers EXIT/belief
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badgeLine(shot),mx+mw/2,my+36,badgeLine(shot).length<34?29:23,badge.col,'center');} // r49 sole label
+ caps(badgeLine(shot),mx+mw/2,my+39,badgeLine(shot).length<34?32:25,badge.col,'center');} // r49 sole label
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
   const nx2=PX+12,ny2=PY+12;
-  plate(nx2,ny2,720,54,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,720,54); // r49 counter height back
+  plate(nx2,ny2,760,58,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,760,58); // r49 counter height back
   txt('\uD83D\uDD14',nx2+28,ny2+36,24,'#ffd98a','center');
-  caps(badgeLine(shot),nx2+376,ny2+35,22,'#fff2cf','center');}
+  caps(badgeLine(shot),nx2+396,ny2+38,25,'#fff2cf','center');}
  // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
@@ -668,7 +665,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 function draw(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);
  if(mode==='title'){title();return;}
  if(mode==='grade'){grade();return;}
- drawMaze();drawActors();header();} // r44 no rail/footer on any shot: one hero level frame
+ drawMaze();drawActors();} // r50 badge+chips only, no header no rail/footer on any shot: one hero level frame
 let last=performance.now();
 function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!shot&&mode==='play'){t+=dt;const a=axis();player.sneak=!!keys.shift;
