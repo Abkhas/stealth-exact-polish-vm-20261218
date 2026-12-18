@@ -110,3 +110,16 @@ export const r68Line=()=>R68_SYSTEMS.hud+' \u00b7 '+R68_SYSTEMS.almanac+' \u00b7
 export const CAMPAIGN_MAP={nodes:12,current:11,stars:10,proof:'grade-s+bot-384/384'};
 export const R69_SYSTEMS={campaign:'map-12-nodes-stars-grade',fence:'slim-54',labels:'hide-tags-cut',habits:'kept'};
 export const r69Line=()=>R69_SYSTEMS.campaign+' \u00b7 '+R69_SYSTEMS.fence+' \u00b7 '+R69_SYSTEMS.labels;
+
+// r70 PHYSICAL COVER (R69 verdict: binding legs reward one-idea
+// legible hook + campaign structure at sheet scale; map strip too
+// small to cite, label overlap taxed glance). Cover: the false-comb
+// belief is one physical state change — queen's crimson route runs
+// to the giant comb and BREAKS there (grey severed route + red X
+// toward EXIT), PIP's teal route to EXIT stays whole. Campaign map
+// fence grows 54->88px on shot3 with bigger nodes. Overlap cut:
+// hero chip off the cover (fence carries roster), duplicate FALSE
+// COMB price off the cover fence line.
+export const ROUTE_BREAK={queenRoute:'crimson-to-comb',severed:'grey-gap-red-x-to-exit',pipRoute:'teal-whole-to-exit',combScale:1.2};
+export const R70_SYSTEMS={cover:'physical-route-break',campaign:'map-fence-88-big-nodes',labels:'hero-chip-off-cover',habits:'kept'};
+export const r70Line=()=>R70_SYSTEMS.cover+' \u00b7 '+R70_SYSTEMS.campaign+' \u00b7 '+R70_SYSTEMS.labels;
