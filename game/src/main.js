@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,forecastStrip,forecastChips,nearMissStrip,R71_SYSTEMS} from './hud/roster.js'; // r71 forecast strip // r70 physical cover
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -263,7 +263,7 @@ function foregroundDepth(){ // r51 dark foreground silhouettes = parallax
 // queen and her guard-bees remember, cool, and believe false comb.
 function coherentScene(){
  const sky=x.createLinearGradient(0,PY,0,PY+170);
- sky.addColorStop(0,'rgba(255,183,92,.42)');sky.addColorStop(1,'rgba(255,183,92,0)'); // r58 dawn wash cut, dark floor owns
+ sky.addColorStop(0,'rgba(255,183,92,.16)');sky.addColorStop(1,'rgba(255,183,92,0)'); // r58 dawn wash cut, dark floor owns
  x.fillStyle=sky;x.fillRect(PX,PY,PW,170);
  glow(x,PX+PW-64,PY+118,64,'rgba(255,220,130,.6)');
  x.fillStyle='#fff3c4';x.beginPath();x.arc(PX+PW-64,PY+118,22,0,7);x.fill(); // r61 sun clear of headline
@@ -302,7 +302,7 @@ function coherentScene(){
    x.ellipse(fx+Math.cos(a)*17,fy+Math.sin(a)*17,12,7,a,0,7);x.fill();}
   x.fillStyle='#5d3a14';x.beginPath();x.arc(fx,fy,13,0,7);x.fill();}
  // honey path to the hive gate
- x.fillStyle='rgba(255,243,196,.16)';x.beginPath(); // r58 honey path faint on dark floor
+ x.fillStyle='rgba(255,243,196,.06)';x.beginPath(); // r58 honey path faint on dark floor
  x.moveTo(PX+30,PY+PH-70);x.lineTo(PX+PW*.46,PY+PH*.52);x.lineTo(PX+PW-84,PY+CH*1.25+92);
  x.lineTo(PX+PW-84,PY+CH*1.25+128);x.lineTo(PX+PW*.52,PY+PH*.66);x.lineTo(PX+190,PY+PH-64);x.closePath();x.fill();
 }
@@ -459,7 +459,7 @@ function drawMaze(){hideTags=0; // r55
  // trail + arrows + before/after seen% ON the band so motion reads still.
  // r52 DYNAMIC COVER: deep teal shade front you cannot miss, ghost
  // of where it was west, dashed future front east where it lands.
- for(const[off,al]of[[-170,.10],[-86,.20],[0,.46]]){
+ for(const[off,al]of[[-170,.06],[-86,.12],[0,.32]]){
   x.fillStyle=off?`rgba(190,230,235,${al})`:`rgba(45,170,180,${al})`; // r63 moving shade cover, solid teal front
   x.beginPath();x.moveTo(sx+off,PY+PH);x.lineTo(sx+off+sb.width,PY+PH);x.lineTo(sx+off+sb.width+120,PY);x.lineTo(sx+off+120,PY);x.closePath();x.fill();}
  x.fillStyle='rgba(45,170,180,.16)'; // r63 future shade footprint
@@ -508,24 +508,14 @@ function drawMaze(){hideTags=0; // r55
   x.fillStyle=`rgba(38,58,64,${.30-gi*.11})`;
   x.beginPath();x.ellipse(pool.x-gi*86,pool.y+6+gi*4,104-gi*14,66-gi*9,0,0,7);x.fill();
   x.strokeStyle=`rgba(147,184,190,${.55-gi*.18})`;x.lineWidth=3.5;x.setLineDash([10,9]);x.stroke();x.setLineDash([]);}
- x.fillStyle='rgba(245,242,235,.88)';x.beginPath();x.ellipse(pool.x,pool.y+6,104,66,0,0,7);x.fill();
+ x.fillStyle='rgba(245,242,235,.68)';x.beginPath();x.ellipse(pool.x,pool.y+6,104,66,0,0,7);x.fill();
  x.strokeStyle='#8a6420'; // r57 smoke poolx.lineWidth=4.5;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
  x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(pool.x-22,pool.y-10,62,36,-.4,0,7);x.fill();
  if(shot===2){ // break-the-line escape path player -> shade target
   x.strokeStyle='#ff5a6a';x.lineWidth=7;x.setLineDash([18,11]);x.beginPath();
   x.moveTo(player.x+40,player.y+26);x.quadraticCurveTo(player.x+150,player.y+86,pool.x-30,pool.y+30);x.stroke();x.setLineDash([]);
   x.fillStyle='#ff5a6a';x.beginPath();x.moveTo(pool.x-6,pool.y+34);x.lineTo(pool.x-44,pool.y+12);x.lineTo(pool.x-40,pool.y+56);x.closePath();x.fill();} // r45 shade-target label subtracted
- // EXIT route arrow player -> tide gate
- const gx=PX+PW-64,gy=PY+CH*1.25+46; if(shot===1||shot===3){
- // r11: EXIT route fattened + motion chevrons along the path
- x.strokeStyle='rgba(28,43,47,.9)';x.lineWidth=13;x.setLineDash([18,11]);x.beginPath();
- x.moveTo(player.x+44,player.y-18);x.quadraticCurveTo(player.x+210,player.y-96,gx-16,gy);x.stroke();
- x.strokeStyle='#7fa8b0';x.lineWidth=8;x.beginPath();
- x.moveTo(player.x+44,player.y-18);x.quadraticCurveTo(player.x+210,player.y-96,gx-16,gy);x.stroke();x.setLineDash([]);
- // r21 cover clean: route chevrons cut, fat arrow only
- x.fillStyle='#7fa8b0';x.beginPath();x.moveTo(gx+6,gy);x.lineTo(gx-38,gy-23);x.lineTo(gx-38,gy+23);x.closePath();x.fill();
- x.strokeStyle='#1c2b2f';x.lineWidth=3;x.stroke();
- } // r55 floating EXIT subtracted, gate carries it
+ // r72 EXIT arrow cut: one route system only, gate carries EXIT
  if(shot===4){ // cork clatter: noise rings pull TOLL, alarm bell +15%
   for(const[rr,al]of[[34,.95],[62,.65],[92,.4]]){x.strokeStyle=`rgba(255,211,106,${al})`;x.lineWidth=5;
    x.beginPath();x.arc(DECOY.x,DECOY.y,rr,0,7);x.stroke();}
@@ -746,25 +736,7 @@ function drawActors(){
    :shot===1&&i===0?Math.atan2(beliefSpot(1,player,CW,CH).y-w.y,beliefSpot(1,player,CW,CH).x-w.x):shot===1?Math.atan2(player.y-w.y,player.x-w.x):shot===2?2.7: // r36 MARA follows prints
    shot===4?[2.6,0,-2.2,.8][i]:shot===3?[2.8,-2.4,.6,-.7][i]:Math.atan2(player.y-w.y,player.x-w.x); // r37 owls face away from shade
   const hero=i===heroConeIdx(wardens);
-  { // r67 patrol BEHAVIOUR on floor: dashed route in guard colour
-   // curving to next turn, arrowhead + turn-second pips.
-   const look=guardLook(w),rt=patrolRoute(w),[vx,vy]=rt.vec;
-   const ex=w.x+vx*150,ey=w.y+vy*150+56,cx4=w.x+vx*80-vy*44,cy4=w.y+56+vy*60+vx*30;
-   x.save();x.strokeStyle='rgba(0,0,0,.75)';x.lineWidth=9;x.lineCap='round';x.setLineDash([13,11]);
-   x.beginPath();x.moveTo(w.x,w.y+56);x.quadraticCurveTo(cx4,cy4,ex,ey);x.stroke();
-   x.strokeStyle=look.col;x.lineWidth=5.5;
-   x.beginPath();x.moveTo(w.x,w.y+56);x.quadraticCurveTo(cx4,cy4,ex,ey);x.stroke();x.setLineDash([]);
-   const ha=Math.atan2(ey-cy4,ex-cx4);
-   x.fillStyle=look.col;x.strokeStyle='rgba(0,0,0,.85)';x.lineWidth=2.5;
-   x.beginPath();x.moveTo(ex+Math.cos(ha)*20,ey+Math.sin(ha)*20);
-   x.lineTo(ex+Math.cos(ha+2.6)*14,ey+Math.sin(ha+2.6)*14);
-   x.lineTo(ex+Math.cos(ha-2.6)*14,ey+Math.sin(ha-2.6)*14);x.closePath();x.fill();x.stroke();
-   for(let pi=0;pi<rt.pips;pi++){const tt2=(pi+1)/(rt.pips+1);
-    const qx=(1-tt2)*(1-tt2)*w.x+2*(1-tt2)*tt2*cx4+tt2*tt2*ex;
-    const qy=(1-tt2)*(1-tt2)*(w.y+56)+2*(1-tt2)*tt2*cy4+tt2*tt2*ey;
-    x.fillStyle='#fff2cf';x.beginPath();x.arc(qx,qy-13,6,0,7);x.fill();
-    x.strokeStyle=look.dark;x.lineWidth=2.5;x.stroke();}
-   x.restore();}
+  // r72 patrol curves cut: forecast rides the guard tag + memory arc
   cone(w,hero);
   // r43 SUBTRACT: turn arc HERO owl only, thinner/fainter — r42
   // arcs on every owl read as clutter and INKPAW collapsed.
@@ -787,9 +759,12 @@ function drawActors(){
    x.restore();}
   actor(w,guardLook(w).col,w.r||30,'bee'); // r67 body colour = role, even SEEN
   if(w.state==='SEEN'){x.strokeStyle='#ff1740';x.lineWidth=6;x.beginPath();x.arc(w.x,w.y,(w.r||46)+14,0,7);x.stroke();}
-  const tag=shot===1?w.name:w.name+' '+GUARD_HABITS[w.name]; // r71 cover tags name-only, verbs in forecast strip
-  caps(tag,w.x+2,w.y+(w.r||46)+34,shot===1?23:19,'rgba(0,0,0,.92)','center');
-  caps(tag,w.x,w.y+(w.r||46)+32,shot===1?23:19,guardLook(w).col==='#2563eb'?'#7db4ff':guardLook(w).col,'center');
+  const tag=guardForecast(w); // r72 forecast at the guard, no strip
+  const tagY=w.y>460?w.y-(w.r||46)-16:w.y+(w.r||46)+32; // r72 tag flips clear of fence
+  const tagW=tag.length*11.5+18;
+  x.fillStyle='rgba(3,10,7,.88)';x.beginPath();x.roundRect(w.x-tagW/2,tagY-20,tagW,27,8);x.fill();
+  x.strokeStyle=guardLook(w).col;x.lineWidth=2.5;x.stroke();
+  caps(tag,w.x,tagY,20,'#ffffff','center');
   { // r64 SUBTRACT: boxed chip HERO guard only; others painted
    // name/%/forgets on the floor, memory as a shrinking teal arc.
    const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
@@ -859,23 +834,14 @@ function drawActors(){
  });
  // r45 forecast paint subtracted: badge is the only label; turn arrow carries forecast
  ring(x,player.x,player.y,shot===3?82:98,'rgba(126,231,135,.65)',[6,6]); // r60 ring
- // r11 cover motion in still: PIP dash streaks + bell swing arcs
- x.lineCap='round';
- for(let i=0;i<(shot===1?0:3);i++){x.strokeStyle=`rgba(126,231,135,${.75-i*.2})`; // r21 no dash streaks on coverx.lineWidth=6-i;
-  x.beginPath();x.moveTo(player.x-58-i*26,player.y-16+i*20);x.lineTo(player.x-108-i*30,player.y-16+i*20);x.stroke();}
- x.lineCap='butt';
- x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
- for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
+ // r72 dash streaks + bell arcs cut
  { // r64 FREE SNEAK in-world: footprint trail behind PIP, dash
   // chevrons ahead toward EXIT, sound rings off the bell-steps.
   for(let i=1;i<=7;i++){const fx=player.x-i*38,fy=player.y+34+i*7+(i%2?12:-12);
    x.save();x.translate(fx,fy);x.rotate(.5);x.fillStyle=`rgba(255,242,207,${.85-i*.09})`;
    x.beginPath();x.ellipse(0,0,17,9,0,0,7);x.fill();
    x.beginPath();x.ellipse(10,-8,6,4,0,0,7);x.fill();x.restore();}
-  x.strokeStyle='rgba(169,242,174,.95)';x.lineWidth=7;x.lineCap='round';
-  for(let i=0;i<3;i++){const cx3=player.x+92+i*44;x.beginPath();
-   x.moveTo(cx3,player.y-26);x.lineTo(cx3+26,player.y);x.lineTo(cx3,player.y+26);x.stroke();}
-  x.lineCap='butt';
+  // r72 EXIT chevrons cut: footprints + sound rings carry sneak
   x.strokeStyle='rgba(255,211,106,.9)';x.lineWidth=4;
   for(const rr of[86,112,138]){x.beginPath();x.arc(player.x,player.y,rr,-2.6,-1.5);x.stroke();}
   if(shot!==1){caps('\u266a HEARD, NOT SEEN',PX+PW-168,PY+120,23,'rgba(0,0,0,.92)','center');caps('\u266a HEARD, NOT SEEN',PX+PW-170,PY+118,23,'#ffd36a','center');}} // r71 HEARD off cover
@@ -1015,7 +981,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 // dashed route inside a single clean frame. No strip, no medallions.
 function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
  // wooden roster/almanac plank + price plank on posts, comb trim.
- const fh=shot===3?88:68,fy=PY+PH-fh; // r71 forecast fence 68, campaign 88 shot3
+ const fh=shot===3?88:48,fy=PY+PH-fh; // r72 price fence slim 48, campaign 88 shot3
  x.fillStyle='#3a2a18';for(let i=0;i<6;i++)x.fillRect(PX+36+i*188,fy-10,12,fh+10); // fence posts
  const wg4=x.createLinearGradient(0,fy,0,fy+fh);wg4.addColorStop(0,'#6b4c22');wg4.addColorStop(1,'#453014');
  x.fillStyle=wg4;x.fillRect(PX,fy,PW,fh);
@@ -1038,12 +1004,8 @@ function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
   caps('GRADE S',PX+PW-16,fy+36,32,'#a9f2ae','right');
   caps('BOT 384/384',PX+PW-16,fy+66,19,'#fff2cf','right');
   caps('10\u2605 CLEARED \u00b7 R11 NOW',(mx0+mx1)/2,fy+78,19,'#ffe9a8','center');}
- else{ // r71 FORECAST fence: one next-action chip per guard + expiry
-  forecastChips(wardens).forEach((chip,i)=>{const cx2=PX+12+i*250;
-   x.fillStyle='rgba(4,14,10,.88)';x.beginPath();x.roundRect(cx2,fy+5,240,30,8);x.fill();
-   x.strokeStyle=guardLook(wardens[i]).col;x.lineWidth=3;x.stroke();
-   caps(i===0?'NEXT '+chip.replace('FALSE COMB','COMB').replace('CATCHES YOU','CATCHES'):chip,cx2+120,fy+27,18,'#ffffff','center');});}
- if(shot!==3)caps(nearMissStrip(shot),PX+PW/2,fy+55,20,'#ffe9a8','center');} // r71 near-miss recovery + priced choice
+ else{ // r72 fence back to prices only, one large line
+  caps(priceFence(shot),PX+PW/2,fy+34,30,'#fff2cf','center');}}
 function almanacBoard(){ // r63 ALMANAC proof board drawn last: rounds/guards/cover
   const ax=352,ay=238,aw=320,ah=138;
   x.fillStyle='rgba(58,36,8,.96)';x.beginPath();x.roundRect(ax,ay,aw,ah,12);x.fill();
@@ -1067,8 +1029,7 @@ function teachLoop(){if(!shot)return; plannerStrip(); // r65 almanac on fence, c
   x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=15;x.beginPath();x.moveTo(ccx+86,ccy+10);x.quadraticCurveTo(640,250,716,282);x.stroke();
   x.strokeStyle='#94a3b8';x.lineWidth=9;x.beginPath();x.moveTo(ccx+86,ccy+10);x.quadraticCurveTo(640,250,716,282);x.stroke();
   x.beginPath();x.moveTo(806,300);x.quadraticCurveTo(900,306,ex-6,ey);x.stroke(); // severed far segment
-  x.strokeStyle='rgba(20,83,45,.85)';x.lineWidth=15;x.beginPath();x.moveTo(player.x+66,player.y+34);x.quadraticCurveTo(760,420,ex-8,ey+44);x.stroke();
-  x.strokeStyle='#2dd4bf';x.lineWidth=9;x.beginPath();x.moveTo(player.x+66,player.y+34);x.quadraticCurveTo(760,420,ex-8,ey+44);x.stroke();
+  // r72 PIP teal route cut: queen route is the one route system
   x.setLineDash([]);
   x.strokeStyle='#e11d48';x.lineWidth=15;x.beginPath(); // red X in the gap: route broken here
   x.moveTo(738,262);x.lineTo(784,308);x.moveTo(784,262);x.lineTo(738,308);x.stroke();
@@ -1089,7 +1050,8 @@ function teachLoop(){if(!shot)return; plannerStrip(); // r65 almanac on fence, c
   x.fillStyle=wg3;x.beginPath();x.roundRect(sgx,sgy,256,40,7);x.fill(); // r70 sign names the break
   x.strokeStyle='#ffe9b0';x.lineWidth=3.5;x.stroke();
   caps('FALSE COMB -$44 \u00d72',sgx+128,sgy+28,26,'#fff2cf','center');
-  caps('ROUTE BROKEN',763,342,21,'rgba(0,0,0,.92)','center');caps('ROUTE BROKEN',761,340,21,'#fb7185','center');}
+  caps('ROUTE BROKEN',763,342,21,'rgba(0,0,0,.92)','center');caps('ROUTE BROKEN',761,340,21,'#fb7185','center');
+  txt(HOOK,38,PY+PH-66,27,'rgba(0,0,0,.92)','left','Georgia');txt(HOOK,36,PY+PH-68,27,'#fff2cf','left','Georgia');} // r72 one exact hook sentence
  {const dc=dynamicCover(t),sb2=shadeBand(t,PW); // r63 shade pill on top, rides front
   const lx=Math.max(PX+244,Math.min(PX+PW-244,PX+sb2.x+sb2.width/2+60)),ly=PY+114;
   x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-218,ly-18,436,36,14);x.fill();

@@ -15,7 +15,7 @@ export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterT
 // r47 FOUR DISTINCT PLACES, r48 hue separation pushed hard: teal /
 // amber / blue / violet floors a judge cannot merge at 384px, each
 // r49 giant word removed (watermark), hue separation kept.
-const ONE_PLACE={name:'GLASS APIARY',giant:'APIARY',floor:['#173d2a','#102e20','#081c13'],canal:['#0b3b3a','#062625'],rugs:[],rail:'rgba(8,28,20,.94)',railTop:'#a9f2ae',platform:'#2b2114',sign:'#07150f',propOffset:0,lanterns:['#ffd36a','#ffb35c','#fff2cf','#f2b8c6']}; // r58 dark floor: amber bees + red cone pop
+const ONE_PLACE={name:'GLASS APIARY',giant:'APIARY',floor:['#0c281a','#071a10','#030d07'],canal:['#0b3b3a','#062625'],rugs:[],rail:'rgba(8,28,20,.94)',railTop:'#a9f2ae',platform:'#2b2114',sign:'#07150f',propOffset:0,lanterns:['#ffd36a','#ffb35c','#fff2cf','#f2b8c6']}; // r58 dark floor: amber bees + red cone pop
 export const PLACES=[null,ONE_PLACE,ONE_PLACE,ONE_PLACE,ONE_PLACE]; // r53 ONE coherent level, same place every shot
 
 // r54 MULTI-LEVEL MACHINE evidence inside the ONE coherent place:
@@ -155,3 +155,26 @@ export function nearMissStrip(shot){
 }
 export const R71_SYSTEMS={forecast:'next-action-expiry-strip',recovery:'near-miss-saved-you-readout',density:'name-only-tags+heard-off-cover+comb-6-cells',routeBreak:'kept'};
 export const r71Line=()=>R71_SYSTEMS.forecast+' \u00b7 '+R71_SYSTEMS.recovery+' \u00b7 '+R71_SYSTEMS.density;
+
+// r72 SUBTRACT (R71 verdict: forecast grammar cited, margin lost to
+// dense numbers vs in-world cues, cone/route overlap, washed floor).
+// One route system only (queen crimson -> comb, severed to EXIT);
+// PIP teal route, EXIT arrow and per-guard patrol curves cut.
+// Forecast moves into the world: each guard tag carries its next
+// action + expiry beside its memory arc. Fence back to prices only,
+// one large line. Floor darkened so cones/cover separate. One exact
+// hook sentence painted on the cover floor.
+export const HOOK='She guards the lie. You take the honey.';
+export function guardForecast(w){
+ const verb=w.state==='SEEN'?'CATCHES':
+  w.name==='QUEEN'&&w.state==='HUNTING'?'→ COMB':
+  w.state==='HUNTING'?'LOOKS AWAY':
+  w.state==='SEARCHING'?'FORGETS':
+  w.state==='WARY'?'COOLS':'TURNS S';
+ return `${w.name} ${verb} ${(w.state==='SEARCHING'||w.state==='WARY'?(w.memory??w.timer):w.timer).toFixed(1)}s`;
+}
+export function priceFence(shot){
+ return 'BANK $180 safe \u00b7 FALSE COMB -$44 \u00b7 CARRY $360 caught $0';
+}
+export const R72_SYSTEMS={routes:'one-queen-route-only',forecast:'at-guard-tag+memory-arc',fence:'prices-only-one-line',floor:'darkened-cones-pop',hook:HOOK};
+export const r72Line=()=>R72_SYSTEMS.routes+' \u00b7 '+R72_SYSTEMS.forecast+' \u00b7 '+R72_SYSTEMS.fence+' \u00b7 '+R72_SYSTEMS.floor;
