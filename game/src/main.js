@@ -10,7 +10,7 @@ import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift,windCover} from './systems/forecast.js';
 import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE,BELIEF_HERO} from './systems/belief.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
-import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/badges.js';
+import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence,PLANNER_SCALE} from './hud/badges.js'; // r48 planner tell
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
@@ -224,7 +224,11 @@ function drawMaze(){
   x.fillStyle=['#6a40a0','#e8c87e','#c97ab8'][i%3];x.beginPath();
   x.moveTo(bx2,by2);x.lineTo(bx2+34,by2);x.lineTo(bx2+17,by2+30);x.closePath();x.fill();
   x.strokeStyle='rgba(40,22,60,.6)';x.lineWidth=2;x.stroke();}}
- // r47 painted district name on the floor above the canal bank
+ // r48 GIANT painted district word centre-floor, board-scale so the
+ // sheet reads four named districts at 384px shrink (r47 name sat
+ // bottom-left, occluded by shade arrow/actors, half-registered).
+ x.save();x.globalAlpha=.30;caps(PLACE.giant,PX+PW/2+3,PY+PH*.56+3,84,'rgba(255,255,255,.9)','center');x.restore();
+ x.save();x.globalAlpha=.34;caps(PLACE.giant,PX+PW/2,PY+PH*.56,84,PLACE.sign,'center');x.restore();
  caps(PLACE.name,PX+26,PY+PH-122,27,'rgba(255,255,255,.85)','left');
  caps(PLACE.name,PX+24,PY+PH-124,27,PLACE.sign,'left');
  lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,44,'rgba(255,190,90,.18)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
@@ -564,18 +568,20 @@ function drawActors(){
  const badge=sceneBadge(shot); // r32 one floating plate per shot
  if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const mw=720,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=54; // r45 ONE badge plate only, bigger
- const my=PY+8; // r37 one-line badge rides top edge, never covers EXIT/belief
+ const mw=760,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const mh=88; // r48 badge line 2 = INKPAW planner tell with timer + roster scale
+ const my=PY+8; // badge rides top edge, never covers EXIT/belief
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badgeLine(shot),mx+mw/2,my+36,badgeLine(shot).length<34?29:23,badge.col,'center');} // r45 sole label, glance-size
+ caps(badgeLine(shot),mx+mw/2,my+34,badgeLine(shot).length<34?29:23,badge.col,'center');
+ caps('NEXT: '+plannerSentence(shot)+'  \u00b7  '+PLANNER_SCALE,mx+mw/2,my+70,25,'#ffd98a','center');} // r48 planner+scale readable shrink
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
   const nx2=PX+12,ny2=PY+12;
-  plate(nx2,ny2,720,54,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,720,54); // r45 sole counter plate
+  plate(nx2,ny2,760,88,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,760,88); // r48 counter + planner line
   txt('\uD83D\uDD14',nx2+28,ny2+36,24,'#ffd98a','center');
-  caps(badgeLine(shot),nx2+376,ny2+35,22,'#fff2cf','center');}
+  caps(badgeLine(shot),nx2+396,ny2+34,22,'#fff2cf','center');
+  caps('NEXT: '+plannerSentence(shot)+'  \u00b7  '+PLANNER_SCALE,nx2+380,ny2+70,25,'#ffd98a','center');}
  // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }

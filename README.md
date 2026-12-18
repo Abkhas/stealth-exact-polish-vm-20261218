@@ -6,6 +6,7 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 48: district identity unmissable at shrink — stronger hue separation (teal Foundry / amber Ember Yard / blue Night Tide / violet Cork Market), giant painted district word centre-floor on every shot, badge second line carries the next-move planner with its timer (Wait 2.0s / Break 1.2s / Cool 2.8s / Cork -$44) plus roster scale (384 levels, 4 wardens); roster timer chips + single hero level kept.
 Round 47: four distinct places — Foundry Canal / Ember Alarm Yard / Night Tide / Cork Market Dusk, each with its own floor hue, canal, rugs, rails, prop set, lantern palette, painted district name and header place; memory bubbles cut to hero owl only (toast density), roster timer chips + single hero level kept.
 Round 46: single hero level — continuous floor, low rails instead of room partitions, roster timer chips back on every owl.
 Round 45: label density + contrast — roster timers, planner sentence, recovery inset and forecast paint subtracted, one badge plate only; brighter snow floor, brighter owls/PIP, stronger cone, EXIT glance-first; hero frame + priced planks + memory bubbles kept.

@@ -28,12 +28,13 @@ export function sceneBadge(shot){
 // cools arc + priced option in a single 46px plate, no second row.
 // r41 ONE planner sentence chalked in-world on the floor per shot:
 // the decision in plain words, no plate, no numbers (r40 subtract kept).
-export function plannerSentence(shot){ // r43 shorter priced planner, one clause
-  if(shot===2) return 'Break line \u2192 bank $180.';
-  if(shot===3) return 'Shade cools \u2192 carry $360.';
+export function plannerSentence(shot){ // r48 INKPAW tell: planner WITH timer, board-scale on badge line 2
+  if(shot===2) return 'Break 1.2s \u2192 bank $180.';
+  if(shot===3) return 'Cool 2.8s \u2192 carry $360.';
   if(shot===4) return 'Cork -$44 \u2192 bank $180.';
-  return 'Wait shade \u2192 bank $180.';
+  return 'Wait 2.0s \u2192 bank $180.';
 }
+export const PLANNER_SCALE='384 LEVELS \u00b7 4 WARDENS'; // r48 roster scale riding the planner line
 export function badgeLine(shot){
   if(shot===2) return 'SEEN \u2014 BREAK THE LINE'; // r40 badge one clause, numbers subtracted
   if(shot===3) return 'WAIT IN SHADE \u2014 MARA COOLS'; // r40 one clause; count signs carry breadth
