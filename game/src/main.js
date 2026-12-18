@@ -14,7 +14,6 @@ import {sceneBadge} from './hud/badges.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
 import {ALMANAC_COUNTS,ALMANAC_GIANT,rosterLine,rosterState} from './hud/roster.js';
-import {cartX} from './systems/cart.js';
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -121,11 +120,11 @@ function caps(s,a,b,size=11,col='#d8b878',align='left'){txt(s,a,b,size,col,align
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
-  x.fillStyle=(r+c)%2?'#e8f0ee':'#f4f8f6'; // r18 pale cold floor, snow parse
+  x.fillStyle=(r+c)%2?'#eef6fb':'#fbfdff'; // r22 floor colder/brighter, snow parse (WRONGFOOT leg)
   x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
   // r17 dressing cut: floor pattern + rug block removed (clutter at shrink)
   // r16 warm place: plank seams, woven rug, bunting + string lights
-  x.strokeStyle='rgba(110,130,135,.18)';x.lineWidth=2;
+  x.strokeStyle='rgba(120,150,170,.16)';x.lineWidth=2;
   for(let i=1;i<6;i++){x.beginPath();x.moveTo(rx,ry+i*CH/6);x.lineTo(rx+CW,ry+i*CH/6);x.stroke();}
   x.fillStyle='rgba(90,120,130,.05)'; // r18 rugs near-gone
   x.beginPath();x.ellipse(rx+CW/2,ry+CH*.62,CW*.34,CH*.24,0,0,7);x.fill();
@@ -147,10 +146,7 @@ function drawMaze(){
  // patrol dotted
  wardens.filter(w=>shot!==1&&chipWorthy(w)).forEach(w=>{x.save();x.strokeStyle='rgba(255,240,200,.85)';x.setLineDash([5,7]);x.lineWidth=2;x.beginPath();
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
- // cart cover shot3 / always gangway
- const cx=shot===3?PX+430:PX+cartX(t);if(shot!==1){x.fillStyle='#7a5a34';x.fillRect(cx,PY+CH*1.92,110,34);
- x.strokeStyle='#d8b878';x.strokeRect(cx,PY+CH*1.92,110,34);
- x.strokeStyle='#c9a75e';x.beginPath();x.moveTo(PX+30,PY+CH*1.92+42);x.lineTo(PX+PW-30,PY+CH*1.92+42);x.stroke();} // r21 cart off cover
+ // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
  walls.forEach(w=>{x.fillStyle='#1c1208';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
  // Round 3 signature: moving tide-shade cover band sweeping the board.
@@ -164,8 +160,16 @@ function drawMaze(){
  x.strokeStyle='#b9cdd1';x.lineWidth=3.5;x.setLineDash([12,7]);
  x.beginPath();x.moveTo(sx,PY+PH);x.lineTo(sx+120,PY);x.stroke();
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();x.setLineDash([]);
- for(let i=0;i<3;i++){const ax=sx+52+i*72,ay=PY+PH-196;
-  x.strokeStyle='#d7e4e6';x.lineWidth=5;x.beginPath();x.moveTo(ax,ay-16);x.lineTo(ax+26,ay);x.lineTo(ax,ay+16);x.stroke();}
+ // r22 shade drift fat: ONE thick east arrow + timer plate on the band
+ const ay=PY+PH-112,ax0=sx+16,ax1=sx+sb.width+96;
+ x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=26;x.lineCap='round';
+ x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();
+ x.strokeStyle='#a9c6cb';x.lineWidth=17;x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();x.lineCap='butt';
+ x.fillStyle='#7fa8b0';x.beginPath();x.moveTo(ax1+8,ay);x.lineTo(ax1-44,ay-30);x.lineTo(ax1-44,ay+30);x.closePath();x.fill();
+ x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=4;x.stroke();
+ if(shot!==4){const tx=Math.max(PX+8,sx-80); // r22 timer plate clear of TOLL owl; shot4 arrow only (clatter plate carries)
+ plate(tx,ay-92,270,48,'rgba(20,34,40,.94)');x.strokeStyle='#93b8be';x.lineWidth=3.5;x.strokeRect(tx,ay-92,270,48);
+ caps('SHADE \u2192 EAST \u00b7 '+shadeDrift(t).turnsIn.toFixed(1)+'s',tx+135,ay-60,23,'#e3eeee','center');}
  // r9: shade-band plate dropped (fewer plates; pool plate carries it)
  x.restore();
  // R6: player visibly INSIDE a labelled shade pool (steam-equivalent cover)
@@ -209,10 +213,10 @@ function drawMaze(){
  const bSpot=beliefSpot(shot,player,CW,CH);
  if(bSpot&&(shot===1||shot===4)){
   const bw=shot===4?wardens[1]:wardens[0];
-  scentTrail(player,bSpot,13).forEach((pt,i)=>{
+  scentTrail(player,bSpot,9).forEach((pt,i)=>{ // r22 tokens cut 13->9, smaller
    if(i===0)return;
-   x.fillStyle='rgba(20,12,4,.92)';x.beginPath();x.arc(pt.x,pt.y,14-pt.u*4,0,7);x.fill();
-   x.fillStyle='#ffd36a';x.beginPath();x.arc(pt.x,pt.y,11-pt.u*3,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.6;x.stroke();
+   x.fillStyle='rgba(20,12,4,.92)';x.beginPath();x.arc(pt.x,pt.y,10-pt.u*3,0,7);x.fill();
+   x.fillStyle='#ffd36a';x.beginPath();x.arc(pt.x,pt.y,8-pt.u*2,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.2;x.stroke();
    x.fillStyle='#8a6420';x.beginPath();x.arc(pt.x,pt.y,4,0,7);x.fill();
    x.beginPath();x.arc(pt.x-7,pt.y-9,3,0,7);x.arc(pt.x+7,pt.y-9,3,0,7);x.fill();});
   // owl intent arrow toward the false spot
@@ -327,17 +331,19 @@ function drawActors(){
  const badge=sceneBadge(shot);
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
  const mw=shot===1?500:560,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?190:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const my=shot===2?PY+10:Math.max(PY+8,player.y-140);
- plate(mx,my,mw,68,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,68);
+ const mh=shot===2?68:104; // r22 cools board-scale third line
+ const my=shot===2?PY+10:Math.max(PY+8,player.y-172);
+ plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
  caps(badge.text,mx+mw/2,my+30,25,badge.col,'center');
  caps(intentLine(fw,shot),mx+mw/2,my+56,shot===1?14.5:17,'#ffe9a8','center');
+ if(shot!==2)caps(shot===4?'NEAR MISS cools 45%\u219218% \u00b7 2.8s':'NEAR MISS cools 76%\u219218% \u00b7 3.4s',mx+mw/2,my+92,27,'#a9f2ae','center');
  // r20 roster chips ON the board at board scale (rail text died at
  // shrink): name + interest% + state/timer, one chip per warden.
  [...wardens].sort((a,b)=>b.suspicion-a.suspicion).slice(0,2).forEach((w,ci)=>{const cw2=210,ch2=32; // r21 chips cut 4->2
   let cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
   let cy2=w.y>PY+118?w.y-92:w.y+56;
   if(shot===1){cx2=ci?PX+PW-cw2-8:PX+8;cy2=PY+PH-ch2-8;} // r21 cover chips pin to board corners, off the scene
-  if(cx2<mx+mw&&cx2+cw2>mx&&cy2<my+68&&cy2+ch2>my)cy2=my+76; // clear plate
+  if(cx2<mx+mw&&cx2+cw2>mx&&cy2<my+mh&&cy2+ch2>my)cy2=my+mh+8; // clear plate
   plate(cx2,cy2,cw2,ch2,'rgba(23,17,11,.94)');
   x.strokeStyle=w.state==='SEEN'?'#ff8a94':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
   x.lineWidth=3;x.strokeRect(cx2,cy2,cw2,ch2);
@@ -413,7 +419,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
  txt('BANK · CARRY · shade · decoy ✓',250,480,15,'#e9dcbc','center');
  caps('ROUNDS ATLAS — REAL THUMBNAILS',712,84,16,'#ffd98a','center');
  ROUNDS.forEach((r,i)=>{const col=i%3,row=Math.floor(i/3),ax=472+col*168,ay=104+row*118;
-  x.fillStyle=row%2?'#e8f0ee':'#f4f8f6';x.fillRect(ax,ay,152,84);
+  x.fillStyle=row%2?'#eef6fb':'#fbfdff';x.fillRect(ax,ay,152,84);
   x.strokeStyle='#3d2c18';x.lineWidth=3;x.strokeRect(ax,ay,152,84);
   x.strokeStyle='rgba(61,44,24,.8)';x.lineWidth=2;
   x.beginPath();x.moveTo(ax+50,ay);x.lineTo(ax+50,ay+34);x.moveTo(ax+50,ay+52);x.lineTo(ax+50,ay+84);
