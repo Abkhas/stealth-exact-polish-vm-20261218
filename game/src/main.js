@@ -253,6 +253,69 @@ function foregroundDepth(){ // r51 dark foreground silhouettes = parallax
  x.fillStyle=vg;x.fillRect(PX,PY,PW,PH);
 }
 
+
+// r53 SINGLE COHERENT LEVEL + ORIGINAL ART IDENTITY: the same
+// Bellfoundry Canal at night in every shot — indigo rooftops, the
+// great bell tower centre-back, moon, chimney smoke, a cobbled
+// street running to the tide gate. State changes, place never does
+// (r52: four hues read as four disconnected moments / generic board).
+function coherentScene(){
+ const sky=x.createLinearGradient(0,PY,0,PY+150);
+ sky.addColorStop(0,'rgba(16,18,44,.96)');sky.addColorStop(1,'rgba(16,18,44,0)');
+ x.fillStyle=sky;x.fillRect(PX,PY,PW,150);
+ let sd2=53;const sr2=()=>{sd2=(sd2*1664525+1013904223)>>>0;return sd2/4294967296};
+ x.fillStyle='rgba(255,246,214,.85)';
+ for(let i=0;i<70;i++){x.beginPath();x.arc(PX+sr2()*PW,PY+6+sr2()*86,1.6,0,7);x.fill();}
+ glow(x,PX+PW-128,PY+52,74,'rgba(255,240,196,.5)');
+ x.fillStyle='#f7ead0';x.beginPath();x.arc(PX+PW-128,PY+52,27,0,7);x.fill();
+ x.fillStyle='rgba(190,170,130,.55)';
+ for(const[mx,my,mr]of[[-8,-6,6],[9,7,5],[2,-13,4]]){x.beginPath();x.arc(PX+PW-128+mx,PY+52+my,mr,0,7);x.fill();}
+ x.fillStyle='#23264a';x.beginPath();x.moveTo(PX,PY+132);
+ const roofs=[[0,96],[120,74],[250,104],[370,80],[640,84],[770,108],[900,78],[1016,100]];
+ for(const[rx,ry]of roofs){x.lineTo(PX+rx,PY+ry);x.lineTo(PX+rx+58,PY+ry-26);x.lineTo(PX+rx+116,PY+ry);}
+ x.lineTo(PX+PW,PY+132);x.closePath();x.fill();
+ x.fillStyle='rgba(255,207,106,.95)';
+ for(let i=0;i<26;i++){const wx2=PX+24+((i*173)%(PW-60)),wy2=PY+86+((i*41)%38);
+  x.fillRect(wx2,wy2,9,13);}
+ x.strokeStyle='rgba(220,228,255,.28)';x.lineWidth=5;x.lineCap='round';
+ for(const cx4 of[PX+196,PX+812]){for(let i=0;i<3;i++){x.beginPath();
+  x.moveTo(cx4+i*7,PY+66-i*15);x.quadraticCurveTo(cx4+16+i*9,PY+52-i*15,cx4+34+i*11,PY+60-i*15);x.stroke();}}
+ x.lineCap='butt';
+ const tx=PX+PW/2;
+ x.fillStyle='#2b2f58';x.fillRect(tx-62,PY+98,124,150);
+ x.strokeStyle='rgba(242,212,146,.75)';x.lineWidth=3.5;x.strokeRect(tx-62,PY+98,124,104);
+ x.fillStyle='#1a1d3d';x.beginPath();x.moveTo(tx-78,PY+104);x.lineTo(tx,PY-6);x.lineTo(tx+78,PY+104);x.closePath();x.fill();
+ x.strokeStyle='#f2d492';x.lineWidth=3;x.stroke();
+ glow(x,tx,PY+150,92,'rgba(255,190,90,.5)');
+ x.fillStyle='#0f1128';x.beginPath();x.moveTo(tx-40,PY+192);x.lineTo(tx-40,PY+136);
+ x.quadraticCurveTo(tx,PY+98,tx+40,PY+136);x.lineTo(tx+40,PY+192);x.closePath();x.fill();
+ x.strokeStyle='#f2d492';x.lineWidth=4;x.stroke();
+ const bg3=x.createLinearGradient(tx-30,0,tx+30,0);
+ bg3.addColorStop(0,'#8a6420');bg3.addColorStop(.5,'#ffe9a8');bg3.addColorStop(1,'#8a6420');
+ x.fillStyle=bg3;x.beginPath();x.moveTo(tx-27,PY+182);
+ x.quadraticCurveTo(tx-22,PY+126,tx,PY+120);x.quadraticCurveTo(tx+22,PY+126,tx+27,PY+182);x.closePath();x.fill();
+ x.strokeStyle='#5d4212';x.lineWidth=3;x.stroke();
+ x.fillStyle='#5d4212';x.fillRect(tx-31,PY+178,62,8);
+ x.beginPath();x.arc(tx,PY+192,7,0,7);x.fill();
+ x.fillStyle='#f7ead0';x.beginPath();x.arc(tx,PY+88,15,0,7);x.fill();
+ x.strokeStyle='#5d4212';x.lineWidth=3;x.stroke();
+ x.beginPath();x.moveTo(tx,PY+88);x.lineTo(tx,PY+78);x.moveTo(tx,PY+88);x.lineTo(tx+8,PY+92);x.stroke();
+ x.fillStyle='rgba(242,212,146,.30)';x.beginPath();
+ x.moveTo(PX+30,PY+PH-70);x.lineTo(PX+PW*.46,PY+PH*.52);x.lineTo(PX+PW-84,PY+CH*1.25+92);
+ x.lineTo(PX+PW-84,PY+CH*1.25+128);x.lineTo(PX+PW*.52,PY+PH*.66);x.lineTo(PX+190,PY+PH-64);x.closePath();x.fill();
+ x.strokeStyle='rgba(40,36,70,.35)';x.lineWidth=2.5;
+ for(let i=0;i<9;i++){const u=i/8,sx3=PX+80+u*(PW-220),sy3=PY+PH-84-u*(PH*.34);
+  x.beginPath();x.ellipse(sx3,sy3,44-u*12,13-u*3,-.32,0,7);x.stroke();}
+ for(const[ax3,bx3,sag]of[[PX+16,PX+PW*.52,54],[PX+PW*.48,PX+PW-16,48]]){
+  x.strokeStyle='rgba(20,16,40,.85)';x.lineWidth=3;x.beginPath();
+  x.moveTo(ax3,PY+118);x.quadraticCurveTo((ax3+bx3)/2,PY+118+sag*2,bx3,PY+112);x.stroke();
+  for(let i=1;i<10;i++){const u=i/10,lx2=ax3+(bx3-ax3)*u,
+   ly2=(1-u)*(1-u)*(PY+118)+2*(1-u)*u*(PY+118+sag*2)+u*u*(PY+112);
+   glow(x,lx2,ly2+9,26,'rgba(255,190,90,.45)');
+   x.fillStyle=PLACE.lanterns[i%4];x.beginPath();x.ellipse(lx2,ly2+9,8,10.5,0,0,7);x.fill();
+   x.strokeStyle='rgba(60,38,14,.85)';x.lineWidth=2;x.stroke();}}
+}
+
 function drawMaze(){
  // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
  // checkerboard room panels (r45 judge: four panels / test reel).
@@ -265,6 +328,7 @@ function drawMaze(){
  x.strokeStyle='rgba(40,80,92,.12)';
  for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
  sceneDepth(); // r51 lit scene depth under props/actors
+ coherentScene(); // r53 one place, original art identity over back wall
  // two big woven rugs anchor districts without panel borders
  for(const[rx,ry,rw,rh,col]of[]){ // r50 rugs cut // r47 district rugs
   x.fillStyle=col;x.beginPath();x.roundRect(rx,ry,rw,rh,18);x.fill();
@@ -286,7 +350,6 @@ function drawMaze(){
    glow(x,lx,ly+12,34,'rgba(255,170,60,.45)');
    x.fillStyle=PLACE.lanterns[i%4]; // r47 district lantern palette
    x.beginPath();x.ellipse(lx,ly+12,10,13,0,0,7);x.fill();x.strokeStyle='#5d4212';x.lineWidth=2;x.stroke();}}
- if(shot===4){x.fillStyle='rgba(58,38,92,.14)';x.fillRect(PX,PY,PW,PH);} // r47 cork-market dusk wash
  if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
  props.forEach(drawProp);
  foregroundDepth(); // r51 parallax silhouettes + vignette
@@ -305,10 +368,6 @@ function drawMaze(){
  if(shot===2){for(let i=0;i<46;i++){const ex=PX+((i*173)%PW),ey=PY+40+((i*97)%(PH-150));
   glow(x,ex,ey,16,'rgba(255,140,40,.35)');x.fillStyle=i%2?'#ff9a3a':'#ffd36a';
   x.beginPath();x.arc(ex,ey,3.4,0,7);x.fill();}}
- if(shot===4){for(let i=0;i<14;i++){const bx2=PX+36+i*70,by2=PY+64+Math.sin(i/13*Math.PI)*22;
-  x.fillStyle=['#6a40a0','#e8c87e','#c97ab8'][i%3];x.beginPath();
-  x.moveTo(bx2,by2);x.lineTo(bx2+34,by2);x.lineTo(bx2+17,by2+30);x.closePath();x.fill();
-  x.strokeStyle='rgba(40,22,60,.6)';x.lineWidth=2;x.stroke();}}
  // r49 giant district paint subtracted (watermark); hue separation kept
  caps(PLACE.name+' \u00b7 384 LEVELS \u00b7 1,152 MEDALS',PX+PW-12,PY+PH-78,19,'rgba(10,20,26,.92)','right');caps(PLACE.name+' \u00b7 384 LEVELS \u00b7 1,152 MEDALS',PX+PW-14,PY+PH-80,19,'#ffffff','right'); // r52 scale clear of planner dock
  if(false)lamps.forEach(l=> // r50 lamp clutter cut
@@ -348,9 +407,11 @@ function drawMaze(){
  x.strokeStyle='#a9c6cb';x.lineWidth=6;x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();x.lineCap='butt';
  x.fillStyle='#7fa8b0';x.beginPath();x.moveTo(ax1+8,ay);x.lineTo(ax1-44,ay-30);x.lineTo(ax1-44,ay+30);x.closePath();x.fill();
  x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=4;x.stroke();
- {const dc=dynamicCover(t),pw2=452,px3=PX+10,py3=PY+74; // pill rides top-left under badge, clear of actors // r52 shade timer pill in-scene
-  plate(px3,py3,pw2,46,'rgba(8,47,73,.95)');x.strokeStyle='#7dd3fc';x.lineWidth=3.5;x.strokeRect(px3,py3,pw2,46);
-  caps(dc.label+' \u00b7 '+dc.detail,px3+pw2/2,py3+31,23,'#e0f2fe','center');}
+ {const dc=dynamicCover(t); // r53 pill cut: moon rides the shade front
+  glow(x,sx+sb.width+58,PY+150,44,'rgba(190,230,255,.55)');
+  x.fillStyle='#e0f2fe';x.beginPath();x.arc(sx+sb.width+58,PY+150,19,0,7);x.fill();
+  x.fillStyle='rgba(10,92,104,.9)';x.beginPath();x.arc(sx+sb.width+68,PY+143,16,0,7);x.fill();
+  caps('SHADE \u2192 '+dc.arrives.toFixed(1)+'s',sx+sb.width+58,PY+196,21,'#e0f2fe','center');}
  // r9: shade-band plate dropped (fewer plates; pool plate carries it)
  x.restore();
  // r41 WIND MOVES COVER: mist ribbons + leaves stream east with the
