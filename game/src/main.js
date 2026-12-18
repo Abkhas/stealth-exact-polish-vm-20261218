@@ -67,13 +67,18 @@ function buildWalls(){walls=[];
 }
 buildWalls();
 const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
- for(let r=0;r<3;r++)for(let c=0;c<3;c++) // r18 props cut 18->9, one big cover per room
-  props.push({x:PX+CW*c+26+rnd()*(CW-150),y:PY+CH*r+36+rnd()*(CH-104),w:82+rnd()*36,h:50+rnd()*22,k:Math.floor(rnd()*20)}); // r21 props shrink
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++){ // r26 props BIG readable cover objects, one per room
+  const w=138+rnd()*44,h=82+rnd()*26;
+  props.push({x:PX+CW*c+16+rnd()*Math.max(12,CW-w-32),y:PY+CH*r+24+rnd()*Math.max(10,CH-h-40),w,h,k:Math.floor(rnd()*20)});}
 }
 // Round 2 detailed props: shelves with ledger spines, casks with hoops,
 // crates with cross-bracing, rope coils, desks with paper. No flat confetti.
 function drawProp(p){
  const kind=p.k%5,cx=p.x+p.w/2;
+ // r26 cover footprint: dark base + bold outline so cover reads at shrink
+ x.fillStyle='rgba(28,20,12,.88)';x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill();
+ x.strokeStyle='#fff2cf';x.lineWidth=4;x.stroke();
+ x.strokeStyle='#8a6420';x.lineWidth=2;x.beginPath();x.roundRect(p.x-3,p.y-1,p.w+6,p.h+6,8);x.stroke();
  x.fillStyle='rgba(20,12,4,.55)';x.beginPath();x.ellipse(cx,p.y+p.h+4,p.w/2+6,10,0,0,7);x.fill();
  if(kind===0){ // giant foundry bell on timber stand
   x.strokeStyle='#4a351c';x.lineWidth=7;x.beginPath();
@@ -350,12 +355,13 @@ function drawActors(){
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
  const badge=sceneBadge(shot);
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const mw=shot===1?500:560,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?190:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=78; // r23 plate SUBTRACT: intent line dropped, cools+shade merged ONE fat line
- const my=shot===2?PY+10:Math.max(PY+8,player.y-146);
+ const mw=shot===1?438:478,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?210:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const mh=92; // r26 badge narrower, decision line merged inside, no new plate
+ const my=shot===2?PY+10:Math.max(PY+8,player.y-158);
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badge.text,mx+mw/2,my+31,25,badge.col,'center');
- caps(shot===2?'seen 100%\u21929% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':shot===4?'cools 45%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':'cools 76%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s',mx+mw/2,my+64,26,'#a9f2ae','center');
+ caps(badge.text,mx+mw/2,my+28,shot===4?20:23,badge.col,'center');
+ caps(shot===2?'seen 100%\u21929% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':shot===4?'cools 45%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':'cools 76%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s',mx+mw/2,my+57,22,'#a9f2ae','center');
+ caps(badge.decision,mx+mw/2,my+83,19,'#ffd98a','center');
  // r20 roster chips ON the board at board scale (rail text died at
  // shrink): name + interest% + state/timer, one chip per warden.
  [...wardens].sort((a,b)=>b.suspicion-a.suspicion).slice(0,2).forEach((w,ci)=>{const cw2=210,ch2=32; // r21 chips cut 4->2

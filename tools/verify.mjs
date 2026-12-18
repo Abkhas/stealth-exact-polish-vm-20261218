@@ -32,7 +32,7 @@ const chipOk=wardenChip(mara)==='MARA HUNTING 76% · sight 196px · looks away i
 updateSuspicion(mara,0,0.5,false);
 const waryOk=waryLabel(76,3.4)==='NEAR MISS cools 76%→18% · 3.4s'&&mara.timer<2.0;
 const sb1=shadeBand(42.8),sb2=shadeBand(44.8),shadeOk=sb2.x!==sb1.x&&sb1.width===230&&LEVELS===12*32&&MEDALS===384*3;
-const shotOk=sceneBadge(2).text.includes('BREAK THE LINE')&&sceneBadge(4).text.includes('CLATTER')&&makePlayer(0,0).r===29&&mara.r===26;
+const shotOk=sceneBadge(2).text.includes('BREAK THE LINE')&&sceneBadge(4).text.includes('CLATTER')&&sceneBadge(1).decision==='BANK safe · CARRY caught · WAIT cools'&&!sceneBadge(1).decision.includes('$')&&makePlayer(0,0).r===29&&mara.r===26;
 const toll=makeWarden('TOLL',0,0,[]);toll.state='SEARCHING';toll.suspicion=45;
 const vesk=makeWarden('VESK',0,0,[]);vesk.state='WARY';vesk.suspicion=18;
 const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name==='PIP'
