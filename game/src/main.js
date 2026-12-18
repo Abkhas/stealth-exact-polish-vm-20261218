@@ -10,7 +10,7 @@ import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
 import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE} from './systems/belief.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
-import {sceneBadge} from './hud/badges.js';
+import {sceneBadge,hudPlate} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
@@ -399,9 +399,9 @@ function drawActors(){
   const dir=i%2?-1:1,gr=(w.r||26)+17;
   const a0=-Math.PI/2-dir*1.15,a1=-Math.PI/2+dir*1.15;
   const gcol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
-  x.strokeStyle='rgba(20,12,6,.92)';x.lineWidth=11;x.lineCap='round';
+  x.strokeStyle='rgba(20,12,6,.92)';x.lineWidth=9;x.lineCap='round'; // r32 slimmer glyph
   x.beginPath();x.arc(w.x,w.y,gr,a0,a1,dir<0);x.stroke();
-  x.strokeStyle=gcol;x.lineWidth=6.5;
+  x.strokeStyle=gcol;x.lineWidth=5;
   x.beginPath();x.arc(w.x,w.y,gr,a0,a1,dir<0);x.stroke();x.lineCap='butt';
   const hx=w.x+Math.cos(a1)*gr,hy=w.y+Math.sin(a1)*gr,ha=a1+dir*Math.PI/2;
   x.fillStyle=gcol;x.strokeStyle='rgba(20,12,6,.92)';x.lineWidth=2.5;
@@ -414,10 +414,10 @@ function drawActors(){
   // r31 per-guard forecast word in EVERY glyph pill: seconds +
   // what this owl does next + its % (top warden shows cools-to)
   const pill=(dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s '+forecastWord(w)+' '+(top?Math.round(w.suspicion)+'\u2192'+coolsTo+'%':Math.round(w.suspicion)+'%');
-  x.font='16px Arial,serif';const tw=Math.ceil(x.measureText(pill).width)+22;let tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2));let ty=Math.max(PY+4,w.y-gr-30);if(shot===1&&ty<PY+62&&tx+tw>PX+PW-420)tx=PX+PW-428-tw; // r31 pill dodges near-miss counter
-  plate(tx,ty,tw,25,'rgba(23,17,11,.94)');
-  x.strokeStyle=gcol;x.lineWidth=2.6;x.strokeRect(tx,ty,tw,25);
-  txt(pill,tx+tw/2,ty+18,16,'#fff2cf','center','Arial');
+  x.font='14px Arial,serif';const tw=Math.ceil(x.measureText(pill).width)+16;let tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2));let ty=Math.max(PY+4,w.y-gr-30);if(shot===1&&ty<PY+62&&tx+tw>PX+PW-420)tx=PX+PW-428-tw;
+  plate(tx,ty,tw,21,'rgba(23,17,11,.94)');
+  x.strokeStyle=gcol;x.lineWidth=2.2;x.strokeRect(tx,ty,tw,21);
+  txt(pill,tx+tw/2,ty+15,14,'#fff2cf','center','Arial');
   // r29 DETECTION REACTION on board: interest arc fills red to the
   // warden's %, green ghost shows where it cools to, !/? glyph pops
   const ir=gr+13,aStart=-Math.PI*.75;
@@ -426,9 +426,9 @@ function drawActors(){
   x.strokeStyle=w.suspicion>=70?'#ff1740':w.suspicion>=35?'#ff7a1a':'#ffd36a';
   x.beginPath();x.arc(w.x,w.y,ir,aStart,aStart+Math.PI*1.5*Math.min(1,w.suspicion/100));x.stroke();
   if(w.suspicion>=35){const gx2=w.x+ir*.78,gy2=w.y-ir*.78;
-   x.fillStyle=w.state==='SEEN'?'#ff1740':'#ffd36a';x.beginPath();x.arc(gx2,gy2,17,0,7);x.fill();
+   x.fillStyle=w.state==='SEEN'?'#ff1740':'#ffd36a';x.beginPath();x.arc(gx2,gy2,14,0,7);x.fill();
    x.strokeStyle='#fff';x.lineWidth=3.5;x.stroke();
-   txt(w.state==='SEEN'?'!':'?',gx2,gy2+9,26,w.state==='SEEN'?'#fff':'#4a2c08','center','Arial');}
+   txt(w.state==='SEEN'?'!':'?',gx2,gy2+8,22,w.state==='SEEN'?'#fff':'#4a2c08','center','Arial');}
  });
  ring(x,player.x,player.y,shot===3?58:74,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
@@ -442,17 +442,18 @@ function drawActors(){
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
- const badge=sceneBadge(shot);
+ const badge=sceneBadge(shot); // r32 one floating plate per shot
+ if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
  const mw=shot===4?360:shot===1?368:330,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?210:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
  const mh=54; // r28 badge ONE belief line, no popup stack over playfield
  const my=shot===2?PY+10:Math.max(PY+8,player.y-132);
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badge.text,mx+mw/2,my+36,shot===4?20:22,badge.col,'center');
+ caps(badge.text,mx+mw/2,my+36,22,badge.col,'center');}
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
- if(shot===1||shot===4){const nm=nearMissCounter(wardens,shot);
-  const nx2=shot===1?PX+PW-416:PX+12,ny2=PY+12; // r30 cover counter clear of wrong stall
+ if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
+  const nx2=PX+12,ny2=PY+12;
   plate(nx2,ny2,404,40,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,404,40);
   txt('\uD83D\uDD14',nx2+26,ny2+29,22,'#ffd98a','center');
   caps('NEAR-MISS '+nm.from+'%\u2192'+nm.to+'% \u00b7 ALARM '+nm.rung+'/'+nm.of+' BELLS',nx2+222,ny2+27,17,'#fff2cf','center');}
