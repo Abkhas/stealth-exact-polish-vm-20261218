@@ -260,3 +260,10 @@ export const KEEPER_VERBS=[['SMOKE','seen 76%→9% · safe 4.2s'],['COMB','-$44 
 export const verbLine=()=>KEEPER_VERBS.map(v=>v[0]).join(' · ');
 export const R79_SYSTEMS={scene:'r77-simplify-restored',proof:'almanac-grade-guide-shot3',verbs:'six-verbs-fence+guide',floorplan:'retired'};
 export const r79Line=()=>R79_SYSTEMS.proof+' · '+R79_SYSTEMS.verbs+' · '+R79_SYSTEMS.scene;
+
+// r80 CONE OWNS GLANCE (R79 verdict: almanac/guide proof registered,
+// binding tax = crowded playfield, cones hard to find at shrink).
+// Fan wider/longer/near-opaque with thick white rim; shade pill and
+// verb sign shrink so no overlay competes with the fan.
+export const R80_SYSTEMS={cones:'wide-long-opaque-fan-thick-rim',overlays:'shade-pill+verb-sign-shrunk',proof:'r79-almanac-guide-kept'};
+export const r80Line=()=>R80_SYSTEMS.cones+' · '+R80_SYSTEMS.overlays;

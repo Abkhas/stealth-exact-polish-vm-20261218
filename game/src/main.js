@@ -584,12 +584,12 @@ function drawMaze(){hideTags=0; // r55
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
  x.closePath();}
-function cone(w,hero=true){ // r77 ONE solid fan + one rim, no ghost/halo/spokes/core
- const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.74);
- x.save();if(!hero)x.globalAlpha=.82;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore();
+function cone(w,hero=true){ // r80 fan owns glance: hero longer, others full sight, thick rim
+ const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1.28:1.02);
+ x.save();if(!hero)x.globalAlpha=.95;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore();
  conePath(w,w.angle,range);
- x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.stroke();
- x.strokeStyle=coneEdge(seen);x.lineWidth=2.5;x.stroke();}
+ x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=6;x.stroke();
+ x.strokeStyle=coneEdge(seen);x.lineWidth=3.5;x.stroke();}
 function actor(p,col,r,kind){
  // r57 bee cast: PIP the bee-thief (stripes, wings, honey sack)
  // vs queen/guard bees (crown, stripes, stinger) — identity at 192px.
@@ -1011,12 +1011,12 @@ function proofBoard(){
 // verbs in-world where the interlock chain used to sit.
 function verbSign(){
  if(shot===3)return;
- const fy=PY+PH-88,sw=560,sx2=PX+PW/2-sw/2;
+ const fy=PY+PH-88,sw=470,sx2=PX+PW/2-sw/2; // r80 sign shrinks
  x.fillStyle='#3a2a18';x.fillRect(sx2+40,fy-22,10,22);x.fillRect(sx2+sw-50,fy-22,10,22);
  const wg=x.createLinearGradient(0,fy-34,0,fy);wg.addColorStop(0,'#7a5426');wg.addColorStop(1,'#54381a');
  x.fillStyle=wg;x.beginPath();x.roundRect(sx2,fy-34,sw,34,7);x.fill();
  x.strokeStyle='#ffe9b0';x.lineWidth=3;x.stroke();
- caps(verbLine(),PX+PW/2,fy-11,21,'#fff2cf','center');
+ caps(verbLine(),PX+PW/2,fy-11,19,'#fff2cf','center');
 }
 function teachLoop(){if(!shot)return; plannerStrip(); verbSign(); proofBoard(); // r79 verbs + almanac/grade/guide proof // r65 almanac on fence, centre board retired
  if(shot===1){const bs=beliefSpot(1,player,CW,CH),ccx=bs.x+6,ccy=bs.y+16; // r70 comb clear of queen head
@@ -1050,10 +1050,10 @@ function teachLoop(){if(!shot)return; plannerStrip(); verbSign(); proofBoard(); 
   caps('FALSE COMB -$44 \u00d72',sgx+128,sgy+28,26,'#fff2cf','center');
   } // r76 ROUTE BROKEN + hook plate retired: red X + badge carry it
  {const dc=dynamicCover(t),sb2=shadeBand(t,PW); // r63 shade pill on top, rides front
-  const lx=Math.max(PX+244,Math.min(PX+PW-244,PX+sb2.x+sb2.width/2+60)),ly=PY+114;
-  x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-218,ly-18,436,36,14);x.fill();
+  const lx=Math.max(PX+244,Math.min(PX+PW-244,PX+sb2.x+sb2.width/2+60)),ly=PY+104; // r80 pill up+shrunk
+  x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-170,ly-15,340,30,12);x.fill();
   x.strokeStyle='#7ee7f2';x.lineWidth=4;x.stroke();
-  caps(dc.label+' \u00b7 '+dc.detail,lx,ly+8,22,'#e0fbff','center');}
+  caps(dc.label+' \u00b7 '+dc.detail,lx,ly+7,18,'#e0fbff','center');}
  return; // r62 floating labels cut, planner carries loop
  const bSpot=beliefSpot(shot,player,CW,CH);
  const pool=POOL||player;
