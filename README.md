@@ -6,6 +6,8 @@
 
 **PIP the bee-thief banks the honey. Carry the comb. Mind the queen.**
 
+Round 59: giant hero frame — PIP/guard bees and cover enlarged, caption plate cut to one slim decision+scale plate, EXIT-only gate text, roster chips compacted; dark floor, saturated cone and roster kept.
+
 Round 58: dark deep-green floor, wider saturated red hero cone with white-hot rim, and a roster chip on every guard (name, suspicion %, state, countdown, suspicion bar). Round 57: NEW FAMILY — THE GLASS BEEKEEPER. One glass apiary at dawn in every shot (glass dome arcs, great hive, sunflower rows, orchard trees); smoke is the moving cover, the queen and her guard-bees remember, cool, and believe a false comb (-$44). Four hive machines in-scene: comb vault, queen cell, glass-dome sunbeam, honey press. One plate, HIDE tag, bank $180 / carry $360 kept.
 
 Round 54: multi-level machine evidence in the one coherent place — every shot a different level of the same Bellfoundry Canal (LV 145 / 41 / 344 / 237), hanging lock sign with giant LV number, round name, variant and 12 round pips (12 rounds x 32 variants = 384 levels), cover layout seeded per level; place never changes, level always does.

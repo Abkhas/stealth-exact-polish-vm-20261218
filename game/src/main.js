@@ -45,7 +45,7 @@ wardens[0].suspicion=shot===2?100:76; wardens[0].state=shot===2?'SEEN':'HUNTING'
 wardens[1].suspicion=45; wardens[1].state='SEARCHING'; wardens[1].timer=2.4;
 wardens[2].suspicion=18; wardens[2].state='WARY'; wardens[2].timer=1.4;
 wardens[3].suspicion=0; wardens[3].state='ON ROUNDS'; wardens[3].timer=3.8;
-wardens.forEach(w=>w.r=50); // r50 SALTRAIN-scale owls
+wardens.forEach(w=>w.r=62); // r59 giant hero actors
 if(shot===1){wardens[0].x=PX+CW*.48;wardens[0].y=PY+CH*.9;} // r11 chip clears big badge
 if(shot===2){ // MARA on the player, others closing from other rooms
  wardens[0].x=PX+CW*1.55;wardens[0].y=PY+CH*1.62;
@@ -74,7 +74,7 @@ function cwOff(cw,w){return (cw-w)/2;}
 const props=[];{let s=7+shot*131;const rnd= // r54 layout seeded per level
 ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){ if((r+c)%2)continue; // r37 props fewer/bigger: 5 cover objects, checkerboard rooms empty
-  const w=196+rnd()*30,h=112+rnd()*18; // r50 cover at glance scale
+  const w=232+rnd()*34,h=132+rnd()*20; // r59 giant cover, fewer captions
   const px2=c===0?PX+34:c===2?PX+PW-w-34:PX+CW+cwOff(CW,w),py2=r===0?PY+82:r===2?PY+PH-h-88:PY+CH+24; // r50 props clear badge/canal // r37 props hug room edges, actors stand clear
   props.push({x:px2,y:py2,w,h,k:Math.floor(rnd()*20)+shot*3});} // r54 cover kinds rotate per level
  // r40 empty floor: no cover object crowds PIP or the EXIT gate
@@ -386,9 +386,9 @@ function drawMaze(){hideTags=0; // r55
  x.fillStyle=fg;x.fillRect(PX,PY,PW,PH);
  // continuous plank seams across the whole level, never per-room
  x.strokeStyle='rgba(169,242,174,.16)';x.lineWidth=2; // r58 seams light on dark
- for(let i=1;i<12;i++){x.beginPath();x.moveTo(PX,PY+i*PH/12);x.lineTo(PX+PW,PY+i*PH/12);x.stroke();}
+ for(let i=1;i<6;i++){x.beginPath();x.moveTo(PX,PY+i*PH/6);x.lineTo(PX+PW,PY+i*PH/12);x.stroke();}
  x.strokeStyle='rgba(169,242,174,.09)';
- for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
+ for(let i=1;i<9;i++){x.beginPath();x.moveTo(PX+i*PW/9,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
  // r57 sceneDepth bells/windows retired: apiary dawn carries depth
  coherentScene(); // r53 one place, original art identity over back wall
  depthScene(); // r56 distinct level architecture + loot + patrol
@@ -585,9 +585,7 @@ function drawMaze(){hideTags=0; // r55
  x.strokeStyle='rgba(195,216,219,.5)';x.lineWidth=2;
  for(let i=0;i<4;i++){x.beginPath();x.moveTo(PX+PW-72,PY+CH*1.25+8+i*30);
   x.quadraticCurveTo(PX+PW-41,PY+CH*1.25-2+i*30,PX+PW-10,PY+CH*1.25+8+i*30);x.stroke();}
- txt('EXIT',PX+PW-41,PY+CH*1.25+32,25,'#ffffff','center','Arial');
- txt('HIVE',PX+PW-41,PY+CH*1.25+60,16,'#ffe9a8','center','Arial');
- txt('GATE',PX+PW-41,PY+CH*1.25+82,16,'#ffe9a8','center','Arial');
+ txt('EXIT',PX+PW-41,PY+CH*1.25+58,30,'#ffffff','center','Arial'); // r59 caption cut: EXIT only
  // r55 planner dock subtracted: badge line 2 carries prices
 }
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
@@ -718,13 +716,13 @@ function drawActors(){
   { // r58 ROSTER CHIP every guard: name + suspicion% + state +
    // countdown + suspicion bar, riding the actor (INKPAW/VM55 tell).
    const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
-   const cw2=238,ch2=42,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
-   const cy2=w.y<PY+196?w.y+60:Math.max(PY+92,w.y-114);
+   const cw2=202,ch2=36,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
+   const cy2=w.y<PY+210?w.y+72:Math.max(PY+70,w.y-124);
    x.fillStyle='rgba(4,14,10,.94)';x.beginPath();x.roundRect(cx2,cy2,cw2,ch2,9);x.fill();
    x.strokeStyle=rc;x.lineWidth=3.5;x.stroke();
-   caps(rosterChip(w),cx2+cw2/2,cy2+19,16,'#ffffff','center');
-   x.fillStyle='rgba(255,255,255,.22)';x.fillRect(cx2+10,cy2+27,cw2-20,7);
-   x.fillStyle=rc;x.fillRect(cx2+10,cy2+27,(cw2-20)*Math.min(1,w.suspicion/100),7);}
+   caps(rosterChip(w),cx2+cw2/2,cy2+17,15,'#ffffff','center');
+   x.fillStyle='rgba(255,255,255,.22)';x.fillRect(cx2+10,cy2+23,cw2-20,7);
+   x.fillStyle=rc;x.fillRect(cx2+10,cy2+23,(cw2-20)*Math.min(1,w.suspicion/100),7);}
   // r47 TOAST CUT: memory bubble HERO owl only (was every owl,
   // r46 judge: toasts crowd the map). Roster chips stay on all.
   if(false&&hero){const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
@@ -778,7 +776,7 @@ function drawActors(){
    txt(w.state==='SEEN'?'!':'?',gx2,gy2+8,22,w.state==='SEEN'?'#fff':'#4a2c08','center','Arial');}
  });
  // r45 forecast paint subtracted: badge is the only label; turn arrow carries forecast
- ring(x,player.x,player.y,shot===3?70:88,'rgba(126,231,135,.65)',[6,6]);
+ ring(x,player.x,player.y,shot===3?84:104,'rgba(126,231,135,.65)',[6,6]); // r59 giant hero ring
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
  x.lineCap='round';
  for(let i=0;i<(shot===1?0:3);i++){x.strokeStyle=`rgba(126,231,135,${.75-i*.2})`; // r21 no dash streaks on coverx.lineWidth=6-i;
@@ -786,7 +784,7 @@ function drawActors(){
  x.lineCap='butt';
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
- actor(player,'#f2b01e',56,'pip');ring(x,player.x,player.y,66,'#fff2cf'); // r57 hero bee-thief
+ actor(player,'#f2b01e',68,'pip');ring(x,player.x,player.y,80,'#fff2cf'); // r59 giant PIP
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
@@ -820,20 +818,20 @@ function levelSign(){if(!shot)return;const m=LEVEL_MACHINE[shot];
  const badge=sceneBadge(shot); // r32 one floating plate per shot
  if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const mw=760,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=74; // r56 one plate, slimmer: decision + depth counts
+ const mw=560,mx=PX+(PW-mw)/2; // r59 caption plate cut 760->560
+ const mh=56; // r59 one slim plate: decision + scale only
  const my=PY+8; // badge rides top edge, never covers EXIT/belief
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badgeLine(shot),mx+mw/2,my+32,badgeLine(shot).length<34?30:24,badge.col,'center');
- caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 R'+LEVEL_MACHINE[shot].round+'/12 \u00b7 1,152 MEDALS \u00b7 BANK $180 \u00b7 CARRY $360',mx+mw/2,my+62,20,'#fff2cf','center');} // r56 sole plate
+ caps(badgeLine(shot),mx+mw/2,my+27,badgeLine(shot).length<34?29:23,badge.col,'center');
+ caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 BANK $180 \u00b7 CARRY $360',mx+mw/2,my+48,17,'#fff2cf','center');} // r59 sole plate, caption cut
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
   const nx2=PX+12,ny2=PY+12;
-  plate(nx2,ny2,760,74,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,760,74); // r56 sole plate
-  txt('\uD83D\uDD14',nx2+28,ny2+32,24,'#ffd98a','center');
-  caps(badgeLine(shot),nx2+396,ny2+32,24,'#fff2cf','center');
-  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 R'+LEVEL_MACHINE[shot].round+'/12 \u00b7 1,152 MEDALS \u00b7 BANK $180 \u00b7 CARRY $360',nx2+396,ny2+62,20,'#ffd98a','center');}
+  plate(nx2,ny2,560,56,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,560,56); // r59 sole plate
+  txt('\uD83D\uDD14',nx2+28,ny2+30,24,'#ffd98a','center');
+  caps(badgeLine(shot),nx2+296,ny2+27,23,'#fff2cf','center');
+  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 BANK $180 \u00b7 CARRY $360',nx2+296,ny2+48,17,'#ffd98a','center');}
  // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
