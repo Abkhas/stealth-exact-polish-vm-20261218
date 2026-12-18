@@ -10,11 +10,10 @@ export const BREADTH_SIGN='384 LEVELS \u00b7 1,152 MEDALS'; // r43 shorter bread
 export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};
-export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge+roster-chips',singleLevel:true,distinctPlaces:4,memoryBubbles:'hero-only',districtGiant:true,plannerTell:true}; // r48 giant district + planner tell
+export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:true,labels:'badge+roster-chips',singleLevel:true,distinctPlaces:4,memoryBubbles:'hero-only',districtGiant:false,plannerTell:false,coneCoverGlance:true}; // r49 subtract giant/badge, hue+cone/cover
 // r47 FOUR DISTINCT PLACES, r48 hue separation pushed hard: teal /
 // amber / blue / violet floors a judge cannot merge at 384px, each
-// with a GIANT painted district word centre-floor (r47 bottom-left
-// name was occluded and read as one level in four states).
+// r49 giant word removed (watermark), hue separation kept.
 export const PLACES=[null,
  {name:'FOUNDRY CANAL',giant:'FOUNDRY',floor:['#d9f4ec','#bfe9dd','#93d8c2'],canal:['#0f766e','#115e59'],rugs:['rgba(179,32,46,.18)','rgba(4,120,87,.20)'],rail:'rgba(6,78,59,.90)',railTop:'#a7f3d0',platform:'#8a6a44',sign:'#064e3b',propOffset:0,lanterns:['#ffcf6a','#ff8a5c','#7ee7c8','#ffcf6a']},
  {name:'EMBER ALARM YARD',giant:'EMBER YARD',floor:['#fde8c8','#fbd38d','#f0a860'],canal:['#9c4221','#7b341e'],rugs:['rgba(179,32,46,.24)','rgba(217,119,6,.26)'],rail:'rgba(124,45,18,.92)',railTop:'#fed7aa',platform:'#7a4a2c',sign:'#7c2d12',propOffset:1,lanterns:['#ffb35c','#ff6a4a','#ffd98a','#ff8a5c']},

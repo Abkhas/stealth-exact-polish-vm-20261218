@@ -10,7 +10,7 @@ import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift,windCover} from './systems/forecast.js';
 import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE,BELIEF_HERO} from './systems/belief.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
-import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence,PLANNER_SCALE} from './hud/badges.js'; // r48 planner tell
+import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
@@ -94,8 +94,8 @@ function drawProp(p){
  x.fillStyle=PLACE.platform;x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill(); // r47 district platform hue
  x.strokeStyle='rgba(40,22,10,.55)';x.lineWidth=2;
  for(let i=1;i<5;i++){x.beginPath();x.moveTo(p.x-7,p.y-5+i*(p.h+14)/5);x.lineTo(p.x+p.w+7,p.y-5+i*(p.h+14)/5);x.stroke();}
- x.strokeStyle='#ffe9b0';x.lineWidth=4;x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.stroke();
- x.strokeStyle='#8a6420';x.lineWidth=2;x.beginPath();x.roundRect(p.x-3,p.y-1,p.w+6,p.h+6,8);x.stroke();
+ x.strokeStyle='#0f766e';x.lineWidth=7; // r49 cover safe-rim silhouettex.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.stroke();
+ x.strokeStyle='#ffffff';x.lineWidth=3;x.beginPath();x.roundRect(p.x-3,p.y-1,p.w+6,p.h+6,8);x.stroke();
  x.fillStyle='rgba(20,12,4,.55)';x.beginPath();x.ellipse(cx,p.y+p.h+4,p.w/2+6,10,0,0,7);x.fill();
  if(kind===0){ // giant foundry bell on timber stand
   x.strokeStyle='#4a351c';x.lineWidth=7;x.beginPath();
@@ -134,6 +134,7 @@ function drawProp(p){
   for(let i=0;i<3;i++){const lx=p.x+16+i*(p.w-32)/2;glow(x,lx,p.y+14,30,'rgba(255,190,90,.5)');
    x.fillStyle='#ffd98a';x.beginPath();x.arc(lx,p.y+14,8,0,7);x.fill();x.strokeStyle='#8a6420';x.stroke();}
  }
+ x.fillStyle='#064e3b';x.beginPath();x.roundRect(cx-44,p.y+p.h-30,88,28,7);x.fill();x.strokeStyle='#7ee7c8';x.lineWidth=3;x.stroke();caps('HIDE',cx,p.y+p.h-9,20,'#d1fae5','center'); // r49 explicit cover
 }
 function plate(a,b,w,h,fill='#17110b'){x.fillStyle=fill;x.strokeStyle='#8a6d3c';x.lineWidth=1.5;
  x.beginPath();x.roundRect(a,b,w,h,5);x.fill();x.stroke();}
@@ -224,11 +225,7 @@ function drawMaze(){
   x.fillStyle=['#6a40a0','#e8c87e','#c97ab8'][i%3];x.beginPath();
   x.moveTo(bx2,by2);x.lineTo(bx2+34,by2);x.lineTo(bx2+17,by2+30);x.closePath();x.fill();
   x.strokeStyle='rgba(40,22,60,.6)';x.lineWidth=2;x.stroke();}}
- // r48 GIANT painted district word centre-floor, board-scale so the
- // sheet reads four named districts at 384px shrink (r47 name sat
- // bottom-left, occluded by shade arrow/actors, half-registered).
- x.save();x.globalAlpha=.30;caps(PLACE.giant,PX+PW/2+3,PY+PH*.56+3,84,'rgba(255,255,255,.9)','center');x.restore();
- x.save();x.globalAlpha=.34;caps(PLACE.giant,PX+PW/2,PY+PH*.56,84,PLACE.sign,'center');x.restore();
+ // r49 giant district paint subtracted (watermark); hue separation kept
  caps(PLACE.name,PX+26,PY+PH-122,27,'rgba(255,255,255,.85)','left');
  caps(PLACE.name,PX+24,PY+PH-124,27,PLACE.sign,'left');
  lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,44,'rgba(255,190,90,.18)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
@@ -396,8 +393,8 @@ function cone(w,hero=true){if(!hero)return; // r40 ONE hero cone per shot, other
  for(let a=-.16;a<=.16;a+=.04){const d=rayHit(w.x,w.y,w.angle+a,walls,range*.82);x.lineTo(w.x+Math.cos(w.angle+a)*d,w.y+Math.sin(w.angle+a)*d);}
  x.closePath();x.fillStyle=seen?'rgba(255,80,90,.30)':'rgba(255,120,70,.24)';x.fill();} // r30 soft core, hero only r33
  // r30 soft edge: one translucent rim, no hard laser outline stack
- x.strokeStyle='rgba(255,120,110,.45)';x.lineWidth=5;x.stroke();
- x.strokeStyle=coneEdge(seen);x.globalAlpha=.55;x.lineWidth=2;x.stroke();x.globalAlpha=1;
+ x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=7; // r49 cone glance edgex.stroke();
+ x.strokeStyle=coneEdge(seen);x.globalAlpha=.95;x.lineWidth=4;x.stroke();x.globalAlpha=1;
  // sight-radius arc ticks at the cone mouth: patrol range is visible
  x.strokeStyle='rgba(255,160,140,.35)';x.lineWidth=4;x.beginPath();
  x.arc(w.x,w.y,range,w.angle-CONE_HALF_ANGLE,w.angle+CONE_HALF_ANGLE);x.stroke();
@@ -568,20 +565,18 @@ function drawActors(){
  const badge=sceneBadge(shot); // r32 one floating plate per shot
  if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const mw=760,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=88; // r48 badge line 2 = INKPAW planner tell with timer + roster scale
+ const mw=720,mx=shot===2?PX+PW-mw-10:Math.max(PX+6,Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const mh=54; // r49 badge height back to r47, planner line subtracted
  const my=PY+8; // badge rides top edge, never covers EXIT/belief
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badgeLine(shot),mx+mw/2,my+34,badgeLine(shot).length<34?29:23,badge.col,'center');
- caps('NEXT: '+plannerSentence(shot)+'  \u00b7  '+PLANNER_SCALE,mx+mw/2,my+70,25,'#ffd98a','center');} // r48 planner+scale readable shrink
+ caps(badgeLine(shot),mx+mw/2,my+36,badgeLine(shot).length<34?29:23,badge.col,'center');} // r49 sole label
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
   const nx2=PX+12,ny2=PY+12;
-  plate(nx2,ny2,760,88,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,760,88); // r48 counter + planner line
+  plate(nx2,ny2,720,54,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,720,54); // r49 counter height back
   txt('\uD83D\uDD14',nx2+28,ny2+36,24,'#ffd98a','center');
-  caps(badgeLine(shot),nx2+396,ny2+34,22,'#fff2cf','center');
-  caps('NEXT: '+plannerSentence(shot)+'  \u00b7  '+PLANNER_SCALE,nx2+380,ny2+70,25,'#ffd98a','center');}
+  caps(badgeLine(shot),nx2+376,ny2+35,22,'#fff2cf','center');}
  // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }

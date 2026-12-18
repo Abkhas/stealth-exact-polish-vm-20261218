@@ -89,3 +89,5 @@ Three gameplay shots + grade/almanac proof.
 Play: open `game/index.html`. WASD/arrows move, Shift tiptoe, F lay false scent (-$44), E
 take/bank/pinch lamp, 1-3 tools, mouse+click toss, P/Esc pause, R restart.
 Verify: `node tools/verify.mjs` — bot 384/384, BANK/CARRY/catch tested.
+
+Round 49: giant district paint and badge planner line subtracted; hue separation kept, hero cone widened/saturated, cover objects carry HIDE tags with safe rims.
