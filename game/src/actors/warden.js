@@ -57,10 +57,8 @@ export function forecastWord(w){
 // dock signage. No plate, no pill stack, no interest arc: the
 // per-guard forecast that flipped INKPAW in r31/r33, minus the HUD
 // density that sank internal/WRONGFOOT in r34.
-export function forecastPaint(w,coolsTo=18){
-  const s=Math.round(w.suspicion);
-  const pct=s>coolsTo?`${s}\u2192${coolsTo}%`:`${s}%`;
-  return `${w.name} ${w.timer.toFixed(1)}s ${forecastWord(w)} ${pct}`;}
+export function forecastPaint(w){ // r40 words-only hero paint: no timer, no % on the board
+  return `${w.name} ${forecastWord(w)}`;}
 // Round 12: ONE guard-behavior forecast plate on the board — next
 // turn, what the owl does next, and the seen% after it. VM55 won the
 // r11 internal call on guard-behavior teaching; costs move off-panel.

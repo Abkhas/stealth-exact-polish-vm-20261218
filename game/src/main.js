@@ -78,6 +78,10 @@ const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/429
   const w=178+rnd()*38,h=104+rnd()*24;
   const px2=c===0?PX+14:c===2?PX+PW-w-14:PX+CW+cwOff(CW,w),py2=r===0?PY+16:r===2?PY+PH-h-72:PY+CH+18; // r37 props hug room edges, actors stand clear
   props.push({x:px2,y:py2,w,h,k:Math.floor(rnd()*20)});}
+ // r40 empty floor: no cover object crowds PIP or the EXIT gate
+ const exitC={x:PX+PW-41,y:PY+CH*1.25+46};
+ for(let i=props.length-1;i>=0;i--){const q=props[i],qx=q.x+q.w/2,qy=q.y+q.h/2;
+  if(Math.hypot(qx-player.x,qy-player.y)<238||Math.hypot(qx-exitC.x,qy-exitC.y)<218)props.splice(i,1);}
 }
 // Round 2 detailed props: shelves with ledger spines, casks with hoops,
 // crates with cross-bracing, rope coils, desks with paper. No flat confetti.
@@ -244,7 +248,7 @@ function drawMaze(){
  x.fillStyle='#7fa8b0';x.beginPath();x.moveTo(ax1+8,ay);x.lineTo(ax1-44,ay-30);x.lineTo(ax1-44,ay+30);x.closePath();x.fill();
  x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=4;x.stroke();
  // r23 shade timer plate SUBTRACTED: fat arrow carries plain timer, no plate
- if(shot!==4){caps(shadeDrift(t).turnsIn.toFixed(1)+'s',(ax0+ax1)/2-18,ay+8,21,'#10222a','center');}
+ if(shot!==4){caps('SHADE MOVES',(ax0+ax1)/2-18,ay+8,21,'#10222a','center');} // r40 words, no timer number
  // r9: shade-band plate dropped (fewer plates; pool plate carries it)
  x.restore();
  // R6: player visibly INSIDE a labelled shade pool (steam-equivalent cover)
@@ -257,11 +261,11 @@ function drawMaze(){
   x.strokeStyle='#ff5a6a';x.lineWidth=7;x.setLineDash([18,11]);x.beginPath();
   x.moveTo(player.x+40,player.y+26);x.quadraticCurveTo(player.x+150,player.y+86,pool.x-30,pool.y+30);x.stroke();x.setLineDash([]);
   x.fillStyle='#ff5a6a';x.beginPath();x.moveTo(pool.x-6,pool.y+34);x.lineTo(pool.x-44,pool.y+12);x.lineTo(pool.x-40,pool.y+56);x.closePath();x.fill();
-  caps('SHADE TARGET \u00b7 seen 9%',pool.x+3,pool.y+63,19,'#1c2b2f','center');
-  caps('SHADE TARGET \u00b7 seen 9%',pool.x,pool.y+60,19,'#d7e4e6','center');}
+  caps('SHADE TARGET',pool.x+3,pool.y+63,19,'#1c2b2f','center'); // r40
+  caps('SHADE TARGET',pool.x,pool.y+60,19,'#d7e4e6','center');}
  // EXIT route arrow player -> tide gate
- if(shot===3){caps('IN SHADE \u00b7 seen 9%',pool.x+3,pool.y+63,19,'#1c2b2f','center');
-  caps('IN SHADE \u00b7 seen 9%',pool.x,pool.y+60,19,'#d7e4e6','center');} // r37 wait state reads in scene
+ if(shot===3){caps('IN SHADE',pool.x+3,pool.y+63,19,'#1c2b2f','center'); // r40
+  caps('IN SHADE',pool.x,pool.y+60,19,'#d7e4e6','center');} // r37 wait state reads in scene
  const gx=PX+PW-64,gy=PY+CH*1.25+46; if(shot===1||shot===3){
  // r11: EXIT route fattened + motion chevrons along the path
  x.strokeStyle='rgba(28,43,47,.9)';x.lineWidth=13;x.setLineDash([18,11]);x.beginPath();
@@ -282,8 +286,8 @@ function drawMaze(){
   x.strokeStyle='#ffd36a';x.lineWidth=4;
   for(const[rr,a0]of[[30,-.9],[48,-1.1]]){x.beginPath();x.arc(PX+PW-120,PY+64,rr,a0,a0+1.5);x.stroke();
    x.beginPath();x.arc(PX+PW-120,PY+64,rr,Math.PI-a0-1.5,Math.PI-a0);x.stroke();}
-  caps('ALARM BELL +15% SEARCHING',PX+PW-176,PY+122,18,'#4a1118','center'); // r37 clear of one-line counter
-  caps('ALARM BELL +15% SEARCHING',PX+PW-180,PY+118,18,'#ffb3ba','center');}
+  caps('ALARM BELL \u00b7 SEARCHING',PX+PW-176,PY+122,18,'#4a1118','center'); // r40 // r37 clear of one-line counter
+  caps('ALARM BELL \u00b7 SEARCHING',PX+PW-180,PY+118,18,'#ffb3ba','center');}
  x.restore();
  // r15 BELIEF: dotted bell-scent prints PIP -> WRONG spot, owl
  // searches there. Drawn belief (WRONGFOOT tracks tell), not HUD text.
@@ -351,7 +355,7 @@ function drawMaze(){
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
  x.closePath();}
-function cone(w,hero=true){if(shot===1&&!hero)return; // r33 ONE hero cone on cover
+function cone(w,hero=true){if(!hero)return; // r40 ONE hero cone per shot, other owls actor-only
  const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.66);
  // r11 sweep ghost: fainter cone where the owl looked a beat ago, so
  // patrol motion reads in a still (steam-class cover motion).
@@ -471,11 +475,11 @@ function drawActors(){
  // paint halo, state-colour chalk underline. No plate, no arc.
  const heroIdx=heroConeIdx(wardens);
  wardens.forEach((w,i)=>{
-  if(i!==heroIdx&&i!==(heroIdx+1)%4)return; // r37 forecast paint hero+one only (crowd subtract)
+  if(i!==heroIdx)return; // r40 forecast paint HERO only, words-only (crowd subtract)
   const coolsTo=shot===2?9:18;
-  const s=forecastPaint(w,coolsTo);
+  const s=forecastPaint(w); // r40 no timer/% paint
   const col=w.state==='SEEN'?'#b3202e':w.state==='HUNTING'?'#8a4a08':w.state==='SEARCHING'?'#6b5510':'#1f6b3a';
-  x.font='bold 20px Arial,serif'; // r38 per-guard timer words board-scale
+  x.font='bold 24px Arial,serif'; // r40 hero forecast words board-scale
   const tw=x.measureText(s).width;
   const cx2=Math.max(PX+tw/2+6,Math.min(PX+PW-tw/2-6,w.x));
   const cy2=Math.min(PY+PH-16,w.y+(w.r||30)+28);

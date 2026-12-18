@@ -27,8 +27,8 @@ export function sceneBadge(shot){
 // r37 badge+planner ONE line (sheet crowd subtract): belief/state +
 // cools arc + priced option in a single 46px plate, no second row.
 export function badgeLine(shot){
-  if(shot===2) return 'SEEN — BREAK THE LINE \u00b7 seen 100%\u21929% \u00b7 BANK $180';
-  if(shot===3) return 'WAIT IN SHADE \u00b7 MARA cools 48%\u219218% \u00b7 BANK $180'; // r39 count signs on shot3 canal, priced option back on badge
-  if(shot===4) return 'NEAR-MISS 45%\u219218% \u00b7 ALARM 2/3 BELLS \u00b7 BANK $180';
+  if(shot===2) return 'SEEN \u2014 BREAK THE LINE'; // r40 badge one clause, numbers subtracted
+  if(shot===3) return 'WAIT IN SHADE \u2014 MARA COOLS'; // r40 one clause; count signs carry breadth
+  if(shot===4) return 'NEAR-MISS \u2014 THE BELLS COOL'; // r40 one clause
   return 'MARA BELIEVES THE PRINTS \u2717'; // r38 belief only; WAIT/BANK/CARRY priced on planks
 }
