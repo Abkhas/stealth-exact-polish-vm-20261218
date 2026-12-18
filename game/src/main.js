@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS,R75_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS,R75_SYSTEMS,R76_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -287,7 +287,7 @@ function coherentScene(){
  // the great hive centre-back: stacked golden rings + entrance
  const hx=PX+PW/2;
  glow(x,hx,PY+168,80,'rgba(255,200,80,.16)');
- for(let i=0;i<5;i++){const hw=150-i*17,hy=PY+218-i*30;
+ for(let i=0;i<3;i++){const hw=150-i*26,hy=PY+218-i*44; // r76 hive 3 rings
   const hg=x.createLinearGradient(hx-hw,0,hx+hw,0);
   hg.addColorStop(0,'#3a2a0c');hg.addColorStop(.5,'#7a5c1c');hg.addColorStop(1,'#3a2a0c'); // r75 hive muted dark
   x.fillStyle=hg;x.beginPath();x.ellipse(hx,hy,hw,26,0,0,7);x.fill();
@@ -318,11 +318,11 @@ function depthScene(){
  if(shot===1){ // COMB VAULT: wall of honeycomb cells, some capped gold
   x.fillStyle='rgba(36,26,10,.96)';x.beginPath();x.roundRect(PX+26,PY+150,252,214,14);x.fill(); // r75 vault dark
   x.strokeStyle='#fff2cf';x.lineWidth=5;x.stroke();
-  for(let r2=0;r2<5;r2++)for(let c2=0;c2<5;c2++){
-   const hx2=PX+62+c2*46+(r2%2)*23,hy2=PY+188+r2*40;
+  for(let r2=0;r2<4;r2++)for(let c2=0;c2<4;c2++){ // r76 vault 4x4 large cells
+   const hx2=PX+70+c2*58+(r2%2)*29,hy2=PY+192+r2*50;
    x.fillStyle=(r2+c2)%3?'#7a5c1c':'#5d4212';x.beginPath();
    for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;
-    const vx=hx2+Math.cos(a)*21,vy=hy2+Math.sin(a)*21;k?x.lineTo(vx,vy):x.moveTo(vx,vy);}
+    const vx=hx2+Math.cos(a)*27,vy=hy2+Math.sin(a)*27;k?x.lineTo(vx,vy):x.moveTo(vx,vy);}
    x.closePath();x.fill();x.strokeStyle='#7a4a08';x.lineWidth=3;x.stroke();}
  }else if(shot===2){ // QUEEN CELL: giant royal cell, alarm red
   glow(x,cx,PY+252,150,'rgba(255,60,80,.20)');
@@ -334,7 +334,7 @@ function depthScene(){
   x.quadraticCurveTo(cx-104,PY+210,cx,PY+118);x.closePath();x.fill();
   x.strokeStyle='#ff8a94';x.lineWidth=7;x.stroke();
   x.strokeStyle='rgba(122,74,8,.75)';x.lineWidth=5;
-  for(let i=0;i<5;i++){x.beginPath();x.ellipse(cx,PY+180+i*44,86-i*9,20,0,0,Math.PI);x.stroke();}
+  for(let i=0;i<3;i++){x.beginPath();x.ellipse(cx,PY+190+i*62,86-i*13,20,0,0,Math.PI);x.stroke();} // r76 queen-cell 3 arcs
   glow(x,cx,PY+252,70,'rgba(255,240,200,.65)');
   x.fillStyle='#fff8e6';x.beginPath();x.ellipse(cx,PY+252,30,44,0,0,7);x.fill();
   x.strokeStyle='#a8741c';x.lineWidth=4;x.stroke();
@@ -421,9 +421,7 @@ function drawMaze(){hideTags=0; // r55
   for(const[ox,oy,ww,hh]of[[0,44,168,62],[18,0,132,52]]){
    x.fillStyle='#3d2c10';x.beginPath();x.roundRect(cx3+ox,cy3+oy,ww,hh,8);x.fill(); // r75 crates dark
    x.strokeStyle='#fff2cf';x.lineWidth=4;x.stroke();
-   x.strokeStyle='rgba(58,36,8,.8)';x.lineWidth=3;
-   x.beginPath();x.moveTo(cx3+ox,cy3+oy);x.lineTo(cx3+ox+ww,cy3+oy+hh);x.moveTo(cx3+ox+ww,cy3+oy);x.lineTo(cx3+ox,cy3+oy+hh);x.stroke();
-   for(let hx4=0;hx4<4;hx4++){x.fillStyle='#8a6420';x.beginPath();x.arc(cx3+ox+24+hx4*(ww-48)/3,cy3+oy+hh/2,11,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2.5;x.stroke();}}
+   } // r76 plain crates: X-braces + honey dots cut
   } // r69 HIDE pill cut with its label
  else props.forEach(drawProp);
  if(!shot)foregroundDepth(); // r61 foreground silhouettes cut on shots
@@ -471,8 +469,8 @@ function drawMaze(){hideTags=0; // r55
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();
  x.strokeStyle='rgba(8,47,73,.85)';x.lineWidth=3;
  x.beginPath();x.moveTo(sx,PY+PH);x.lineTo(sx+120,PY);x.stroke();
- for(let ci=0;ci<4;ci++){const cxx=sx+70+ci*8,cyy=PY+150+ci*118; // east chevrons ride the front
-  x.strokeStyle='rgba(4,60,70,.95)';x.lineWidth=12;x.lineCap='round';x.beginPath();
+ for(let ci=0;ci<2;ci++){const cxx=sx+70+ci*8,cyy=PY+210+ci*190; // r76 two faint chevrons
+  x.strokeStyle='rgba(4,60,70,.55)';x.lineWidth=9;x.lineCap='round';x.beginPath();
   x.moveTo(cxx,cyy-30);x.lineTo(cxx+38,cyy);x.lineTo(cxx,cyy+30);x.stroke();x.lineCap='butt';}
  // r23 shade drift: ONE thick east arrow, NO timer plate (subtract)
  const ay=PY+PH-112,ax0=sx+16,ax1=sx+sb.width+96; if(!shot){ // r61 shade arrow cut on shots
@@ -760,14 +758,7 @@ function drawActors(){
    x.restore();}
   actor(w,guardLook(w).col,w.r||30,'bee'); // r67 body colour = role, even SEEN
   if(w.state==='SEEN'){x.strokeStyle='#ff1740';x.lineWidth=6;x.beginPath();x.arc(w.x,w.y,(w.r||46)+14,0,7);x.stroke();}
-  const heroTag=false; // r74 state panel carries forecast; tags name-only
-  const tag=w.name; // r74 name-only every shot
-  const tagY=(shot===1&&w.name==='VESK')?w.y-(w.r||46)-16:w.y>460?w.y-(w.r||46)-16:w.y+(w.r||46)+32; // r73 VESK name clear of route X
-  const tagFs=17,tagW=tag.length*(tagFs*.58)+18;
-  const tagX=Math.max(PX+tagW/2+6,Math.min(PX+PW-tagW/2-6,w.x)); // r73 hero tag never clips frame
-  x.fillStyle='rgba(3,10,7,.88)';x.beginPath();x.roundRect(tagX-tagW/2,tagY-tagFs,tagW,tagFs+9,8);x.fill();
-  x.strokeStyle=guardLook(w).col;x.lineWidth=heroTag?4:2.5;x.stroke();
-  caps(tag,tagX,tagY,tagFs,'#ffffff','center');
+  // r76 name tags retired: state panel names every keeper, silhouettes differ
   { // r64 SUBTRACT: boxed chip HERO guard only; others painted
    // name/%/forgets on the floor, memory as a shrinking teal arc.
    const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
@@ -847,7 +838,7 @@ function drawActors(){
   // r72 EXIT chevrons cut: footprints + sound rings carry sneak
   x.strokeStyle='rgba(255,211,106,.9)';x.lineWidth=4;
   for(const rr of[86,112,138]){x.beginPath();x.arc(player.x,player.y,rr,-2.6,-1.5);x.stroke();}
-  if(shot!==1){caps('\u266a HEARD, NOT SEEN',PX+PW-168,PY+120,23,'rgba(0,0,0,.92)','center');caps('\u266a HEARD, NOT SEEN',PX+PW-170,PY+118,23,'#ffd36a','center');}} // r71 HEARD off cover
+  } // r76 HEARD text retired: sound rings carry hearing
  actor(player,'#f2b01e',64,'pip');ring(x,player.x,player.y,78,'#fff2cf'); // r61 PIP hero
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
@@ -884,13 +875,13 @@ function levelSign(){if(!shot)return;const m=LEVEL_MACHINE[shot];
  if(hudPlate(shot)==='badge'){
  caps(badgeLine(shot),PX+PW/2+3,PY+43,badgeLine(shot).length<34?38:30,'rgba(0,0,0,.88)','center');
  caps(badgeLine(shot),PX+PW/2,PY+40,badgeLine(shot).length<34?38:30,badge.col,'center');
- caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 384 LEVELS \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
+ caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){ // r61 painted headline, no plate
   caps(badgeLine(shot),PX+PW/2+3,PY+43,34,'rgba(0,0,0,.88)','center');
   caps(badgeLine(shot),PX+PW/2,PY+40,34,'#ffb35c','center');
-  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 384 LEVELS \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
+  caps('LV '+LEVEL_MACHINE[shot].level+'/384 \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2,PY+70,21,'#fff2cf','center');} // r63 almanac counts
  // r46 roster timer chips on actors; badge remains sole floating plate
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
@@ -991,8 +982,7 @@ function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
  x.strokeStyle='rgba(40,22,10,.65)';x.lineWidth=2;
  for(const yy of[fy+fh/2]){x.beginPath();x.moveTo(PX,yy);x.lineTo(PX+PW,yy);x.stroke();}
  x.strokeStyle='#ffd36a';x.lineWidth=3.5;x.beginPath();x.moveTo(PX,fy);x.lineTo(PX+PW,fy);x.stroke();
- for(let i=0;shot!==3&&i<24;i++){x.fillStyle=i%2?'#8a6420':'#6b4c14';x.beginPath(); // r75 comb trim muted (r69 off shot3 map)
-  x.arc(PX+24+i*42,fy+6,6,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2;x.stroke();}
+ // r76 fence comb trim retired
  if(shot===3){ // r69 CAMPAIGN MAP fence: 12 district nodes, stars, grade proof
   caps('CAMPAIGN MAP',PX+16,fy+40,30,'#ffd36a','left');
   caps('R11/12 \u00b7 384 LEVELS',PX+16,fy+76,21,'#fff2cf','left');
@@ -1060,8 +1050,7 @@ function teachLoop(){if(!shot)return; plannerStrip(); // r65 almanac on fence, c
   x.fillStyle=wg3;x.beginPath();x.roundRect(sgx,sgy,256,40,7);x.fill(); // r70 sign names the break
   x.strokeStyle='#ffe9b0';x.lineWidth=3.5;x.stroke();
   caps('FALSE COMB -$44 \u00d72',sgx+128,sgy+28,26,'#fff2cf','center');
-  caps('ROUTE BROKEN',763,342,21,'rgba(0,0,0,.92)','center');caps('ROUTE BROKEN',761,340,21,'#fb7185','center');
-  x.fillStyle='rgba(3,10,7,.88)';x.beginPath();x.roundRect(24,PY+PH-130,372,40,9);x.fill();x.strokeStyle='#ffd36a';x.lineWidth=2.5;x.stroke();txt(HOOK,38,PY+PH-102,27,'rgba(0,0,0,.92)','left','Georgia');txt(HOOK,36,PY+PH-104,27,'#fff2cf','left','Georgia');} // r72 one exact hook sentence
+  } // r76 ROUTE BROKEN + hook plate retired: red X + badge carry it
  {const dc=dynamicCover(t),sb2=shadeBand(t,PW); // r63 shade pill on top, rides front
   const lx=Math.max(PX+244,Math.min(PX+PW-244,PX+sb2.x+sb2.width/2+60)),ly=PY+114;
   x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-218,ly-18,436,36,14);x.fill();

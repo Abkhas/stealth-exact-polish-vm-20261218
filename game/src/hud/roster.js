@@ -223,3 +223,12 @@ export const r74Line=()=>R74_SYSTEMS.panel+' \u00b7 '+R74_SYSTEMS.recovery+' \u0
 // shapes, banner spells 384 LEVELS giant.
 export const R75_SYSTEMS={scene:'dark-near-black-floor',props:'muted-dark-cover',cones:'only-saturated-shapes',banner:'384-LEVELS-giant'};
 export const r75Line=()=>R75_SYSTEMS.scene+' \u00b7 '+R75_SYSTEMS.cones+' \u00b7 '+R75_SYSTEMS.banner;
+
+// r76 SUBTRACT LABELS (R75 verdict: palette tax paid, remaining tax
+// is label/shape density vs rivals' glance-clean level). Guard name
+// tags, ROUTE BROKEN, HEARD-NOT-SEEN text and the hook plate retire
+// — the state panel names every keeper, the red X shows the break,
+// sound rings show hearing. Cover shapes thinned: vault 4x4 cells,
+// hive 3 rings, queen-cell 3 arcs, plain crates, no fence trim.
+export const R76_SYSTEMS={labels:'panel-only-names',route:'red-x-no-text',sound:'rings-no-text',shapes:'thinned-cover'};
+export const r76Line=()=>R76_SYSTEMS.labels+' \u00b7 '+R76_SYSTEMS.route+' \u00b7 '+R76_SYSTEMS.shapes;
