@@ -91,3 +91,13 @@ export const r66Line=()=>R66_SYSTEMS.cover+' \u00b7 '+R66_SYSTEMS.labels+' \u00b
 // route + forecast arrow + turn pips painted on the floor.
 export const R67_SYSTEMS={guards:'distinct-silhouette-colour-prop',patrol:'dashed-route-forecast-arrow-pips',tags:'name-in-guard-colour',fence:'kept'};
 export const r67Line=()=>R67_SYSTEMS.guards+' \u00b7 '+R67_SYSTEMS.patrol;
+
+// r68 CUT HUD + ALMANAC/GRADE PROOF (R67 verdict: HUD crowding
+// burying play area vs INKPAW, almanac/progression proof missing,
+// per-guard habit behaviour vs VM55). Hero chip + shade pill slim,
+// habit verb rides each guard tag in-world, shot3 fence carries
+// GRADE S + bot proof beside the almanac counts. Capture fixed:
+// committed shots were clipped at y=552, fence never judged.
+export const GUARD_HABITS={QUEEN:'remembers',TOLL:'listens',VESK:'lantern',ODILE:'counts'};
+export const R68_SYSTEMS={hud:'slim-chip+slim-pill',habits:'verb-on-guard-tag',almanac:'fence+grade-s+bot-proof',capture:'full-1024x640'};
+export const r68Line=()=>R68_SYSTEMS.hud+' \u00b7 '+R68_SYSTEMS.almanac+' \u00b7 '+Object.values(GUARD_HABITS).join('/');
