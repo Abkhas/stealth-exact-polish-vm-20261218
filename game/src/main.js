@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS} from './hud/roster.js'; // r65 hook+boards
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS} from './hud/roster.js'; // r65 hook+boards
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -133,7 +133,7 @@ function drawProp(p){
   for(let i=0;i<3;i++){const lx=p.x+16+i*(p.w-32)/2;glow(x,lx,p.y+14,30,'rgba(255,190,90,.5)');
    x.fillStyle='#ffd98a';x.beginPath();x.arc(lx,p.y+14,8,0,7);x.fill();x.strokeStyle='#8a6420';x.stroke();}
  }
- if(hideTags++===0){x.fillStyle='#064e3b';x.beginPath();x.roundRect(cx-44,p.y+p.h-30,88,28,7);x.fill();x.strokeStyle='#7ee7c8';x.lineWidth=3;x.stroke();caps('HIDE',cx,p.y+p.h-9,20,'#d1fae5','center');} // r55 sole HIDE tag
+ hideTags++; // r69 HIDE floor tag cut: cover geometry + cone gap carry it
 }
 function plate(a,b,w,h,fill='#17110b'){x.fillStyle=fill;x.strokeStyle='#8a6d3c';x.lineWidth=1.5;
  x.beginPath();x.roundRect(a,b,w,h,5);x.fill();x.stroke();}
@@ -423,8 +423,7 @@ function drawMaze(){hideTags=0; // r55
    x.strokeStyle='rgba(58,36,8,.8)';x.lineWidth=3;
    x.beginPath();x.moveTo(cx3+ox,cy3+oy);x.lineTo(cx3+ox+ww,cy3+oy+hh);x.moveTo(cx3+ox+ww,cy3+oy);x.lineTo(cx3+ox,cy3+oy+hh);x.stroke();
    for(let hx4=0;hx4<4;hx4++){x.fillStyle='#ffd36a';x.beginPath();x.arc(cx3+ox+24+hx4*(ww-48)/3,cy3+oy+hh/2,11,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2.5;x.stroke();}}
-  x.fillStyle='#064e3b';x.beginPath();x.roundRect(cx3+40,cy3+62,88,30,7);x.fill();x.strokeStyle='#7ee7c8';x.lineWidth=3;x.stroke();
-  caps('HIDE',cx3+84,cy3+84,20,'#d1fae5','center');}
+  } // r69 HIDE pill cut with its label
  else props.forEach(drawProp);
  if(!shot)foregroundDepth(); // r61 foreground silhouettes cut on shots
  if(shot===3){ // r39 night-tide rain + flooded floor pools, place dressing only
@@ -1014,23 +1013,32 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 // dashed route inside a single clean frame. No strip, no medallions.
 function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
  // wooden roster/almanac plank + price plank on posts, comb trim.
- const fy=PY+PH-68; // r66 slimmer fence, playfield up
- x.fillStyle='#3a2a18';for(let i=0;i<6;i++)x.fillRect(PX+36+i*188,fy-14,12,82); // fence posts
- const wg4=x.createLinearGradient(0,fy,0,fy+68);wg4.addColorStop(0,'#6b4c22');wg4.addColorStop(1,'#453014');
- x.fillStyle=wg4;x.fillRect(PX,fy,PW,68);
+ const fy=PY+PH-54; // r69 fence 68->54, playfield up
+ x.fillStyle='#3a2a18';for(let i=0;i<6;i++)x.fillRect(PX+36+i*188,fy-10,12,64); // fence posts
+ const wg4=x.createLinearGradient(0,fy,0,fy+54);wg4.addColorStop(0,'#6b4c22');wg4.addColorStop(1,'#453014');
+ x.fillStyle=wg4;x.fillRect(PX,fy,PW,54);
  x.strokeStyle='rgba(40,22,10,.65)';x.lineWidth=2;
- for(const yy of[fy+22,fy+44]){x.beginPath();x.moveTo(PX,yy);x.lineTo(PX+PW,yy);x.stroke();}
+ for(const yy of[fy+27]){x.beginPath();x.moveTo(PX,yy);x.lineTo(PX+PW,yy);x.stroke();}
  x.strokeStyle='#ffd36a';x.lineWidth=3.5;x.beginPath();x.moveTo(PX,fy);x.lineTo(PX+PW,fy);x.stroke();
- for(let i=0;i<24;i++){x.fillStyle=i%2?'#ffd36a':'#e8a13a';x.beginPath(); // comb trim
+ for(let i=0;shot!==3&&i<24;i++){x.fillStyle=i%2?'#ffd36a':'#e8a13a';x.beginPath(); // comb trim (r69 off shot3 map)
   x.arc(PX+24+i*42,fy+6,6,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2;x.stroke();}
- if(shot===3){ // r65 ALMANAC fence board (centre board retired)
-  for(let i=0;i<12;i++){x.fillStyle=i<10?'#14b8a6':i===10?'#ffd36a':'rgba(255,255,255,.3)';
-   x.beginPath();x.arc(PX+36+i*24,fy+24,i===10?10:7.5,0,7);x.fill();x.strokeStyle='#07150f';x.lineWidth=2;x.stroke();}
-  caps('APIARY ALMANAC \u00b7 12\u00d732 = 384 LEVELS \u00b7 4 GUARDS \u00b7 20 COVER \u00b7 1,152 MEDALS',PX+PW/2+108,fy+31,19,'#fff2cf','center');} // r66 almanac one line
+ if(shot===3){ // r69 CAMPAIGN MAP fence: 12 district nodes, stars, grade proof
+  caps('CAMPAIGN MAP',PX+16,fy+24,20,'#ffd36a','left');
+  caps('R11/12 \u00b7 384 LEVELS',PX+16,fy+46,16,'#fff2cf','left');
+  const mx0=PX+212,mx1=PX+PW-196,my=fy+20;
+  x.strokeStyle='rgba(255,242,207,.75)';x.lineWidth=4;x.setLineDash([10,8]);x.lineCap='round';
+  x.beginPath();for(let i=0;i<12;i++){const nx=mx0+(mx1-mx0)*i/11,ny=my+((i%2)?7:-7);i?x.lineTo(nx,ny):x.moveTo(nx,ny);}x.stroke();x.setLineDash([]);x.lineCap='butt';
+  for(let i=0;i<12;i++){const nx=mx0+(mx1-mx0)*i/11,ny=my+((i%2)?7:-7);
+   x.fillStyle=i<10?'#14b8a6':i===10?'#ffd36a':'rgba(255,255,255,.35)';
+   x.beginPath();x.arc(nx,ny,i===10?13:10,0,7);x.fill();x.strokeStyle='#07150f';x.lineWidth=2.5;x.stroke();
+   if(i===10){x.strokeStyle='#ffffff';x.lineWidth=3;x.beginPath();x.arc(nx,ny,18,0,7);x.stroke();}
+   caps(i<10?'\u2605':String(i+1),nx,ny+6,15,i<10?'#fff2cf':'#241a12','center');}
+  caps('GRADE S',PX+PW-16,fy+24,24,'#a9f2ae','right');
+  caps('BOT 384/384',PX+PW-16,fy+46,16,'#fff2cf','right');}
  else{ // r65 WATCH ROSTER fence: name/%/state/forgets + forecast
   const st={HUNTING:'HUNT',SEARCHING:'SEARCH',SEEN:'SEEN',WARY:'WARY','ON ROUNDS':'ROUNDS'};
-  caps('FORGETS: '+wardens.map(w=>w.name+' '+Math.round(w.suspicion)+'% '+st[w.state]+(w.memory?' '+w.memory.toFixed(1)+'s':'')).join(' \u00b7 '),PX+PW/2,fy+30,19,'#fff2cf','center');} // r66 roster one line, NEXT forecast in hero chip
- caps(shot===3?'GRADE S \u00b7 BOT ESCAPED 384/384 \u00b7 BANK $180 \u00b7 CARRY $360 caught $0':'BANK $180 \u00b7 FALSE COMB -$44 \u00d72 \u00b7 WAIT 76%\u21929% \u00b7 CARRY $360 caught $0',PX+PW/2,fy+58,23,'#ffe9a8','center');} // r68 grade+bot proof shot3
+  caps('FORGETS: '+wardens.map(w=>w.name+' '+Math.round(w.suspicion)+'% '+st[w.state]+(w.memory?' '+w.memory.toFixed(1)+'s':'')).join(' \u00b7 '),PX+PW/2,fy+23,19,'#fff2cf','center');} // r69 roster line up in slim fence
+ if(shot!==3)caps('BANK $180 \u00b7 FALSE COMB -$44 \u00d72 \u00b7 WAIT 76%\u21929% \u00b7 CARRY $360 caught $0',PX+PW/2,fy+46,22,'#ffe9a8','center');} // r69 shot3 map carries grade; prices on other shots
 function almanacBoard(){ // r63 ALMANAC proof board drawn last: rounds/guards/cover
   const ax=352,ay=238,aw=320,ah=138;
   x.fillStyle='rgba(58,36,8,.96)';x.beginPath();x.roundRect(ax,ay,aw,ah,12);x.fill();

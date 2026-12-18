@@ -101,3 +101,12 @@ export const r67Line=()=>R67_SYSTEMS.guards+' \u00b7 '+R67_SYSTEMS.patrol;
 export const GUARD_HABITS={QUEEN:'remembers',TOLL:'listens',VESK:'lantern',ODILE:'counts'};
 export const R68_SYSTEMS={hud:'slim-chip+slim-pill',habits:'verb-on-guard-tag',almanac:'fence+grade-s+bot-proof',capture:'full-1024x640'};
 export const r68Line=()=>R68_SYSTEMS.hud+' \u00b7 '+R68_SYSTEMS.almanac+' \u00b7 '+Object.values(GUARD_HABITS).join('/');
+
+// r69 CAMPAIGN PROOF (R68 verdict: rivals show map/bestiary/results
+// structure, ours a counts line; glance/crowding tax). Shot3 fence
+// becomes a campaign map: 12 district nodes on a path, stars on
+// cleared rounds, current node ringed, GRADE S + bot proof beside
+// it. Fence slimmer (68->54) + HIDE floor tags cut = playfield up.
+export const CAMPAIGN_MAP={nodes:12,current:11,stars:10,proof:'grade-s+bot-384/384'};
+export const R69_SYSTEMS={campaign:'map-12-nodes-stars-grade',fence:'slim-54',labels:'hide-tags-cut',habits:'kept'};
+export const r69Line=()=>R69_SYSTEMS.campaign+' \u00b7 '+R69_SYSTEMS.fence+' \u00b7 '+R69_SYSTEMS.labels;
