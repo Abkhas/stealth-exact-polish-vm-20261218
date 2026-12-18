@@ -6,6 +6,13 @@
 // SEEN carry the belief badge, alarm-recovery carries the near-miss
 // counter instead — never badge AND counter stacked on one board.
 export function hudPlate(shot){return shot===4?'counter':'badge';}
+// r34 ONE planner/cools line merged into the single plate (NEXT MOVE
+// strip retired): priced options + cools arc read in one place.
+export function plannerLine(shot){
+  if(shot===2) return 'NEXT: BREAK LINE \u2192 seen 100%\u21929% \u00b7 BANK $180 safe';
+  if(shot===4) return 'NEXT: WAIT cools 45%\u219218% \u00b7 BANK $180 safe \u00b7 CARRY $360';
+  return 'NEXT: BANK $180 safe \u00b7 WAIT 76%\u219218% \u00b7 CARRY $0';
+}
 export function sceneBadge(shot){
   // r28 decision OFF the badge: priced on the trail tag itself,
   // cools in the top glyph pill; badge is one belief line only

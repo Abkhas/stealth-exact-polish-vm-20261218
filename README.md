@@ -6,6 +6,7 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 34: HUD density — glyph pill + interest arc hero warden only (others actor-only), one planner/cools line merged into the single plate, NEXT MOVE strip retired + board taller; pale floor + hero cone + signage + prints kept.
 Round 33: floor/cone contrast — pale desaturated slate floor, ONE hero cone on cover (other owls thin wedges elsewhere), bottom strips thinner + board taller; signage + forecast + prints + one-plate kept.
 Round 31: breadth back without rail — almanac counts painted on dock sign planks standing in the canal (12 districts / 4 wardens / 4 tricks / 20 cover / 1,152 medals), per-guard forecast word merged into every glyph pill (looks away / forgets / cooling / turns south + %), single canal scene + soft fan + footprint belief + near-miss counter kept.
 Round 30: cover one clean canal scene (rail/breadth off, board 1016x602), soft feathered vision fan, footprint belief (paired wet prints toes-back, MARA BELIEVES THE PRINTS), near-miss alarm counter on board (76%→18% · ALARM 2/3 BELLS).

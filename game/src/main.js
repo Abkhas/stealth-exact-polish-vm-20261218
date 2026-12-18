@@ -10,7 +10,7 @@ import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
 import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE} from './systems/belief.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
-import {sceneBadge,hudPlate} from './hud/badges.js';
+import {sceneBadge,hudPlate,plannerLine} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
@@ -28,7 +28,7 @@ const shot=+new URLSearchParams(location.search).get('shot')||0;
 // r13: playfield share up — rail 132->108, header/footer thinner,
 // NEXT MOVE leaves the board for its own strip below it, so no HUD
 // box buries the play area (r12 Sunthread/internal complaint).
-const PX=4,PY=30,PW=shot===1?1016:924,PH=shot===1?602:518,CW=PW/3,CH=PH/3; // r30 cover ONE clean canal scene: rail off, board full-width 1016x602
+const PX=4,PY=30,PW=shot===1?1016:924,PH=shot===1?602:558,CW=PW/3,CH=PH/3; // r30 cover ONE clean canal scene: rail off, board full-width 1016x602
 let round=shot===1?5:shot===2?2:shot===3?5:shot===4?8:0, t=shot?42.8:0, mode=shot===3?'grade':shot?'play':'title';
 // r9 shot composition: three DISTINCT gameplay states + grade (title
 // shot dropped — half the r8 sheet was meta, gameplay shots identical).
@@ -392,7 +392,9 @@ function drawActors(){
   w.angle=shot===2&&i===0?Math.atan2(player.y-w.y,player.x-w.x)
    :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
    :shot===1?.55:shot===2?2.7:shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
-  cone(w,i===heroConeIdx(wardens));actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||30,'owl');
+  const hero=i===heroConeIdx(wardens);
+  cone(w,hero);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||30,'owl');
+  if(!hero)return; // r34 HUD density: glyph pill + interest arc HERO warden only, others actor-only
   // r24 ONE teaching element, board-scale, NO plate stack: each owl
   // carries its own next-move glyph merged into the actor — a fat
   // curved look-away arrow over the head (turn direction) with the
@@ -446,18 +448,20 @@ function drawActors(){
  const badge=sceneBadge(shot); // r32 one floating plate per shot
  if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const mw=shot===4?360:shot===1?368:330,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?210:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=54; // r28 badge ONE belief line, no popup stack over playfield
+ const mw=shot===4?360:shot===1?430:430,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?210:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const mh=80; // r34 badge belief + planner/cools merged, one plate
  const my=shot===2?PY+10:Math.max(PY+8,player.y-132);
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badge.text,mx+mw/2,my+36,22,badge.col,'center');}
+ caps(badge.text,mx+mw/2,my+34,22,badge.col,'center');
+ txt(plannerLine(shot),mx+mw/2,my+64,16,'#fff2cf','center','Arial');}
  // r30 NEAR-MISS ALARM COUNTER on the board itself (WRONGFOOT tell):
  // bells rung 2/3, near-miss cools 76->18, no rail needed to read it
  if(hudPlate(shot)==='counter'){const nm=nearMissCounter(wardens,shot); // r32 counter replaces badge on shot4
   const nx2=PX+12,ny2=PY+12;
-  plate(nx2,ny2,404,40,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,404,40);
+  plate(nx2,ny2,452,66,'rgba(23,17,11,.94)');x.strokeStyle='#ffb35c';x.lineWidth=3;x.strokeRect(nx2,ny2,452,66);
   txt('\uD83D\uDD14',nx2+26,ny2+29,22,'#ffd98a','center');
-  caps('NEAR-MISS '+nm.from+'%\u2192'+nm.to+'% \u00b7 ALARM '+nm.rung+'/'+nm.of+' BELLS',nx2+222,ny2+27,17,'#fff2cf','center');}
+  caps('NEAR-MISS '+nm.from+'%\u2192'+nm.to+'% \u00b7 ALARM '+nm.rung+'/'+nm.of+' BELLS',nx2+240,ny2+27,17,'#fff2cf','center');
+  txt(plannerLine(shot),nx2+226,ny2+54,16,'#ffd98a','center','Arial');}
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
 function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
@@ -548,7 +552,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 function draw(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);
  if(mode==='title'){title();return;}
  if(mode==='grade'){grade();return;}
- drawMaze();drawActors();header();if(shot!==1){rail();nextMove();footer();}} // r30 cover = one clean canal scene, rail/breadth off cover
+ drawMaze();drawActors();header();if(shot!==1){rail();footer();}} // r34 planner merged into plate, NEXT MOVE strip retired; r30 cover one clean canal scene
 let last=performance.now();
 function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!shot&&mode==='play'){t+=dt;const a=axis();player.sneak=!!keys.shift;
