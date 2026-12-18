@@ -10,7 +10,7 @@ export const TRAITS={
 };
 export function makeWarden(name,x,y,wps){
   const tr=TRAITS[name]||{};
-  return {name,x,y,wps,suspicion:0,state:'ON ROUNDS',timer:3.2,angle:0,r:34,wary:0,
+  return {name,x,y,wps,suspicion:0,state:'ON ROUNDS',timer:3.2,angle:0,r:26,wary:0,
     sight:tr.sight||178,trait:tr.trait||'the Watch',rule:tr.rule||''};
 }
 export function wardenChip(w){

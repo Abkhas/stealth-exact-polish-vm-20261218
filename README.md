@@ -6,7 +6,7 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
-Round 19: almanac counts (12 districts, 4 wardens, 4 tricks, 20
+Round 21: lever change — actors shrink (PIP r38→29, owls r34→26), roster chips cut 4→2, strips off the cover (board 452→556px, one clean scene: cone + EXIT + shade), almanac counts on the grade shot only with labels the same size as numbers. Round 19: almanac counts (12 districts, 4 wardens, 4 tricks, 20
 cover, 1,152 medals), roster interest % and NEXT MOVE odds move to
 the cover rail only; belief headline + pale cold floor kept, board
 taller, bottom strip is headline only. Round 18: belief headline
