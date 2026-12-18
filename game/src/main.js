@@ -4,7 +4,7 @@ import {rayHit, } from './world/raycast.js';
 import {patrolPoint} from './world/patrol.js';
 import {lightAt} from './world/lightMap.js';
 import {makePlayer} from './actors/player.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastWord,forecastPaint,forecastLine,intentLine,memoryGlyph,turnTiming} from './actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastWord,forecastPaint,forecastLine,intentLine,memoryGlyph,turnTiming,guardLook,patrolRoute} from './actors/warden.js'; // r67 distinct guards
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift,windCover,dynamicCover} from './systems/forecast.js'; // r52 dynamic cover
@@ -675,13 +675,19 @@ function actor(p,col,r,kind){
   x.strokeStyle='#7a4a08';x.lineWidth=3;x.stroke();
   x.fillStyle='#fff2cf';x.beginPath();x.ellipse(p.x+r*.6,p.y+r*.36,r*.12,r*.18,-.5,0,7);x.fill();
  }else{
-  const queen=p.name==='QUEEN';
-  x.fillStyle=col;x.beginPath();x.ellipse(p.x,p.y,r*.94,r,0,0,7);x.fill();
-  x.strokeStyle='#fff';x.lineWidth=4;x.stroke();
-  x.save();x.beginPath();x.ellipse(p.x,p.y,r*.94,r,0,0,7);x.clip();
+  const queen=p.name==='QUEEN',look=guardLook(p); // r67 distinct silhouette/colour/prop per role
+  // body shape per role: queen gown flare, toll bell round, vesk slim tall, odile square
+  x.fillStyle=col;x.beginPath();
+  if(look.shape==='crown-gown'){x.moveTo(p.x,p.y-r);x.quadraticCurveTo(p.x+r*1.25,p.y+r*.2,p.x+r*1.05,p.y+r*1.05);x.lineTo(p.x-r*1.05,p.y+r*1.05);x.quadraticCurveTo(p.x-r*1.25,p.y+r*.2,p.x,p.y-r);}
+  else if(look.shape==='bell-ear'){x.moveTo(p.x,p.y-r*1.05);x.quadraticCurveTo(p.x+r*1.15,p.y-r*.2,p.x+r*1.02,p.y+r*.95);x.lineTo(p.x-r*1.02,p.y+r*.95);x.quadraticCurveTo(p.x-r*1.15,p.y-r*.2,p.x,p.y-r*1.05);}
+  else if(look.shape==='lantern-slim'){x.ellipse(p.x,p.y,r*.72,r*1.18,0,0,7);}
+  else{x.roundRect(p.x-r*.88,p.y-r*.95,r*1.76,r*1.95,r*.28);}
+  x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.stroke();
+  x.save();x.beginPath();x.ellipse(p.x,p.y,r*1.1,r*1.1,0,0,7);x.clip();
   x.fillStyle='rgba(255,211,106,.9)';
-  x.fillRect(p.x-r,p.y+r*.05,r*2,r*.26);x.fillRect(p.x-r,p.y+r*.5,r*2,r*.26);
+  x.fillRect(p.x-r*1.2,p.y+r*.05,r*2.4,r*.26);x.fillRect(p.x-r*1.2,p.y+r*.5,r*2.4,r*.26);
   x.restore();
+  x.strokeStyle=look.dark;x.lineWidth=5;x.beginPath();x.ellipse(p.x,p.y+r*.98,r*.95,r*.18,0,0,Math.PI);x.stroke();
   x.fillStyle='#fff8e6';x.beginPath();x.ellipse(p.x,p.y-r*.4,r*.58,r*.46,0,0,7);x.fill();
   x.strokeStyle='#7a4a08';x.lineWidth=2.5;x.stroke();
   for(const sgn of[-1,1]){x.fillStyle='#fff';x.beginPath();x.arc(p.x+sgn*r*.3,p.y-r*.48,r*.24,0,7);x.fill();
@@ -700,10 +706,35 @@ function actor(p,col,r,kind){
    x.lineTo(p.x+r*.52,p.y-r*.86);x.closePath();x.fill();
    x.strokeStyle='#7a4a08';x.lineWidth=3;x.stroke();
    x.fillStyle='#c1122f';x.beginPath();x.arc(p.x,p.y-r*1.02,6,0,7);x.fill();}
-  else{for(const sgn of[-1,1]){x.strokeStyle='#3a2408';x.lineWidth=3.5;
-   x.beginPath();x.moveTo(p.x+sgn*r*.22,p.y-r*.8);
-   x.quadraticCurveTo(p.x+sgn*r*.46,p.y-r*1.14,p.x+sgn*r*.6,p.y-r*1.06);x.stroke();
-   x.fillStyle='#c1122f';x.beginPath();x.arc(p.x+sgn*r*.6,p.y-r*1.06,5.5,0,7);x.fill();}}
+  else if(look.prop==='bell'){ // TOLL: giant bell hat + ear discs
+   const bg=x.createLinearGradient(p.x-r,0,p.x+r,0);bg.addColorStop(0,'#8a6a1c');bg.addColorStop(.5,'#ffd36a');bg.addColorStop(1,'#8a6a1c');
+   x.fillStyle=bg;x.beginPath();x.moveTo(p.x-r*.62,p.y-r*.78);x.quadraticCurveTo(p.x-r*.55,p.y-r*1.5,p.x,p.y-r*1.52);
+   x.quadraticCurveTo(p.x+r*.55,p.y-r*1.5,p.x+r*.62,p.y-r*.78);x.closePath();x.fill();
+   x.strokeStyle='#5d4212';x.lineWidth=3.5;x.stroke();
+   x.fillStyle='#5d4212';x.fillRect(p.x-r*.68,p.y-r*.84,r*1.36,8);
+   x.beginPath();x.arc(p.x,p.y-r*.66,7,0,7);x.fill();
+   for(const sgn of[-1,1]){x.fillStyle='#ffd36a';x.beginPath();x.arc(p.x+sgn*r*.78,p.y-r*.34,r*.3,0,7);x.fill();
+    x.strokeStyle=look.dark;x.lineWidth=3.5;x.stroke();
+    x.fillStyle=look.dark;x.beginPath();x.arc(p.x+sgn*r*.78,p.y-r*.34,r*.13,0,7);x.fill();}}
+  else if(look.prop==='lantern'){ // VESK: carried lantern, glow pool
+   glow(x,p.x+r*.95,p.y+r*.1,74,'rgba(255,205,90,.75)');
+   x.strokeStyle='#3a2408';x.lineWidth=4;x.beginPath();x.moveTo(p.x+r*.45,p.y+r*.25);x.lineTo(p.x+r*.95,p.y-r*.42);x.stroke();
+   x.fillStyle='#2b2114';x.beginPath();x.roundRect(p.x+r*.72,p.y-r*.42,r*.46,r*.62,6);x.fill();
+   x.fillStyle='#ffd36a';x.beginPath();x.roundRect(p.x+r*.79,p.y-r*.34,r*.32,r*.46,5);x.fill();
+   x.strokeStyle='#7a4a08';x.lineWidth=3;x.strokeRect(p.x+r*.72,p.y-r*.42,r*.46,r*.62);
+   for(const sgn of[-1,1]){x.strokeStyle='#3a2408';x.lineWidth=3.5;
+    x.beginPath();x.moveTo(p.x+sgn*r*.2,p.y-r*.95);x.quadraticCurveTo(p.x+sgn*r*.5,p.y-r*1.45,p.x+sgn*r*.68,p.y-r*1.3);x.stroke();
+    x.fillStyle='#c9a7eb';x.beginPath();x.arc(p.x+sgn*r*.68,p.y-r*1.3,7,0,7);x.fill();}}
+  else{ // ODILE: abacus frame with beads + spectacles
+   x.strokeStyle='#3a2408';x.lineWidth=4;x.beginPath();x.roundRect(p.x-r*.62,p.y+r*.18,r*1.24,r*.62,7);x.stroke();
+   x.fillStyle='rgba(255,248,230,.92)';x.beginPath();x.roundRect(p.x-r*.62,p.y+r*.18,r*1.24,r*.62,7);x.fill();
+   for(let row=0;row<2;row++){x.strokeStyle='#8a6a1c';x.lineWidth=2.5;
+    x.beginPath();x.moveTo(p.x-r*.56,p.y+r*(.36+row*.28));x.lineTo(p.x+r*.56,p.y+r*(.36+row*.28));x.stroke();
+    for(let b=0;b<4;b++){x.fillStyle=['#c1122f','#ffd36a','#2563eb','#0e7c86'][(b+row)%4];
+     x.beginPath();x.arc(p.x-r*.42+b*r*.26+(row?r*.1:0),p.y+r*(.36+row*.28),r*.11,0,7);x.fill();}}
+   x.strokeStyle='#241a12';x.lineWidth=3.5;
+   for(const sgn of[-1,1]){x.beginPath();x.arc(p.x+sgn*r*.3,p.y-r*.48,r*.3,0,7);x.stroke();}
+   x.beginPath();x.moveTo(p.x-r*.02,p.y-r*.48);x.lineTo(p.x+r*.02,p.y-r*.48);x.stroke();}
   // stinger down
   x.fillStyle='#3a2408';x.beginPath();
   x.moveTo(p.x-r*.16,p.y+r*.92);x.lineTo(p.x+r*.16,p.y+r*.92);x.lineTo(p.x,p.y+r*1.3);x.closePath();x.fill();
@@ -716,6 +747,25 @@ function drawActors(){
    :shot===1&&i===0?Math.atan2(beliefSpot(1,player,CW,CH).y-w.y,beliefSpot(1,player,CW,CH).x-w.x):shot===1?Math.atan2(player.y-w.y,player.x-w.x):shot===2?2.7: // r36 MARA follows prints
    shot===4?[2.6,0,-2.2,.8][i]:shot===3?[2.8,-2.4,.6,-.7][i]:Math.atan2(player.y-w.y,player.x-w.x); // r37 owls face away from shade
   const hero=i===heroConeIdx(wardens);
+  { // r67 patrol BEHAVIOUR on floor: dashed route in guard colour
+   // curving to next turn, arrowhead + turn-second pips.
+   const look=guardLook(w),rt=patrolRoute(w),[vx,vy]=rt.vec;
+   const ex=w.x+vx*150,ey=w.y+vy*150+56,cx4=w.x+vx*80-vy*44,cy4=w.y+56+vy*60+vx*30;
+   x.save();x.strokeStyle='rgba(0,0,0,.75)';x.lineWidth=9;x.lineCap='round';x.setLineDash([13,11]);
+   x.beginPath();x.moveTo(w.x,w.y+56);x.quadraticCurveTo(cx4,cy4,ex,ey);x.stroke();
+   x.strokeStyle=look.col;x.lineWidth=5.5;
+   x.beginPath();x.moveTo(w.x,w.y+56);x.quadraticCurveTo(cx4,cy4,ex,ey);x.stroke();x.setLineDash([]);
+   const ha=Math.atan2(ey-cy4,ex-cx4);
+   x.fillStyle=look.col;x.strokeStyle='rgba(0,0,0,.85)';x.lineWidth=2.5;
+   x.beginPath();x.moveTo(ex+Math.cos(ha)*20,ey+Math.sin(ha)*20);
+   x.lineTo(ex+Math.cos(ha+2.6)*14,ey+Math.sin(ha+2.6)*14);
+   x.lineTo(ex+Math.cos(ha-2.6)*14,ey+Math.sin(ha-2.6)*14);x.closePath();x.fill();x.stroke();
+   for(let pi=0;pi<rt.pips;pi++){const tt2=(pi+1)/(rt.pips+1);
+    const qx=(1-tt2)*(1-tt2)*w.x+2*(1-tt2)*tt2*cx4+tt2*tt2*ex;
+    const qy=(1-tt2)*(1-tt2)*(w.y+56)+2*(1-tt2)*tt2*cy4+tt2*tt2*ey;
+    x.fillStyle='#fff2cf';x.beginPath();x.arc(qx,qy-13,6,0,7);x.fill();
+    x.strokeStyle=look.dark;x.lineWidth=2.5;x.stroke();}
+   x.restore();}
   cone(w,hero);
   // r43 SUBTRACT: turn arc HERO owl only, thinner/fainter — r42
   // arcs on every owl read as clutter and INKPAW collapsed.
@@ -736,7 +786,10 @@ function drawActors(){
     x.fillStyle=tcol;x.beginPath();x.ellipse(0,0,6,3.6,0,0,7);x.fill();
     x.restore();}
    x.restore();}
-  actor(w,w.state==='SEEN'?'#c1122f':w.name==='QUEEN'?'#8a4a08':'#a85a10',w.r||30,'bee'); // r57 queen/guard bees
+  actor(w,guardLook(w).col,w.r||30,'bee'); // r67 body colour = role, even SEEN
+  if(w.state==='SEEN'){x.strokeStyle='#ff1740';x.lineWidth=6;x.beginPath();x.arc(w.x,w.y,(w.r||46)+14,0,7);x.stroke();}
+  caps(w.name,w.x+2,w.y+(w.r||46)+34,21,'rgba(0,0,0,.92)','center'); // r67 name tag in guard colour
+  caps(w.name,w.x,w.y+(w.r||46)+32,21,guardLook(w).col==='#2563eb'?'#7db4ff':guardLook(w).col,'center');
   { // r64 SUBTRACT: boxed chip HERO guard only; others painted
    // name/%/forgets on the floor, memory as a shrinking teal arc.
    const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';

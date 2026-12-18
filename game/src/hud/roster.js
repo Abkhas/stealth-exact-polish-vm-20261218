@@ -83,3 +83,11 @@ export const r65Line=()=>R65_SYSTEMS.hook+' \u00b7 '+R65_SYSTEMS.roster+' \u00b7
 // (fence carries roster), sign one line, fence two lines, playfield up.
 export const R66_SYSTEMS={cover:'one-idea-false-comb',labels:'hero-chip-only',fence:'roster+price-two-lines',heard:'clear-of-sign'};
 export const r66Line=()=>R66_SYSTEMS.cover+' \u00b7 '+R66_SYSTEMS.labels+' \u00b7 '+R66_SYSTEMS.fence;
+
+// r67 DISTINCT GUARDS + PATROL BEHAVIOUR (R66 verdict: similar bee
+// faces, percentages read as odds). Silhouette/colour/prop per role
+// (crown-gown crimson QUEEN, bell-ear teal TOLL, lantern violet
+// VESK, abacus blue ODILE), name tag in guard colour, dashed patrol
+// route + forecast arrow + turn pips painted on the floor.
+export const R67_SYSTEMS={guards:'distinct-silhouette-colour-prop',patrol:'dashed-route-forecast-arrow-pips',tags:'name-in-guard-colour',fence:'kept'};
+export const r67Line=()=>R67_SYSTEMS.guards+' \u00b7 '+R67_SYSTEMS.patrol;

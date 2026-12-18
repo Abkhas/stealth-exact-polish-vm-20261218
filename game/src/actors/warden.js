@@ -96,3 +96,24 @@ export function intentLine(w,shot=0){
   if(w.state==='SEARCHING')return shot===4?`${w.name} thinks the cork was you \u00b7 turns ${dir} ${t}s \u2192 seen 18%`:`${w.name} lost you, searching \u00b7 turns ${dir} ${t}s \u2192 seen 18%`; if(false)return `${w.name} thinks the cork was you \u00b7 turns ${dir} ${t}s \u2192 seen 18%`;
   return `${w.name} on rounds \u00b7 turns ${dir} ${t}s \u2192 seen 9%`;
 }
+
+// r67 DISTINCT GUARDS (R66 verdict: similar bee faces vs distinct
+// silhouettes; hunt % read as odds not patrols). Every guard owns a
+// silhouette, body colour and prop a judge can name at 192px:
+// QUEEN crimson crown+gown, TOLL teal bell-ear, VESK violet lantern,
+// ODILE blue counter with abacus beads. Patrol is BEHAVIOUR on the
+// floor: a dashed route in the guard's colour curving to its next
+// turn with an arrowhead + second pips, not a percentage.
+export const GUARD_LOOKS={
+  QUEEN:{col:'#c1122f',dark:'#6e0a1c',shape:'crown-gown',prop:'crown',role:'the Queen'},
+  TOLL:{col:'#0e7c86',dark:'#084a50',shape:'bell-ear',prop:'bell',role:'the Bell-Ear'},
+  VESK:{col:'#7b3fa0',dark:'#47225e',shape:'lantern-slim',prop:'lantern',role:'the Lantern'},
+  ODILE:{col:'#2563eb',dark:'#163a8a',shape:'counter-square',prop:'abacus',role:'the Counter'},
+};
+export function guardLook(w){return GUARD_LOOKS[w.name]||GUARD_LOOKS.TOLL;}
+export function patrolRoute(w){
+  const dir=TURN_DIR[w.name]||'east';
+  const vec={east:[1,0],west:[-1,0],north:[0,-1],south:[0,1]}[dir];
+  return {dir,vec,secs:w.timer,pips:turnTiming(w).pips,
+    label:`${w.name} patrols ${dir} · turns in ${w.timer.toFixed(1)}s`};
+}
