@@ -1,10 +1,12 @@
-# THE BELLWATCH LEDGER
+# THE GLASS BEEKEEPER
 
 [![make.fun](https://make.fun/badge/best-stealth-game-20261216-1200.svg)](https://make.fun/c/best-stealth-game-20261216-1200)
 [![rank](https://make.fun/badge/best-stealth-game-20261216-1200/Abkhas/stealth-exact-polish-vm-20261218/rank.svg)](https://make.fun/c/best-stealth-game-20261216-1200)
 [![reward](https://make.fun/badge/best-stealth-game-20261216-1200/Abkhas/stealth-exact-polish-vm-20261218/reward.svg)](https://make.fun/c/best-stealth-game-20261216-1200)
 
-**PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
+**PIP the bee-thief banks the honey. Carry the comb. Mind the queen.**
+
+Round 57: NEW FAMILY — THE GLASS BEEKEEPER. One glass apiary at dawn in every shot (glass dome arcs, great hive, sunflower rows, orchard trees); smoke is the moving cover, the queen and her guard-bees remember, cool, and believe a false comb (-$44). Four hive machines in-scene: comb vault, queen cell, glass-dome sunbeam, honey press. One plate, HIDE tag, bank $180 / carry $360 kept.
 
 Round 54: multi-level machine evidence in the one coherent place — every shot a different level of the same Bellfoundry Canal (LV 145 / 41 / 344 / 237), hanging lock sign with giant LV number, round name, variant and 12 round pips (12 rounds x 32 variants = 384 levels), cover layout seeded per level; place never changes, level always does.
 Round 53: single coherent level + original art identity — the same Bellfoundry Canal at night in every shot (indigo rooftops, great bell tower with lit bell + clock, moon/stars, chimney smoke, cobbled street to the tide gate, string lights); four district hues and the shade timer pill subtracted, moon rides the shade front; state changes, place never does.

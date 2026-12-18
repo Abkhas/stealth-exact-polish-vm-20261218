@@ -17,11 +17,11 @@ export function plannerLine(shot){
 export function sceneBadge(shot){
   // r28 decision OFF the badge: priced on the trail tag itself,
   // cools in the top glyph pill; badge is one belief line only
-  const decision='FALSE SCENT -$44 · BANK safe · WAIT cools';
-  if(shot===2) return {text:'SEEN — BREAK THE LINE',decision,fill:'#4a1118',col:'#ffb3ba'};
-  if(shot===4) return {text:'TOLL THINKS CORK WAS PIP ✗',decision,fill:'#241a10',col:'#a9f2ae'};
-  if(shot===3) return {text:'WAIT IN SHADE — MARA COOLS',decision,fill:'#173d22',col:'#a9f2ae'}; // r37 grade/meta -> gameplay
-  return {text:'MARA BELIEVES THE PRINTS ✗',decision,fill:'#241a10',col:'#a9f2ae'}; // r30 footprint belief headline
+  const decision='FALSE COMB -$44 · BANK safe · WAIT cools';
+  if(shot===2) return {text:'STUNG — BREAK THE SWARM',decision,fill:'#4a1118',col:'#ffb3ba'};
+  if(shot===4) return {text:'TOLL THINKS SMOKER WAS PIP ✗',decision,fill:'#241a10',col:'#a9f2ae'};
+  if(shot===3) return {text:'WAIT IN SMOKE — QUEEN COOLS',decision,fill:'#173d22',col:'#a9f2ae'}; // r37 grade/meta -> gameplay
+  return {text:'QUEEN BELIEVES THE FALSE COMB ✗',decision,fill:'#241a10',col:'#a9f2ae'}; // r30 footprint belief headline
 }
 
 // r37 badge+planner ONE line (sheet crowd subtract): belief/state +
@@ -36,8 +36,8 @@ export function plannerSentence(shot){ // r48 INKPAW tell: planner WITH timer, b
 }
 export const PLANNER_SCALE='384 LEVELS \u00b7 4 WARDENS'; // r48 roster scale riding the planner line
 export function badgeLine(shot){
-  if(shot===2) return 'SEEN \u2014 BREAK THE LINE'; // r40 badge one clause, numbers subtracted
-  if(shot===3) return 'WAIT IN SHADE \u2014 MARA COOLS'; // r40 one clause; count signs carry breadth
-  if(shot===4) return 'NEAR-MISS \u2014 THE BELLS COOL'; // r40 one clause
-  return 'MARA BELIEVES THE PRINTS \u2717'; // r38 belief only; WAIT/BANK/CARRY priced on planks
+  if(shot===2) return 'STUNG \u2014 BREAK THE SWARM'; // r40 badge one clause, numbers subtracted
+  if(shot===3) return 'WAIT IN SMOKE \u2014 QUEEN COOLS'; // r40 one clause; count signs carry breadth
+  if(shot===4) return 'NEAR-MISS \u2014 THE HIVE COOLS'; // r40 one clause
+  return 'QUEEN BELIEVES THE FALSE COMB \u2717'; // r38 belief only; WAIT/BANK/CARRY priced on planks
 }
