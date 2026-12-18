@@ -9,7 +9,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine} from '../game/src/hud/badges.
 import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE,BELIEF_HERO} from '../game/src/systems/belief.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
-import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
+import {ROOMS,SCENE_IDENTITY,SHOT3_PLACE} from '../game/src/world/rooms.js';
 import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,rosterLine,rosterState} from '../game/src/hud/roster.js';
 import {nearMissCounter} from '../game/src/systems/alarm.js';
 import {FLOOR_TONES,heroConeIdx} from '../game/src/fx/cones.js';
@@ -50,7 +50,7 @@ const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name===
    &&Math.abs(tr[10].x-sp.x)<.01&&beliefSpot(2,pl,301,165)===null
    &&beliefLine(mara,sp)==='MARA follows your bell-scent \u2192 wrong stall';})();
 const rosterOk=ALMANAC_GIANT.length===6&&ALMANAC_GIANT[0][0]==='384'&&ALMANAC_COUNTS.length===5&&ALMANAC_COUNTS[0]==='12 DISTRICTS'&&rosterLine({name:'MARA',suspicion:76})==='MARA 76%'&&rosterState({state:'HUNTING',timer:2})==='HUNTING · 2.0s';
-const signOk=DOCK_SIGNS.length===5&&opts.length===3&&opts[0].label==='BANK $180'&&opts[1].label==='CARRY $360'&&opts[2].label.startsWith('WAIT')&&opts[2].detail==='76%\u21929%' // r38 priced planks
+const signOk=SHOT3_PLACE==='night tide - the last bell'&&badgeLine(3).includes('BANK $180')&&DOCK_SIGNS.length===5&&DOCK_SIGNS[4][0]==='1,152'&&opts.length===3&&opts[0].label==='BANK $180'&&opts[1].label==='CARRY $360'&&opts[2].label.startsWith('WAIT')&&opts[2].detail==='76%\u21929%' // r38 priced planks
  &&forecastWord({name:'MARA',state:'HUNTING'})==='looks away'&&forecastWord({name:'TOLL',state:'SEARCHING'})==='forgets'
  &&forecastWord({name:'VESK',state:'WARY'})==='cooling'&&forecastWord({name:'ODILE',state:'ON ROUNDS'})==='turns south'
  &&forecastWord({name:'MARA',state:'SEEN'})==='break line';
@@ -58,5 +58,5 @@ const floorOk=FLOOR_TONES.length===2&&FLOOR_TONES[0]==='#c9dee3'&&FLOOR_TONES[1]
 const paintOk=forecastPaint({name:'MARA',state:'HUNTING',suspicion:76,timer:2.0})==='MARA 2.0s looks away 76\u219218%'&&forecastPaint({name:'TOLL',state:'SEARCHING',suspicion:45,timer:2.4})==='TOLL 2.4s forgets 45\u219218%'&&forecastPaint({name:'VESK',state:'WARY',suspicion:18,timer:1.4})==='VESK 1.4s cooling 18%'&&forecastPaint({name:'ODILE',state:'ON ROUNDS',suspicion:0,timer:3.8})==='ODILE 3.8s turns south 0%'; // r35 floor paint per owl
 const hudOk=hudPlate(1)==='badge'&&hudPlate(2)==='badge'&&hudPlate(3)==='badge'&&hudPlate(4)==='counter'&&plannerLine(1).includes('WAIT 76%')&&plannerLine(3).includes('WAIT 48%')&&plannerLine(4).includes('BANK $180')&&badgeLine(1).includes('BELIEVES')&&badgeLine(3).includes('WAIT IN SHADE')&&sceneBadge(3).text.includes('MARA COOLS'); // r37 one-line badge, shot3 gameplay
 const nmOk=nearMissCounter([{suspicion:76},{suspicion:45}],1).line==='NEAR-MISS 76%\u219218% \u00b7 ALARM 2/3 BELLS'&&nearMissCounter([{suspicion:100}],2).rung===3;
-console.log(JSON.stringify({sheetR38:'NEXT MOVE canal planks timer paint 20px badge de-dup',signOk,nmOk,hudOk,paintOk,floorOk,beliefHero:BELIEF_HERO,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
+console.log(JSON.stringify({sheetR39:'hybrid count signs shot3 planks cover night-tide place timer paint 20px badge',signOk,nmOk,hudOk,paintOk,floorOk,beliefHero:BELIEF_HERO,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
 if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk||!nmOk||!signOk||!hudOk||!floorOk)process.exit(1);

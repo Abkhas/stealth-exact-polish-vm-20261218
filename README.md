@@ -6,6 +6,7 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 39: hybrid — almanac count signs restored on shot3 canal (12 districts / 4 wardens / 4 tricks / 20 cover / 1,152 medals), priced NEXT MOVE planks cover only, shot3 night-tide place dressing (blue floor, navy canal + moon glitter, rain, flooded pools, different cover objects, NIGHT TIDE · THE LAST BELL painted label) kills same-view; 20px timer paint + belief badge kept.
 Round 38: planning evidence back board-scale without crowd — priced NEXT MOVE options (1 BANK $180 safe / 2 CARRY $360 caught $0 / 3 WAIT 1.6s 76%→9%) as three dock-sign planks standing in the canal on the full-width shots (replacing the five count signs), per-guard timer floor paint enlarged to 20px (hero+one owl), cover badge de-duplicated to the belief line only; 4-gameplay sheet + snow floor + belief hero kept.
 Round 37: subtract sheet crowd — grade/meta shot becomes a third gameplay state (WAIT in shade, MARA cools 38%→18%, full-width canal + dock signage), forecast floor paint hero+one owl only, badge/planner one 46px line, props 9→5 bigger checkerboard cover; snow floor + belief hero + signage kept.
 Round 34: HUD density — glyph pill + interest arc hero warden only (others actor-only), one planner/cools line merged into the single plate, NEXT MOVE strip retired + board taller; pale floor + hero cone + signage + prints kept.

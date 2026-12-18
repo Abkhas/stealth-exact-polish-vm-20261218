@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,rosterLine,rosterState} from './hud/roster.js';
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,rosterLine,rosterState} from './hud/roster.js'; // r39 hybrid signs
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -53,8 +53,8 @@ if(shot===2){ // MARA on the player, others closing from other rooms
 if(shot===3){ // r37 WAIT state: MARA cools searching wrong side, PIP in shade
  wardens[0].x=PX+CW*.55;wardens[0].y=PY+CH*.62;wardens[0].suspicion=48;wardens[0].state='SEARCHING';wardens[0].timer=2.8;
  wardens[1].x=PX+CW*2.45;wardens[1].y=PY+CH*.72;
- wardens[2].x=PX+CW*.6;wardens[2].y=PY+CH*2.45;
- wardens[3].x=PX+CW*2.5;wardens[3].y=PY+CH*2.4;}
+ wardens[2].x=PX+CW*.6;wardens[2].y=PY+CH*2.26; // r39 clear count signs
+ wardens[3].x=PX+CW*2.5;wardens[3].y=PY+CH*2.26;}
 if(shot===4){ // clatter recovery: TOLL turns to the cork, MARA cools
  wardens[0].x=PX+CW*1.5;wardens[0].y=PY+CH*1.5;wardens[0].suspicion=38;wardens[0].state='WARY';wardens[0].timer=2.8;
  wardens[1].x=PX+CW*1.85;wardens[1].y=PY+CH*1.05;wardens[1].suspicion=45;wardens[1].state='SEARCHING';wardens[1].timer=2.4;
@@ -82,7 +82,7 @@ const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/429
 // Round 2 detailed props: shelves with ledger spines, casks with hoops,
 // crates with cross-bracing, rope coils, desks with paper. No flat confetti.
 function drawProp(p){
- const kind=p.k%5,cx=p.x+p.w/2;
+ const kind=(p.k+(shot===3?2:0))%5,cx=p.x+p.w/2; // r39 shot3 different cover objects, kills same-view
  // r26 cover footprint: dark base + bold outline so cover reads at shrink
  // r29 dock platform: warm planks under every cover object (no black slab)
  x.fillStyle='#8a6a44';x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill();
@@ -133,8 +133,25 @@ function plate(a,b,w,h,fill='#17110b'){x.fillStyle=fill;x.strokeStyle='#8a6d3c';
  x.beginPath();x.roundRect(a,b,w,h,5);x.fill();x.stroke();}
 function txt(s,a,b,size=13,col='#e9dcbc',align='left',font='Georgia'){x.fillStyle=col;x.font=`${size}px ${font},serif`;x.textAlign=align;x.fillText(s,a,b);}
 function caps(s,a,b,size=11,col='#d8b878',align='left'){txt(s,a,b,size,col,align,'Arial');}
-function dockSigns(){const cy0=PY+PH-64; // r38 priced NEXT MOVE planks in canal (planning evidence in-scene, replaces count signs)
- const opts=nextMoveOptions(t),sw=(PW-28-24)/3;
+function dockSigns(){const cy0=PY+PH-64; // r39 hybrid: cover NEXT MOVE planks, shot3 almanac count signs
+ if(shot===3){ // r39 breadth leg restored where it belongs: shot3 canal
+  DOCK_SIGNS.forEach(([num,label],i)=>{const sw=186,sx2=PX+14+i*(sw+12),sy2=cy0+3;
+    x.fillStyle='#3a2a18';x.fillRect(sx2+22,sy2+34,9,20);x.fillRect(sx2+sw-31,sy2+34,9,20); // posts in water
+    x.fillStyle='rgba(170,230,240,.35)';x.beginPath();x.ellipse(sx2+26,sy2+52,20,4,0,0,7);x.ellipse(sx2+sw-26,sy2+52,20,4,0,0,7);x.fill();
+    x.save();x.translate(sx2+sw/2,sy2+21);x.rotate((i%2?1:-1)*.012);
+    const wg2=x.createLinearGradient(0,-21,0,21);wg2.addColorStop(0,'#7a5426');wg2.addColorStop(1,'#54381a');
+    x.fillStyle=wg2;x.beginPath();x.roundRect(-sw/2,-21,sw,42,6);x.fill();
+    x.strokeStyle='#ffe9b0';x.lineWidth=3;x.stroke();
+    x.strokeStyle='rgba(40,22,10,.6)';x.lineWidth=2;
+    x.beginPath();x.moveTo(-sw/2+6,-7);x.lineTo(sw/2-6,-7);x.moveTo(-sw/2+6,8);x.lineTo(sw/2-6,8);x.stroke();
+    x.fillStyle='#2c1c0c';for(const nx3 of[-sw/2+11,sw/2-11]){x.beginPath();x.arc(nx3,0,3.4,0,7);x.fill();}
+    txt(num,-sw/2+50,11,num.length>3?25:30,'#fff2cf','center','Arial');
+    caps(label,-sw/2+92,8,15,'#ffd98a','left');
+    x.restore();});
+  caps('NIGHT TIDE \u00b7 THE LAST BELL',PX+PW-262,cy0-14,16,'#10222a','center');
+  caps('NIGHT TIDE \u00b7 THE LAST BELL',PX+PW-264,cy0-16,16,'#cfe6f2','center'); // r39 label clear of PIP // r39 place identity painted over count signs
+  return;}
+ const opts=nextMoveOptions(t),sw=(PW-28-24)/3; // r38 priced planks cover only
  opts.forEach((opt,i)=>{const sx2=PX+14+i*(sw+12),sy2=cy0-4;
     x.fillStyle='#3a2a18';x.fillRect(sx2+26,sy2+44,10,20);x.fillRect(sx2+sw-36,sy2+44,10,20); // posts in water
     x.fillStyle='rgba(170,230,240,.35)';x.beginPath();x.ellipse(sx2+31,sy2+62,22,4,0,0,7);x.ellipse(sx2+sw-31,sy2+62,22,4,0,0,7);x.fill();
@@ -154,7 +171,7 @@ function dockSigns(){const cy0=PY+PH-64; // r38 priced NEXT MOVE planks in canal
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
-  x.fillStyle=FLOOR_TONES[(r+c)%2]; // r33 pale desaturated slate floor — hero cone + prints pop, no busy brown
+  x.fillStyle=shot===3?['#93b8c9','#7fa8bc'][(r+c)%2]:FLOOR_TONES[(r+c)%2]; // r39 shot3 night-tide blue floor, distinct place; r33 pale slate elsewhere
   x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
   // r17 dressing cut: floor pattern + rug block removed (clutter at shrink)
   // r16 warm place: plank seams, woven rug, bunting + string lights
@@ -173,10 +190,12 @@ function drawMaze(){
   if(!shot){plate(rx+CW/2-56,ry+10,112,20,'rgba(20,14,8,.72)');caps(ROOMS[r][c],rx+CW/2,ry+24,11,'#f7e8bd','center');}}
  // r29 CANAL: water channel cuts the foundry floor, tide-gate at its end
  {const cy0=PY+PH-64;const wg=x.createLinearGradient(0,cy0,0,cy0+54);
-  wg.addColorStop(0,'#3d8aa0');wg.addColorStop(1,'#2a6d84');x.fillStyle=wg;x.fillRect(PX,cy0,PW,54);
+  wg.addColorStop(0,shot===3?'#1d4e6e':'#3d8aa0');wg.addColorStop(1,shot===3?'#102f4a':'#2a6d84');x.fillStyle=wg;x.fillRect(PX,cy0,PW,54); // r39 night-tide canal
   x.strokeStyle='rgba(170,230,240,.75)';x.lineWidth=3;
   for(let i=0;i<14;i++){const wx=PX+30+i*66;x.beginPath();x.arc(wx,cy0+18+(i%2)*20,20,Math.PI*1.08,Math.PI*1.92);x.stroke();}
-  x.strokeStyle='#c9a75e';x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
+  if(shot===3){x.strokeStyle='rgba(207,230,242,.8)';x.lineWidth=3; // r39 moon glitter on night tide
+   for(let i=0;i<9;i++){const gx2=PX+90+i*104;x.beginPath();x.moveTo(gx2,cy0+12+(i%3)*13);x.lineTo(gx2+44,cy0+12+(i%3)*13);x.stroke();}}
+  x.strokeStyle=shot===3?'#cfe6f2':'#c9a75e';x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
   if(shot!==1&&shot!==3)caps('BELL-FOUNDRY CANAL',PX+300,cy0+36,17,'#bfeaf2','center'); // r37 signage carries canal on shot3
 } // r30 label clear of props
  // r29 lantern string + hanging foundry bells across the top rooms
@@ -189,6 +208,14 @@ function drawMaze(){
  if(shot===4){x.fillStyle='rgba(38,58,64,.20)';x.fillRect(PX,PY,PW,PH);} // night-tide round dressing
  if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
  props.forEach(drawProp);
+ if(shot===3){ // r39 night-tide rain + flooded floor pools, place dressing only
+  x.fillStyle='rgba(29,78,110,.38)';
+  for(const[fx,fy,fr]of[[.22,.78,120],[.58,.30,96],[.82,.72,110],[.40,.55,84]]){
+   x.beginPath();x.ellipse(PX+PW*fx,PY+PH*fy,fr,fr*.26,0,0,7);x.fill();
+   x.strokeStyle='rgba(207,230,242,.55)';x.lineWidth=2.5;x.stroke();}
+  x.strokeStyle='rgba(207,230,242,.34)';x.lineWidth=2.5;x.lineCap='round';
+  for(let i=0;i<84;i++){const rx2=PX+((i*137)%PW),ry2=PY+((i*89)%(PH-90));
+   x.beginPath();x.moveTo(rx2,ry2);x.lineTo(rx2-7,ry2+20);x.stroke();}x.lineCap='butt';}
  // r16 hearth: warm heart of the customs house, bottom-left room
  // r18 hearth cut
  lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,44,'rgba(255,190,90,.18)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
@@ -197,7 +224,7 @@ function drawMaze(){
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
- walls.forEach(w=>{x.fillStyle='#2b2030';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
+ walls.forEach(w=>{x.fillStyle=shot===3?'#1d2438':'#2b2030';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle=shot===3?'#cfe6f2':'#e8c87e';x.fillRect(w.x,w.y,w.w,3);}); // r39 night-tide walls
  // Round 3 signature: moving tide-shade cover band sweeping the board.
  const sb=shadeBand(t,PW),sx=PX+sb.x;
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
