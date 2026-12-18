@@ -52,6 +52,15 @@ export function forecastWord(w){
     w.state==='HUNTING'?'looks away':
     w.state==='SEARCHING'?'forgets':
     w.state==='WARY'?'cooling':'turns '+dir;}
+// r35: forecast evidence as FLOOR PAINT under every owl — name,
+// seconds, next move, % (cools-to when hot), chalked in-scene like
+// dock signage. No plate, no pill stack, no interest arc: the
+// per-guard forecast that flipped INKPAW in r31/r33, minus the HUD
+// density that sank internal/WRONGFOOT in r34.
+export function forecastPaint(w,coolsTo=18){
+  const s=Math.round(w.suspicion);
+  const pct=s>coolsTo?`${s}\u2192${coolsTo}%`:`${s}%`;
+  return `${w.name} ${w.timer.toFixed(1)}s ${forecastWord(w)} ${pct}`;}
 // Round 12: ONE guard-behavior forecast plate on the board — next
 // turn, what the owl does next, and the seen% after it. VM55 won the
 // r11 internal call on guard-behavior teaching; costs move off-panel.

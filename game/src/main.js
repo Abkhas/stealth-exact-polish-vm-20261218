@@ -4,7 +4,7 @@ import {rayHit, } from './world/raycast.js';
 import {patrolPoint} from './world/patrol.js';
 import {lightAt} from './world/lightMap.js';
 import {makePlayer} from './actors/player.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastWord,forecastLine,intentLine} from './actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastWord,forecastPaint,forecastLine,intentLine} from './actors/warden.js';
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
@@ -412,26 +412,30 @@ function drawActors(){
   x.lineTo(hx+Math.cos(ha+2.5)*12,hy+Math.sin(ha+2.5)*12);
   x.lineTo(hx+Math.cos(ha-2.5)*12,hy+Math.sin(ha-2.5)*12);
   x.closePath();x.fill();x.stroke();
-  const top=w.suspicion>=Math.max(...wardens.map(v=>v.suspicion));
-  const coolsTo=shot===2?9:18;
-  // r31 per-guard forecast word in EVERY glyph pill: seconds +
-  // what this owl does next + its % (top warden shows cools-to)
-  const pill=(dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s '+forecastWord(w)+' '+(top?Math.round(w.suspicion)+'\u2192'+coolsTo+'%':Math.round(w.suspicion)+'%');
-  x.font='14px Arial,serif';const tw=Math.ceil(x.measureText(pill).width)+16;let tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2));let ty=Math.max(PY+4,w.y-gr-30);if(shot===1&&ty<PY+62&&tx+tw>PX+PW-420)tx=PX+PW-428-tw;
-  plate(tx,ty,tw,21,'rgba(23,17,11,.94)');
-  x.strokeStyle=gcol;x.lineWidth=2.2;x.strokeRect(tx,ty,tw,21);
-  txt(pill,tx+tw/2,ty+15,14,'#fff2cf','center','Arial');
-  // r29 DETECTION REACTION on board: interest arc fills red to the
-  // warden's %, green ghost shows where it cools to, !/? glyph pops
-  const ir=gr+13,aStart=-Math.PI*.75;
-  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=7;x.beginPath();x.arc(w.x,w.y,ir,aStart,aStart+Math.PI*1.5);x.stroke();
-  x.strokeStyle='#3ddc74';x.beginPath();x.arc(w.x,w.y,ir,aStart,aStart+Math.PI*1.5*(coolsTo/100));x.stroke();
-  x.strokeStyle=w.suspicion>=70?'#ff1740':w.suspicion>=35?'#ff7a1a':'#ffd36a';
-  x.beginPath();x.arc(w.x,w.y,ir,aStart,aStart+Math.PI*1.5*Math.min(1,w.suspicion/100));x.stroke();
+  // r35: hero pill plate + interest arc REMOVED — forecast evidence
+  // returns as floor paint under EVERY owl (second pass below), no
+  // plate, no arc. Hero keeps only the turn arrow + !/? pop.
+  const ir=gr+13;
   if(w.suspicion>=35){const gx2=w.x+ir*.78,gy2=w.y-ir*.78;
    x.fillStyle=w.state==='SEEN'?'#ff1740':'#ffd36a';x.beginPath();x.arc(gx2,gy2,14,0,7);x.fill();
    x.strokeStyle='#fff';x.lineWidth=3.5;x.stroke();
    txt(w.state==='SEEN'?'!':'?',gx2,gy2+8,22,w.state==='SEEN'?'#fff':'#4a2c08','center','Arial');}
+ });
+ // r35 FORECAST FLOOR PAINT: every owl's next move chalked on the
+ // pale floor under it, dock-sign style — dark stencil ink, white
+ // paint halo, state-colour chalk underline. No plate, no arc.
+ wardens.forEach(w=>{
+  const coolsTo=shot===2?9:18;
+  const s=forecastPaint(w,coolsTo);
+  const col=w.state==='SEEN'?'#b3202e':w.state==='HUNTING'?'#8a4a08':w.state==='SEARCHING'?'#6b5510':'#1f6b3a';
+  x.font='bold 16px Arial,serif';const tw=x.measureText(s).width;
+  const cx2=Math.max(PX+tw/2+6,Math.min(PX+PW-tw/2-6,w.x));
+  const cy2=Math.min(PY+PH-16,w.y+(w.r||30)+24);
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.lineJoin='round';
+  x.textAlign='center';x.strokeText(s,cx2,cy2);
+  x.fillStyle='#10222a';x.fillText(s,cx2,cy2);
+  x.strokeStyle=col;x.lineWidth=3.5;x.lineCap='round';
+  x.beginPath();x.moveTo(cx2-tw/2,cy2+6);x.lineTo(cx2+tw/2,cy2+6);x.stroke();x.lineCap='butt';
  });
  ring(x,player.x,player.y,shot===3?58:74,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
