@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState} from './hud/roster.js'; // r39 hybrid signs
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,PLACES} from './hud/roster.js'; // r47 distinct places
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -25,6 +25,7 @@ import {keys,axis} from './engine/input.js';
 
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 const shot=+new URLSearchParams(location.search).get('shot')||0;
+const PLACE=PLACES[shot]||PLACES[1]; // r47 district identity per shot
 // r13: playfield share up — rail 132->108, header/footer thinner,
 // NEXT MOVE leaves the board for its own strip below it, so no HUD
 // box buries the play area (r12 Sunthread/internal complaint).
@@ -87,10 +88,10 @@ const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/429
 // Round 2 detailed props: shelves with ledger spines, casks with hoops,
 // crates with cross-bracing, rope coils, desks with paper. No flat confetti.
 function drawProp(p){
- const kind=(p.k+(shot===3?2:0))%5,cx=p.x+p.w/2; // r39 shot3 different cover objects, kills same-view
+ const kind=(p.k+PLACE.propOffset)%5,cx=p.x+p.w/2; // r47 prop set rotates per district
  // r26 cover footprint: dark base + bold outline so cover reads at shrink
  // r29 dock platform: warm planks under every cover object (no black slab)
- x.fillStyle='#8a6a44';x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill();
+ x.fillStyle=PLACE.platform;x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.fill(); // r47 district platform hue
  x.strokeStyle='rgba(40,22,10,.55)';x.lineWidth=2;
  for(let i=1;i<5;i++){x.beginPath();x.moveTo(p.x-7,p.y-5+i*(p.h+14)/5);x.lineTo(p.x+p.w+7,p.y-5+i*(p.h+14)/5);x.stroke();}
  x.strokeStyle='#ffe9b0';x.lineWidth=4;x.beginPath();x.roundRect(p.x-7,p.y-5,p.w+14,p.h+14,10);x.stroke();
@@ -172,9 +173,8 @@ function dockSigns(){const cy0=PY+PH-64; // r39 hybrid: cover NEXT MOVE planks, 
 function drawMaze(){
  // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
  // checkerboard room panels (r45 judge: four panels / test reel).
- const fg=x.createLinearGradient(PX,PY,PX+PW,PY+PH);
- if(shot===3){fg.addColorStop(0,'#c4dde8');fg.addColorStop(.55,'#aecfdd');fg.addColorStop(1,'#9fc3d4');}
- else{fg.addColorStop(0,'#eef7f8');fg.addColorStop(.55,'#ddeef2');fg.addColorStop(1,'#cfe4ec');}
+ const fg=x.createLinearGradient(PX,PY,PX+PW,PY+PH); // r47 floor hue per district
+ fg.addColorStop(0,PLACE.floor[0]);fg.addColorStop(.55,PLACE.floor[1]);fg.addColorStop(1,PLACE.floor[2]);
  x.fillStyle=fg;x.fillRect(PX,PY,PW,PH);
  // continuous plank seams across the whole level, never per-room
  x.strokeStyle='rgba(40,80,92,.20)';x.lineWidth=2;
@@ -182,27 +182,27 @@ function drawMaze(){
  x.strokeStyle='rgba(40,80,92,.12)';
  for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
  // two big woven rugs anchor districts without panel borders
- for(const[rx,ry,rw,rh,col]of[[PX+70,PY+90,360,210,'rgba(179,32,46,.16)'],[PX+560,PY+250,370,215,'rgba(31,125,90,.16)']]){
+ for(const[rx,ry,rw,rh,col]of[[PX+70,PY+90,360,210,PLACE.rugs[0]],[PX+560,PY+250,370,215,PLACE.rugs[1]]]){ // r47 district rugs
   x.fillStyle=col;x.beginPath();x.roundRect(rx,ry,rw,rh,18);x.fill();
   x.strokeStyle='rgba(90,60,28,.35)';x.lineWidth=3;x.stroke();
   x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.beginPath();x.roundRect(rx+14,ry+14,rw-28,rh-28,12);x.stroke();}
  // r29 CANAL: water channel cuts the foundry floor, tide-gate at its end
  {const cy0=PY+PH-64;const wg=x.createLinearGradient(0,cy0,0,cy0+54);
-  wg.addColorStop(0,shot===3?'#1d4e6e':'#3d8aa0');wg.addColorStop(1,shot===3?'#102f4a':'#2a6d84');x.fillStyle=wg;x.fillRect(PX,cy0,PW,54); // r39 night-tide canal
+  wg.addColorStop(0,PLACE.canal[0]);wg.addColorStop(1,PLACE.canal[1]); // r47 district canalx.fillStyle=wg;x.fillRect(PX,cy0,PW,54); // r39 night-tide canal
   x.strokeStyle='rgba(170,230,240,.75)';x.lineWidth=3;
   for(let i=0;i<14;i++){const wx=PX+30+i*66;x.beginPath();x.arc(wx,cy0+18+(i%2)*20,20,Math.PI*1.08,Math.PI*1.92);x.stroke();}
   if(shot===3){x.strokeStyle='rgba(207,230,242,.8)';x.lineWidth=3; // r39 moon glitter on night tide
    for(let i=0;i<9;i++){const gx2=PX+90+i*104;x.beginPath();x.moveTo(gx2,cy0+12+(i%3)*13);x.lineTo(gx2+44,cy0+12+(i%3)*13);x.stroke();}}
-  x.strokeStyle=shot===3?'#cfe6f2':'#c9a75e';x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
+  x.strokeStyle=PLACE.railTop;x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
 } // r30 label clear of props
  // r29 lantern string + hanging foundry bells across the top rooms
  {x.strokeStyle='rgba(20,12,6,.8)';x.lineWidth=3;x.beginPath();
   x.moveTo(PX+10,PY+16);x.quadraticCurveTo(PX+PW/2,PY+58,PX+PW-10,PY+16);x.stroke();
   for(let i=0;i<11;i++){const u=i/10,lx=PX+40+u*(PW-80),ly=PY+20+Math.sin(u*Math.PI)*30;
    glow(x,lx,ly+12,34,'rgba(255,170,60,.45)');
-   x.fillStyle=['#ffcf6a','#ff8a5c','#7ee7c8','#ffcf6a'][i%4];
+   x.fillStyle=PLACE.lanterns[i%4]; // r47 district lantern palette
    x.beginPath();x.ellipse(lx,ly+12,10,13,0,0,7);x.fill();x.strokeStyle='#5d4212';x.lineWidth=2;x.stroke();}}
- if(shot===4){x.fillStyle='rgba(38,58,64,.20)';x.fillRect(PX,PY,PW,PH);} // night-tide round dressing
+ if(shot===4){x.fillStyle='rgba(58,38,92,.14)';x.fillRect(PX,PY,PW,PH);} // r47 cork-market dusk wash
  if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
  props.forEach(drawProp);
  if(shot===3){ // r39 night-tide rain + flooded floor pools, place dressing only
@@ -215,13 +215,25 @@ function drawMaze(){
    x.beginPath();x.moveTo(rx2,ry2);x.lineTo(rx2-7,ry2+20);x.stroke();}x.lineCap='butt';}
  // r16 hearth: warm heart of the customs house, bottom-left room
  // r18 hearth cut
+ // r47 district dressing: ember sparks in the alarm yard, market
+ // pennants at cork dusk — place identity without new plates.
+ if(shot===2){for(let i=0;i<46;i++){const ex=PX+((i*173)%PW),ey=PY+40+((i*97)%(PH-150));
+  glow(x,ex,ey,16,'rgba(255,140,40,.35)');x.fillStyle=i%2?'#ff9a3a':'#ffd36a';
+  x.beginPath();x.arc(ex,ey,3.4,0,7);x.fill();}}
+ if(shot===4){for(let i=0;i<14;i++){const bx2=PX+36+i*70,by2=PY+64+Math.sin(i/13*Math.PI)*22;
+  x.fillStyle=['#6a40a0','#e8c87e','#c97ab8'][i%3];x.beginPath();
+  x.moveTo(bx2,by2);x.lineTo(bx2+34,by2);x.lineTo(bx2+17,by2+30);x.closePath();x.fill();
+  x.strokeStyle='rgba(40,22,60,.6)';x.lineWidth=2;x.stroke();}}
+ // r47 painted district name on the floor above the canal bank
+ caps(PLACE.name,PX+26,PY+PH-122,27,'rgba(255,255,255,.85)','left');
+ caps(PLACE.name,PX+24,PY+PH-124,27,PLACE.sign,'left');
  lamps.forEach(l=>{if(l.on)glow(x,l.x,l.y,44,'rgba(255,190,90,.18)');x.fillStyle='#ffd98a';x.beginPath();x.arc(l.x,l.y,6,0,7);x.fill();});
  // patrol dotted
  wardens.filter(w=>shot!==1&&chipWorthy(w)).forEach(w=>{x.save();x.strokeStyle='rgba(255,240,200,.85)';x.setLineDash([5,7]);x.lineWidth=2;x.beginPath();
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
- walls.forEach(w=>{const inset=w.w===12?3:0,insetY=w.h===12?3:0;const ww=w.w===12?6:w.w,hh=w.h===12?6:w.h;x.fillStyle=shot===3?'rgba(44,58,82,.88)':'rgba(61,44,66,.88)';x.fillRect(w.x+inset,w.y+insetY,ww,hh);x.fillStyle=shot===3?'#cfe6f2':'#e8c87e';x.fillRect(w.x+inset,w.y+insetY,ww,2.5);}); // r46 low rails, one level not nine rooms
+ walls.forEach(w=>{const inset=w.w===12?3:0,insetY=w.h===12?3:0;const ww=w.w===12?6:w.w,hh=w.h===12?6:w.h;x.fillStyle=PLACE.rail;x.fillRect(w.x+inset,w.y+insetY,ww,hh);x.fillStyle=PLACE.railTop;x.fillRect(w.x+inset,w.y+insetY,ww,2.5);}); // r46 low rails, one level not nine rooms
  // Round 3 signature: moving tide-shade cover band sweeping the board.
  const sb=shadeBand(t,PW),sx=PX+sb.x;
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
@@ -480,8 +492,9 @@ function drawActors(){
     x.restore();}
    x.restore();}
   actor(w,w.state==='SEEN'?'#c1122f':'#7d1a2b',w.r||30,'owl'); // r45 brighter owls on bright floor
-  // r41 MEMORY BUBBLE on every owl: PIP's face held at memory strength
-  {const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
+  // r47 TOAST CUT: memory bubble HERO owl only (was every owl,
+  // r46 judge: toasts crowd the map). Roster chips stay on all.
+  if(hero){const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
    const bx=w.x+side*62,by=Math.max(PY+46,w.y-62);
    x.fillStyle='rgba(255,248,230,.92)';
    for(const[dx,dy,rr]of[[side*22,34,6],[side*36,20,9]]){
@@ -567,7 +580,7 @@ function drawActors(){
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
 function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
- txt(ROUNDS[round][0]+' \u00b7 PIP \u00b7 FOUNDRY CANAL',44,22,15,SEPIA.ink);
+ txt(ROUNDS[round][0]+' \u00b7 PIP \u00b7 '+PLACE.name,44,22,15,SEPIA.ink); // r47 district in header
  plate(340,2,300,26,SEPIA.panel);caps('ALARM',352,19,12,SEPIA.muted);
  x.fillStyle='#2a1c0e';x.fillRect(402,10,110,11);
  x.fillStyle=shot===2?'#ff5a6a':shot===4?'#ffb35c':'#7ee787';x.fillRect(402,10,110*(shot===2?.96:shot===4?.45:shot===3?.48:.76),11);

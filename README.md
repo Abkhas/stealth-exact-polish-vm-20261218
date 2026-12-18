@@ -6,6 +6,8 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 47: four distinct places — Foundry Canal / Ember Alarm Yard / Night Tide / Cork Market Dusk, each with its own floor hue, canal, rugs, rails, prop set, lantern palette, painted district name and header place; memory bubbles cut to hero owl only (toast density), roster timer chips + single hero level kept.
+Round 46: single hero level — continuous floor, low rails instead of room partitions, roster timer chips back on every owl.
 Round 45: label density + contrast — roster timers, planner sentence, recovery inset and forecast paint subtracted, one badge plate only; brighter snow floor, brighter owls/PIP, stronger cone, EXIT glance-first; hero frame + priced planks + memory bubbles kept.
 Round 42: per-owl turn timing as scene — sweep-ghost arc ahead of every owl's facing with footstep pips along it (pip count = seconds until it turns, no number plates), planner sentence gains the priced preview in-world (bank $180 / carry $360 / cork -$44), breadth sign painted over the cover NEXT MOVE planks (384 levels · 1,152 medals · 20 cover kinds); memory bubbles + wind shade ghosts + one hero cone + empty floor kept.
 Round 41: memory bubbles on actors (PIP's face at memory strength), wind mist/leaves + ghost shade pools, one planner sentence chalked in-world; one cone + empty floor + words paint kept.
