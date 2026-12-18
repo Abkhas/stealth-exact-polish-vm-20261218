@@ -472,10 +472,7 @@ function drawMaze(){hideTags=0; // r55
  x.strokeStyle='#a9c6cb';x.lineWidth=6;x.beginPath();x.moveTo(ax0,ay);x.lineTo(ax1-34,ay);x.stroke();x.lineCap='butt';
  x.fillStyle='#7fa8b0';x.beginPath();x.moveTo(ax1+8,ay);x.lineTo(ax1-44,ay-30);x.lineTo(ax1-44,ay+30);x.closePath();x.fill();
  x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=4;x.stroke();}
- {const dc=dynamicCover(t);glow(x,sx+sb.width+58,PY+150,54,'rgba(45,200,210,.55)');} // r63 pill drawn last in teachLoop
- // r9: shade-band plate dropped (fewer plates; pool plate carries it)
- x.restore();
- // r41 WIND MOVES COVER: mist ribbons + leaves stream east with the
+ // r81 shade pill subtracted; bottom strip carries shade outcome
  // shade band so the cover's motion reads in a still, no new plate.
  if(false){const wc=windCover(t);x.save(); // r50 wind cutx.beginPath();x.rect(PX,PY,PW,PH);x.clip();
   for(let i=0;i<wc.ribbons;i++){const wy=PY+PH*(.24+i*.19),wx0=sx-190+i*36;
@@ -585,11 +582,11 @@ function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
  x.closePath();}
 function cone(w,hero=true){ // r80 fan owns glance: hero longer, others full sight, thick rim
- const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1.28:1.02);
- x.save();if(!hero)x.globalAlpha=.95;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore();
+ const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.74); // r81 revert cone
+ x.save();if(!hero)x.globalAlpha=.82;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore();
  conePath(w,w.angle,range);
- x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=6;x.stroke();
- x.strokeStyle=coneEdge(seen);x.lineWidth=3.5;x.stroke();}
+ x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.stroke();
+ x.strokeStyle=coneEdge(seen);x.lineWidth=2.5;x.stroke();}
 function actor(p,col,r,kind){
  // r57 bee cast: PIP the bee-thief (stripes, wings, honey sack)
  // vs queen/guard bees (crown, stripes, stinger) — identity at 192px.
@@ -1018,7 +1015,7 @@ function verbSign(){
  x.strokeStyle='#ffe9b0';x.lineWidth=3;x.stroke();
  caps(verbLine(),PX+PW/2,fy-11,19,'#fff2cf','center');
 }
-function teachLoop(){if(!shot)return; plannerStrip(); verbSign(); proofBoard(); // r79 verbs + almanac/grade/guide proof // r65 almanac on fence, centre board retired
+function teachLoop(){if(!shot)return; plannerStrip(); proofBoard(); // r81 verb sign subtracted // r79 verbs + almanac/grade/guide proof // r65 almanac on fence, centre board retired
  if(shot===1){const bs=beliefSpot(1,player,CW,CH),ccx=bs.x+6,ccy=bs.y+16; // r70 comb clear of queen head
   const q=wardens[0],ex=PX+PW-72,ey=PY+CH*1.25+46; // queen -> comb -> (severed) EXIT; PIP -> EXIT whole
   x.lineCap='round';x.setLineDash([20,13]);
@@ -1049,11 +1046,7 @@ function teachLoop(){if(!shot)return; plannerStrip(); verbSign(); proofBoard(); 
   x.strokeStyle='#ffe9b0';x.lineWidth=3.5;x.stroke();
   caps('FALSE COMB -$44 \u00d72',sgx+128,sgy+28,26,'#fff2cf','center');
   } // r76 ROUTE BROKEN + hook plate retired: red X + badge carry it
- {const dc=dynamicCover(t),sb2=shadeBand(t,PW); // r63 shade pill on top, rides front
-  const lx=Math.max(PX+244,Math.min(PX+PW-244,PX+sb2.x+sb2.width/2+60)),ly=PY+104; // r80 pill up+shrunk
-  x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-170,ly-15,340,30,12);x.fill();
-  x.strokeStyle='#7ee7f2';x.lineWidth=4;x.stroke();
-  caps(dc.label+' \u00b7 '+dc.detail,lx,ly+7,18,'#e0fbff','center');}
+ // r81 shade pill subtracted; bottom strip carries shade outcome
  return; // r62 floating labels cut, planner carries loop
  const bSpot=beliefSpot(shot,player,CW,CH);
  const pool=POOL||player;

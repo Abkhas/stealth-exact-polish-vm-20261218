@@ -267,3 +267,6 @@ export const r79Line=()=>R79_SYSTEMS.proof+' · '+R79_SYSTEMS.verbs+' · '+R79_S
 // verb sign shrink so no overlay competes with the fan.
 export const R80_SYSTEMS={cones:'wide-long-opaque-fan-thick-rim',overlays:'shade-pill+verb-sign-shrunk',proof:'r79-almanac-guide-kept'};
 export const r80Line=()=>R80_SYSTEMS.cones+' · '+R80_SYSTEMS.overlays;
+
+export const R81_SYSTEMS={cones:'revert-r79-fan',overlays:'verb-sign+shade-pill-subtracted',proof:'r79-almanac-guide-kept'};
+export const r81Line=()=>R81_SYSTEMS.cones+' · '+R81_SYSTEMS.overlays;
