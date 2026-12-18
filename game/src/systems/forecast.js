@@ -31,3 +31,13 @@ export function nextMoveOptions(t){
     {n:3,label:`WAIT ${f.shadeIn.toFixed(1)}s`,detail:`${f.seenNow}%\u2192${f.seenAfter}%`,tone:'cyan'},
   ];
 }
+// r52 DYNAMIC COVER shown as a system: the moving shade has an
+// arrival timer, a safe window and a quantified seen% drop, all
+// painted in-scene (band pill + planner dock), INKPAW/VM55 tell.
+export function dynamicCover(t){
+  const f=forecast(t),d=shadeDrift(t);
+  return {dir:d.dir,arrives:f.shadeIn,safeFor:f.safeFor,
+    seenNow:f.seenNow,seenAfter:f.seenAfter,turnsIn:d.turnsIn,
+    label:`SHADE \u2192 ${f.shadeIn.toFixed(1)}s`,
+    detail:`${f.seenNow}%→${f.seenAfter}% · SAFE ${f.safeFor.toFixed(1)}s`};
+}
