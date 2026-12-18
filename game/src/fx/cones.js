@@ -7,7 +7,7 @@
 export const CONE_HALF_ANGLE=0.34; // r29 wider red fan
 export const CONE_RANGE=178;
 export function coneColor(seen){
-  return seen?'rgba(255,24,48,.62)':'rgba(255,45,45,.52)'; // r29 saturated red fan, all states
+  return seen?'rgba(255,24,48,.44)':'rgba(255,60,50,.36)'; // r30 soft red vision fan, feathered edge
 }
 export function coneEdge(seen){
   return seen?'#ff1740':'#ff2e2e';

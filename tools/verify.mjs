@@ -11,6 +11,7 @@ import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
 import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
 import {ALMANAC_COUNTS,ALMANAC_GIANT,rosterLine,rosterState} from '../game/src/hud/roster.js';
+import {nearMissCounter} from '../game/src/systems/alarm.js';
 // BFS on 3x3 room grid with door gaps: every variant reachable start->gate
 function reachable(seed){const seen=new Set(['0,2']),q=[[0,2]];
  while(q.length){const[c,r]=q.pop();for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1]]){
@@ -48,5 +49,6 @@ const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name===
    &&Math.abs(tr[10].x-sp.x)<.01&&beliefSpot(2,pl,301,165)===null
    &&beliefLine(mara,sp)==='MARA follows your bell-scent \u2192 wrong stall';})();
 const rosterOk=ALMANAC_GIANT.length===6&&ALMANAC_GIANT[0][0]==='384'&&ALMANAC_COUNTS.length===5&&ALMANAC_COUNTS[0]==='12 DISTRICTS'&&rosterLine({name:'MARA',suspicion:76})==='MARA 76%'&&rosterState({state:'HUNTING',timer:2})==='HUNTING · 2.0s';
-console.log(JSON.stringify({falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
-if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk)process.exit(1);
+const nmOk=nearMissCounter([{suspicion:76},{suspicion:45}],1).line==='NEAR-MISS 76%\u219218% \u00b7 ALARM 2/3 BELLS'&&nearMissCounter([{suspicion:100}],2).rung===3;
+console.log(JSON.stringify({nmOk,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
+if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk||!nmOk)process.exit(1);

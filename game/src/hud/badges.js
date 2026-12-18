@@ -8,5 +8,5 @@ export function sceneBadge(shot){
   const decision='FALSE SCENT -$44 · BANK safe · WAIT cools';
   if(shot===2) return {text:'SEEN — BREAK THE LINE',decision,fill:'#4a1118',col:'#ffb3ba'};
   if(shot===4) return {text:'TOLL THINKS CORK WAS PIP ✗',decision,fill:'#241a10',col:'#a9f2ae'};
-  return {text:'MARA THINKS PIP IS THERE ✗',decision,fill:'#241a10',col:'#a9f2ae'};
+  return {text:'MARA BELIEVES THE PRINTS ✗',decision,fill:'#241a10',col:'#a9f2ae'}; // r30 footprint belief headline
 }
