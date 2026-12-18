@@ -63,7 +63,7 @@ if(shot===4){ // clatter recovery: TOLL turns to the cork, MARA cools
  wardens[2].x=PX+CW*2.6;wardens[2].y=PY+CH*2.45;wardens[2].suspicion=18;wardens[2].state='WARY';wardens[2].timer=1.4;
  wardens[3].x=PX+CW*.55;wardens[3].y=PY+CH*.55;wardens[3].suspicion=0;wardens[3].state='ON ROUNDS';wardens[3].timer=3.8;}
 // r50 explicit glance positions: actors clear badge, chips, canal
-{const POS={1:[[170,225],[315,445],[745,205],[705,445]],2:[[605,315],[225,205],[825,205],[225,465]],3:[[225,230],[800,230],[225,475],[800,475]],4:[[545,445],[675,290],[880,510],[225,225]]}[shot];
+{const POS={1:[[170,225],[315,445],[745,205],[655,445]],2:[[555,315],[225,205],[825,205],[225,465]],3:[[225,230],[800,230],[225,475],[800,475]],4:[[545,445],[675,290],[880,510],[225,225]]}[shot];
  if(POS)POS.forEach(([wx,wy],i)=>{wardens[i].x=wx;wardens[i].y=wy;});}
 const DECOY={x:PX+CW*2.45,y:PY+CH*1.18};
 let lamps=[]; for(let r=0;r<3;r++)for(let c=0;c<3;c++)lamps.push({x:PX+CW*c+70,y:PY+CH*r+52,on:true});
@@ -268,8 +268,8 @@ function coherentScene(){
  x.fillStyle='#fff3c4';x.beginPath();x.arc(PX+PW-64,PY+118,22,0,7);x.fill(); // r61 sun clear of headline
  x.strokeStyle='#e8a13a';x.lineWidth=4;x.stroke();
  // glass dome arcs over the whole apiary
- x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=5;
- for(const rr of[300,430,560]){x.beginPath();x.arc(PX+PW/2,PY+PH-40,rr,Math.PI*1.12,Math.PI*1.88);x.stroke();}
+ if(!shot){x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=5; // r62 dome arcs cut on shots: dotted-arc read
+ for(const rr of[300,430,560]){x.beginPath();x.arc(PX+PW/2,PY+PH-40,rr,Math.PI*1.12,Math.PI*1.88);x.stroke();}}
  x.strokeStyle='rgba(160,220,235,.4)';x.lineWidth=3;
  for(let i=0;i<(shot?0:7);i++){const a=Math.PI*(1.16+i*.115);x.beginPath(); // r61 dome spokes cut
   x.moveTo(PX+PW/2+Math.cos(a)*300,PY+PH-40+Math.sin(a)*300);
@@ -414,7 +414,17 @@ function drawMaze(){hideTags=0; // r55
    x.fillStyle=PLACE.lanterns[i%4]; // r47 district lantern palette
    x.beginPath();x.ellipse(lx,ly+12,10,13,0,0,7);x.fill();x.strokeStyle='#5d4212';x.lineWidth=2;x.stroke();}}
  if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
- props.slice(0,shot?0:props.length).forEach(drawProp); // r61 empty prop boxes cut on shots
+ if(shot){const CR={1:[792,400],2:[452,438],3:[648,398],4:[308,438]}[shot]; // r62 HIDE crate stack
+  const[cx3,cy3]=CR;hideTags=1;
+  for(const[ox,oy,ww,hh]of[[0,44,168,62],[18,0,132,52]]){
+   x.fillStyle='#8a5a14';x.beginPath();x.roundRect(cx3+ox,cy3+oy,ww,hh,8);x.fill();
+   x.strokeStyle='#fff2cf';x.lineWidth=4;x.stroke();
+   x.strokeStyle='rgba(58,36,8,.8)';x.lineWidth=3;
+   x.beginPath();x.moveTo(cx3+ox,cy3+oy);x.lineTo(cx3+ox+ww,cy3+oy+hh);x.moveTo(cx3+ox+ww,cy3+oy);x.lineTo(cx3+ox,cy3+oy+hh);x.stroke();
+   for(let hx4=0;hx4<4;hx4++){x.fillStyle='#ffd36a';x.beginPath();x.arc(cx3+ox+24+hx4*(ww-48)/3,cy3+oy+hh/2,11,0,7);x.fill();x.strokeStyle='#7a4a08';x.lineWidth=2.5;x.stroke();}}
+  x.fillStyle='#064e3b';x.beginPath();x.roundRect(cx3+40,cy3+62,88,30,7);x.fill();x.strokeStyle='#7ee7c8';x.lineWidth=3;x.stroke();
+  caps('HIDE',cx3+84,cy3+84,20,'#d1fae5','center');}
+ else props.forEach(drawProp);
  if(!shot)foregroundDepth(); // r61 foreground silhouettes cut on shots
  if(shot===3){ // r39 night-tide rain + flooded floor pools, place dressing only
   x.fillStyle='rgba(29,78,110,.38)';
@@ -591,16 +601,15 @@ function drawMaze(){hideTags=0; // r55
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
  x.closePath();}
-function cone(w,hero=true){if(!hero)return; // r40 ONE hero cone per shot, other owls actor-only
- const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.66);
+function cone(w,hero=true){ // r62 SOLID cone on EVERY guard, hero longest
+ const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.62);
  // r11 sweep ghost: fainter cone where the owl looked a beat ago, so
  // patrol motion reads in a still (steam-class cover motion).
- if(hero){conePath(w,w.angle-.24,range);x.fillStyle=seen?'rgba(255,30,48,.10)':'rgba(255,110,0,.08)';x.fill();} // r30 softer sweep ghost, hero only r33
- x.strokeStyle='rgba(24,14,6,.55)';x.lineWidth=3;x.setLineDash([7,6]);x.stroke();x.setLineDash([]);
+ if(hero){conePath(w,w.angle-.24,range);x.fillStyle=seen?'rgba(255,30,48,.10)':'rgba(255,110,0,.08)';x.fill();} // r62 sweep ghost solid, no dotted arc
  // r30 feathered vision fan: wide faint halo -> main wash -> soft core,
  // edges dissolve like lamplight, not a laser beam (WRONGFOOT leg)
- x.save();x.globalAlpha=hero?.16:.07;conePath(w,w.angle,range*1.04);x.fillStyle=coneColor(seen);x.fill();x.restore();
- x.save();if(!hero)x.globalAlpha=.42;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore(); // r33 non-hero thin wedge
+ x.save();x.globalAlpha=hero?.16:.10;conePath(w,w.angle,range*1.04);x.fillStyle=coneColor(seen);x.fill();x.restore();
+ x.save();if(!hero)x.globalAlpha=.62;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore(); // r62 non-hero solid fan
  x.strokeStyle='rgba(255,235,235,.28)';x.lineWidth=2;
  for(const da of hero?[-.26,-.13,0,.13,.26]:[]){const d=rayHit(w.x,w.y,w.angle+da,walls,range);
   x.beginPath();x.moveTo(w.x,w.y);x.lineTo(w.x+Math.cos(w.angle+da)*d,w.y+Math.sin(w.angle+da)*d);x.stroke();}
@@ -689,7 +698,7 @@ function drawActors(){
  wardens.forEach((w,i)=>{const p=shot?{x:w.x,y:w.y}:patrolPoint(w.wps,t*.12+i);w.x=p.x;w.y=p.y;
   w.angle=shot===2&&i===0?Math.atan2(player.y-w.y,player.x-w.x)
    :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
-   :shot===1&&i===0?Math.atan2(beliefSpot(1,player,CW,CH).y-w.y,beliefSpot(1,player,CW,CH).x-w.x):shot===1?.55:shot===2?2.7: // r36 MARA follows prints
+   :shot===1&&i===0?Math.atan2(beliefSpot(1,player,CW,CH).y-w.y,beliefSpot(1,player,CW,CH).x-w.x):shot===1?Math.atan2(player.y-w.y,player.x-w.x):shot===2?2.7: // r36 MARA follows prints
    shot===4?[2.6,0,-2.2,.8][i]:shot===3?[2.8,-2.4,.6,-.7][i]:Math.atan2(player.y-w.y,player.x-w.x); // r37 owls face away from shade
   const hero=i===heroConeIdx(wardens);
   cone(w,hero);
@@ -716,16 +725,13 @@ function drawActors(){
   { // r61 ONE FRAME: hero chip only; other guards carry a painted
    // name/state/% word, no box (r60 chips = caption panels).
    const rc=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
-   if(hero){const cw2=262,ch2=44,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
-    const cy2=w.y<PY+230?w.y+84:Math.max(PY+78,w.y-140);
+   {const cw2=hero?272:244,ch2=hero?44:38,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
+    const cy2=Math.min(PY+PH-76-ch2-6,w.y+(w.r||46)+30); // r62 chip below every guard, clear of planner
     x.fillStyle='rgba(4,14,10,.95)';x.beginPath();x.roundRect(cx2,cy2,cw2,ch2,10);x.fill();
-    x.strokeStyle=rc;x.lineWidth=4;x.stroke();
-    caps(rosterChip(w),cx2+cw2/2,cy2+21,19,'#ffffff','center');
-    x.fillStyle='rgba(255,255,255,.22)';x.fillRect(cx2+12,cy2+29,cw2-24,8);
-    x.fillStyle=rc;x.fillRect(cx2+12,cy2+29,(cw2-24)*Math.min(1,w.suspicion/100),8);}
-   else{const ly=w.y<PY+210?w.y+78:w.y-72;
-    caps(w.name+' '+Math.round(w.suspicion)+'% '+w.state,w.x+2,ly+2,19,'rgba(0,0,0,.85)','center');
-    caps(w.name+' '+Math.round(w.suspicion)+'% '+w.state,w.x,ly,19,rc,'center');}}
+    x.strokeStyle=rc;x.lineWidth=hero?4:3;x.stroke();
+    caps(rosterChip(w),cx2+cw2/2,cy2+(hero?21:19),hero?19:16,'#ffffff','center');
+    x.fillStyle='rgba(255,255,255,.22)';x.fillRect(cx2+12,cy2+ch2-11,cw2-24,7);
+    x.fillStyle=rc;x.fillRect(cx2+12,cy2+ch2-11,(cw2-24)*Math.min(1,w.suspicion/100),7);}} // r62 chip on EVERY guard: name % state timer
   // r47 TOAST CUT: memory bubble HERO owl only (was every owl,
   // r46 judge: toasts crowd the map). Roster chips stay on all.
   if(false&&hero){const mg=memoryGlyph(w),side=w.x>PX+PW-190?-1:1;
@@ -818,7 +824,8 @@ function levelSign(){if(!shot)return;const m=LEVEL_MACHINE[shot];
    x.beginPath();x.arc(px3,py3,14,0,7);x.stroke();}}
 }
  // r55 level sign subtracted: badge is the one plate
- const badge=sceneBadge(shot); // r61 painted headline, no plate
+ const badge=sceneBadge(shot); // r62 headline on dark banner, clear of actors
+ if(shot){x.fillStyle='rgba(4,14,10,.92)';x.fillRect(PX,PY,PW,80);x.strokeStyle='#ffd36a';x.lineWidth=3;x.beginPath();x.moveTo(PX,PY+80);x.lineTo(PX+PW,PY+80);x.stroke();}
  if(hudPlate(shot)==='badge'){
  caps(badgeLine(shot),PX+PW/2+3,PY+43,badgeLine(shot).length<34?38:30,'rgba(0,0,0,.88)','center');
  caps(badgeLine(shot),PX+PW/2,PY+40,badgeLine(shot).length<34?38:30,badge.col,'center');
@@ -920,7 +927,17 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 // r61 ONE FRAME TAUGHT SYSTEM: three giant labels painted at the
 // objects themselves (smoke pool / false comb / EXIT) joined by one
 // dashed route inside a single clean frame. No strip, no medallions.
-function teachLoop(){if(!shot)return;
+function plannerStrip(){if(!shot)return; // r62 NEXT MOVE planner in the one large frame
+ const opts=[['1 BANK $180','safe · bell +15%','#ffd36a'],['2 FALSE COMB -$44','queen cools 76%\u219218%','#ffb35c'],['3 WAIT 1.6s','smoke 76%\u21929%','#7ee7c8'],['4 CARRY $360','caught $0 \u2192 EXIT','#a9f2ae']];
+ x.fillStyle='rgba(4,14,10,.96)';x.fillRect(PX,PY+PH-76,PW,76);
+ x.strokeStyle='#ffd36a';x.lineWidth=3;x.beginPath();x.moveTo(PX,PY+PH-76);x.lineTo(PX+PW,PY+PH-76);x.stroke();
+ caps('NEXT',PX+44,PY+PH-42,20,'#ffd36a','center');caps('MOVE',PX+44,PY+PH-16,20,'#ffd36a','center');
+ opts.forEach((o,i)=>{const bx=PX+92+i*232;
+  x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect(bx,PY+PH-66,220,56,9);x.fill();
+  x.strokeStyle=o[2];x.lineWidth=3;x.stroke();
+  caps(o[0],bx+110,PY+PH-38,21,o[2],'center');
+  caps(o[1],bx+110,PY+PH-15,16,'#ffffff','center');});}
+function teachLoop(){if(!shot)return; plannerStrip(); return; // r62 floating labels cut, planner carries loop
  const bSpot=beliefSpot(shot,player,CW,CH);
  const pool=POOL||player;
  const fy=bSpot?bSpot.y:DECOY.y;
