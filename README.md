@@ -6,6 +6,7 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 45: label density + contrast — roster timers, planner sentence, recovery inset and forecast paint subtracted, one badge plate only; brighter snow floor, brighter owls/PIP, stronger cone, EXIT glance-first; hero frame + priced planks + memory bubbles kept.
 Round 42: per-owl turn timing as scene — sweep-ghost arc ahead of every owl's facing with footstep pips along it (pip count = seconds until it turns, no number plates), planner sentence gains the priced preview in-world (bank $180 / carry $360 / cork -$44), breadth sign painted over the cover NEXT MOVE planks (384 levels · 1,152 medals · 20 cover kinds); memory bubbles + wind shade ghosts + one hero cone + empty floor kept.
 Round 41: memory bubbles on actors (PIP's face at memory strength), wind mist/leaves + ghost shade pools, one planner sentence chalked in-world; one cone + empty floor + words paint kept.
 Round 39: hybrid — almanac count signs restored on shot3 canal (12 districts / 4 wardens / 4 tricks / 20 cover / 1,152 medals), priced NEXT MOVE planks cover only, shot3 night-tide place dressing (blue floor, navy canal + moon glitter, rain, flooded pools, different cover objects, NIGHT TIDE · THE LAST BELL painted label) kills same-view; 20px timer paint + belief badge kept.

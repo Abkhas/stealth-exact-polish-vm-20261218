@@ -10,4 +10,4 @@ export const BREADTH_SIGN='384 LEVELS \u00b7 1,152 MEDALS'; // r43 shorter bread
 export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};
-export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:1,rosterTimers:true}; // r44 sheet rebuild
+export const HERO_FRAME={fullWidth:true,rail:false,footer:false,insets:0,rosterTimers:false,labels:'badge-only'}; // r45 label subtract
