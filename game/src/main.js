@@ -312,8 +312,27 @@ function drawActors(){
    :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
    :shot===1?.55:shot===2?2.7:shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
   cone(w);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||26,'owl');
-  // r13: NO per-warden board plates — rail names every state,
-  // the one merged plate below carries forecast + near-miss.
+  // r24 ONE teaching element, board-scale, NO plate stack: each owl
+  // carries its own next-move glyph merged into the actor — a fat
+  // curved look-away arrow over the head (turn direction) with the
+  // seconds-to-turn riding on it, VM55/WRONGFOOT per-guard tell.
+  const dir=i%2?-1:1,gr=(w.r||26)+17;
+  const a0=-Math.PI/2-dir*1.15,a1=-Math.PI/2+dir*1.15;
+  const gcol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
+  x.strokeStyle='rgba(20,12,6,.92)';x.lineWidth=11;x.lineCap='round';
+  x.beginPath();x.arc(w.x,w.y,gr,a0,a1,dir<0);x.stroke();
+  x.strokeStyle=gcol;x.lineWidth=6.5;
+  x.beginPath();x.arc(w.x,w.y,gr,a0,a1,dir<0);x.stroke();x.lineCap='butt';
+  const hx=w.x+Math.cos(a1)*gr,hy=w.y+Math.sin(a1)*gr,ha=a1+dir*Math.PI/2;
+  x.fillStyle=gcol;x.strokeStyle='rgba(20,12,6,.92)';x.lineWidth=2.5;
+  x.beginPath();x.moveTo(hx+Math.cos(ha)*15,hy+Math.sin(ha)*15);
+  x.lineTo(hx+Math.cos(ha+2.5)*12,hy+Math.sin(ha+2.5)*12);
+  x.lineTo(hx+Math.cos(ha-2.5)*12,hy+Math.sin(ha-2.5)*12);
+  x.closePath();x.fill();x.stroke();
+  const tw=58,tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2)),ty=Math.max(PY+4,w.y-gr-30);
+  plate(tx,ty,tw,25,'rgba(23,17,11,.94)');
+  x.strokeStyle=gcol;x.lineWidth=2.6;x.strokeRect(tx,ty,tw,25);
+  txt((dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s',tx+tw/2,ty+18,16,'#fff2cf','center','Arial');
  });
  ring(x,player.x,player.y,shot===3?58:74,'rgba(126,231,135,.65)',[6,6]);
  // r11 cover motion in still: PIP dash streaks + bell swing arcs
