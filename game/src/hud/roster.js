@@ -123,3 +123,35 @@ export const r69Line=()=>R69_SYSTEMS.campaign+' \u00b7 '+R69_SYSTEMS.fence+' \u0
 export const ROUTE_BREAK={queenRoute:'crimson-to-comb',severed:'grey-gap-red-x-to-exit',pipRoute:'teal-whole-to-exit',combScale:1.2};
 export const R70_SYSTEMS={cover:'physical-route-break',campaign:'map-fence-88-big-nodes',labels:'hero-chip-off-cover',habits:'kept'};
 export const r70Line=()=>R70_SYSTEMS.cover+' \u00b7 '+R70_SYSTEMS.campaign+' \u00b7 '+R70_SYSTEMS.labels;
+
+// r71 FORECAST GRAMMAR (R70 verdict: INKPAW wins on NEXT MOVE
+// forecast + near-miss recovery readout; ours still busy, hex label
+// density taxed glance). The fence stops being a roster dump and
+// becomes the forecast strip: each guard's NEXT action + expiry in
+// one large line, near-miss recovery + priced choice beneath it.
+// Cover density cut to pay for it: guard tags name-only (verbs move
+// to the forecast strip), HEARD label off the cover, false-comb hex
+// field thinned from 12 cells to 6 larger cells.
+export function forecastStrip(wardens){
+ const verb=w=>w.state==='SEEN'?'CATCHES YOU':
+  w.name==='QUEEN'&&w.state==='HUNTING'?'→ FALSE COMB':
+  w.state==='HUNTING'?'LOOKS AWAY':
+  w.state==='SEARCHING'?'FORGETS':
+  w.state==='WARY'?'COOLS':'TURNS S';
+ return 'NEXT '+wardens.map(w=>`${w.name} ${verb(w)} ${(w.state==='SEARCHING'||w.state==='WARY'?(w.memory??w.timer):w.timer).toFixed(1)}s`).join(' \u00b7 ');
+}
+export function forecastChips(wardens){
+ const verb=w=>w.state==='SEEN'?'CATCHES YOU':
+  w.name==='QUEEN'&&w.state==='HUNTING'?'→ FALSE COMB':
+  w.state==='HUNTING'?'LOOKS AWAY':
+  w.state==='SEARCHING'?'FORGETS':
+  w.state==='WARY'?'COOLS':'TURNS S';
+ return wardens.map(w=>`${w.name} ${verb(w)} ${(w.state==='SEARCHING'||w.state==='WARY'?(w.memory??w.timer):w.timer).toFixed(1)}s`);
+}
+export function nearMissStrip(shot){
+ return shot===1?'NEAR-MISS 76%\u219218% \u00b7 SHADE SAVED YOU \u00b7 BANK $180 \u00b7 CARRY $360 caught $0':
+  shot===2?'BREAK LINE \u2192 SEEN 9% \u00b7 BANK $180 \u00b7 FALSE COMB -$44 \u00d72 \u00b7 CARRY $360 caught $0':
+  'NEAR-MISS 45%\u219218% \u00b7 CORK SAVED YOU \u00b7 BANK $180 \u00b7 FALSE COMB -$44 \u00d72 \u00b7 CARRY $360 caught $0';
+}
+export const R71_SYSTEMS={forecast:'next-action-expiry-strip',recovery:'near-miss-saved-you-readout',density:'name-only-tags+heard-off-cover+comb-6-cells',routeBreak:'kept'};
+export const r71Line=()=>R71_SYSTEMS.forecast+' \u00b7 '+R71_SYSTEMS.recovery+' \u00b7 '+R71_SYSTEMS.density;
