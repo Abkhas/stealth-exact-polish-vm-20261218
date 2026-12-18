@@ -167,6 +167,92 @@ function dockSigns(){const cy0=PY+PH-64; // r39 hybrid: cover NEXT MOVE planks, 
     caps(opt.detail,0,19,17,NEXT_MOVE_TONES[opt.tone],'center');
     x.restore();});
 }
+
+// r51 SCENE ART DEPTH: back wall + arched windows + light shafts,
+// hanging bells, stone variation, lamp light pools, long cast
+// shadows, foreground silhouettes — one coherent lit place, not a
+// flat pastel grid (r50 binding complaint vs INKPAW/SALTRAIN).
+function sceneDepth(){
+ // back wall band with brick courses + arched windows (depth cue)
+ const bw=x.createLinearGradient(0,PY,0,PY+118);
+ bw.addColorStop(0,'rgba(24,18,26,.88)');bw.addColorStop(1,'rgba(24,18,26,0)');
+ x.fillStyle=bw;x.fillRect(PX,PY,PW,118);
+ x.strokeStyle='rgba(255,240,210,.10)';x.lineWidth=2;
+ for(let r2=0;r2<4;r2++){x.beginPath();x.moveTo(PX,PY+18+r2*24);x.lineTo(PX+PW,PY+18+r2*24);x.stroke();
+  for(let c2=0;c2<16;c2++){const bx=PX+((c2*64+(r2%2)*32)%PW);x.beginPath();x.moveTo(bx,PY+r2*24);x.lineTo(bx,PY+18+r2*24);x.stroke();}}
+ for(let i=0;i<5;i++){const wx=PX+110+i*205,wy=PY+8; // arched windows glow
+  glow(x,wx,wy+42,86,'rgba(255,214,140,.34)');
+  x.fillStyle='rgba(255,226,160,.92)';x.beginPath();
+  x.moveTo(wx-30,wy+78);x.lineTo(wx-30,wy+30);x.quadraticCurveTo(wx,wy-14,wx+30,wy+30);x.lineTo(wx+30,wy+78);x.closePath();x.fill();
+  x.strokeStyle='rgba(30,20,14,.9)';x.lineWidth=5;x.stroke();
+  x.lineWidth=3.5;x.beginPath();x.moveTo(wx,wy+2);x.lineTo(wx,wy+78);x.moveTo(wx-30,wy+44);x.lineTo(wx+30,wy+44);x.stroke();
+  // light shaft slanting down-east across the floor
+  const sg=x.createLinearGradient(wx,wy,wx+300,wy+430);
+  sg.addColorStop(0,'rgba(255,224,150,.30)');sg.addColorStop(1,'rgba(255,224,150,0)');
+  x.fillStyle=sg;x.beginPath();x.moveTo(wx-28,wy+76);x.lineTo(wx+28,wy+76);
+  x.lineTo(wx+330,wy+470);x.lineTo(wx+150,wy+470);x.closePath();x.fill();}
+ // hanging bells + lanterns on chains (silhouette depth, top edge)
+ for(let i=0;i<7;i++){const hx=PX+70+i*150,hy=PY+96+((i*37)%36);
+  x.strokeStyle='rgba(20,14,10,.85)';x.lineWidth=3.5;
+  x.beginPath();x.moveTo(hx,PY);x.lineTo(hx,hy-24);x.stroke();
+  glow(x,hx,hy,52,'rgba(255,190,90,.40)');
+  if(i%2){x.fillStyle=PLACE.lanterns[i%4];x.beginPath();x.ellipse(hx,hy,15,19,0,0,7);x.fill();
+   x.strokeStyle='rgba(60,38,14,.9)';x.lineWidth=3;x.stroke();
+   x.beginPath();x.moveTo(hx-15,hy);x.lineTo(hx+15,hy);x.stroke();}
+  else{const bg2=x.createLinearGradient(hx-24,0,hx+24,0);
+   bg2.addColorStop(0,'#5d4212');bg2.addColorStop(.5,'#e8c87e');bg2.addColorStop(1,'#6e4f16');
+   x.fillStyle=bg2;x.beginPath();x.moveTo(hx-24,hy+20);
+   x.quadraticCurveTo(hx-18,hy-22,hx,hy-24);x.quadraticCurveTo(hx+18,hy-22,hx+24,hy+20);x.closePath();x.fill();
+   x.strokeStyle='rgba(60,38,14,.9)';x.lineWidth=3;x.stroke();
+   x.fillStyle='#5d4212';x.beginPath();x.arc(hx,hy+26,6,0,7);x.fill();}}
+ // stone tile variation + cracks + scattered grit (floor texture)
+ let sd=11+shot*97;const sr=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+ for(let i=0;i<90;i++){const tx=PX+sr()*PW,ty=PY+110+sr()*(PH-190);
+  x.fillStyle=sr()>.5?'rgba(255,255,255,.10)':'rgba(20,30,36,.10)';
+  x.beginPath();x.ellipse(tx,ty,18+sr()*44,7+sr()*13,sr()*.8,0,7);x.fill();}
+ x.strokeStyle='rgba(20,30,36,.28)';x.lineWidth=2;
+ for(let i=0;i<14;i++){let cx3=PX+sr()*PW,cy3=PY+130+sr()*(PH-220);x.beginPath();x.moveTo(cx3,cy3);
+  for(let j=0;j<4;j++){cx3+=(sr()-.5)*70;cy3+=(sr()-.3)*34;x.lineTo(cx3,cy3);}x.stroke();}
+ // lamp light pools on the floor (warm pools vs cool shade)
+ for(const[lx,ly]of[[PX+150,PY+210],[PX+PW-170,PY+190],[PX+PW*.52,PY+PH-210]]){
+  const lg=x.createRadialGradient(lx,ly,8,lx,ly,190);
+  lg.addColorStop(0,'rgba(255,206,120,.42)');lg.addColorStop(1,'rgba(255,206,120,0)');
+  x.fillStyle=lg;x.beginPath();x.ellipse(lx,ly,190,104,0,0,7);x.fill();}
+ // long cast shadows from every cover prop (light from NW windows)
+ for(const p of props){x.fillStyle='rgba(16,20,30,.30)';
+  x.beginPath();x.moveTo(p.x+8,p.y+p.h);x.lineTo(p.x+p.w,p.y+p.h);
+  x.lineTo(p.x+p.w+92,p.y+p.h+44);x.lineTo(p.x+66,p.y+p.h+44);x.closePath();x.fill();
+  x.fillStyle='rgba(16,20,30,.16)';
+  x.beginPath();x.moveTo(p.x+8,p.y+p.h);x.lineTo(p.x+p.w,p.y+p.h);
+  x.lineTo(p.x+p.w+140,p.y+p.h+62);x.lineTo(p.x+96,p.y+p.h+62);x.closePath();x.fill();}
+ // edge prop density: barrels, sacks, rope coils hugging the walls
+ for(let i=0;i<10;i++){const ex=PX+36+i*((PW-72)/9),ey=i%2?PY+PH-104:PY+128;
+  if(i%3===0){x.fillStyle='rgba(16,20,30,.35)';x.beginPath();x.ellipse(ex+16,ey+26,30,9,0,0,7);x.fill();
+   x.fillStyle='#5d421f';x.beginPath();x.ellipse(ex,ey,24,27,0,0,7);x.fill();
+   x.strokeStyle='#3a2a18';x.lineWidth=3;x.stroke();
+   x.fillStyle='#c9a75e';x.fillRect(ex-24,ey-6,48,6);x.fillRect(ex-22,ey+12,44,5);}
+  else if(i%3===1){x.fillStyle='rgba(16,20,30,.35)';x.beginPath();x.ellipse(ex+14,ey+24,32,9,0,0,7);x.fill();
+   x.fillStyle='#8a7a52';x.beginPath();x.ellipse(ex,ey+4,27,23,0,0,7);x.fill();
+   x.strokeStyle='rgba(60,48,26,.8)';x.lineWidth=3;x.stroke();
+   x.beginPath();x.moveTo(ex-8,ey-16);x.quadraticCurveTo(ex,ey-26,ex+8,ey-16);x.stroke();}
+  else{x.strokeStyle='#a8874f';x.lineWidth=6;
+   for(const rr of[20,13,7]){x.beginPath();x.ellipse(ex,ey+10,rr,rr*.55,0,0,7);x.stroke();}}}
+}
+function foregroundDepth(){ // r51 dark foreground silhouettes = parallax
+ x.fillStyle='rgba(12,10,16,.88)';
+ x.beginPath();x.moveTo(PX,PY+PH);x.lineTo(PX,PY+PH-118);x.lineTo(PX+58,PY+PH-118);
+ x.lineTo(PX+58,PY+PH-64);x.lineTo(PX+118,PY+PH-64);x.lineTo(PX+118,PY+PH);x.closePath();x.fill();
+ x.beginPath();x.moveTo(PX+PW,PY+PH);x.lineTo(PX+PW,PY+PH-96);x.lineTo(PX+PW-66,PY+PH-96);
+ x.lineTo(PX+PW-66,PY+PH-52);x.lineTo(PX+PW-126,PY+PH-52);x.lineTo(PX+PW-126,PY+PH);x.closePath();x.fill();
+ x.strokeStyle='rgba(255,220,160,.20)';x.lineWidth=3;
+ x.beginPath();x.moveTo(PX,PY+PH-118);x.lineTo(PX+58,PY+PH-118);x.lineTo(PX+58,PY+PH-64);x.lineTo(PX+118,PY+PH-64);x.stroke();
+ x.beginPath();x.moveTo(PX+PW,PY+PH-96);x.lineTo(PX+PW-66,PY+PH-96);x.lineTo(PX+PW-66,PY+PH-52);x.lineTo(PX+PW-126,PY+PH-52);x.stroke();
+ // vignette: corners fall off, centre scene pops
+ const vg=x.createRadialGradient(PX+PW/2,PY+PH/2,PH*.42,PX+PW/2,PY+PH/2,PW*.72);
+ vg.addColorStop(0,'rgba(8,8,14,0)');vg.addColorStop(1,'rgba(8,8,14,.42)');
+ x.fillStyle=vg;x.fillRect(PX,PY,PW,PH);
+}
+
 function drawMaze(){
  // r46 SINGLE HERO LEVEL: one continuous foundry floor, no 3x3
  // checkerboard room panels (r45 judge: four panels / test reel).
@@ -178,6 +264,7 @@ function drawMaze(){
  for(let i=1;i<12;i++){x.beginPath();x.moveTo(PX,PY+i*PH/12);x.lineTo(PX+PW,PY+i*PH/12);x.stroke();}
  x.strokeStyle='rgba(40,80,92,.12)';
  for(let i=1;i<18;i++){x.beginPath();x.moveTo(PX+i*PW/18,PY);x.lineTo(PX+i*PW/18,PY+PH);x.stroke();}
+ sceneDepth(); // r51 lit scene depth under props/actors
  // two big woven rugs anchor districts without panel borders
  for(const[rx,ry,rw,rh,col]of[]){ // r50 rugs cut // r47 district rugs
   x.fillStyle=col;x.beginPath();x.roundRect(rx,ry,rw,rh,18);x.fill();
@@ -202,6 +289,7 @@ function drawMaze(){
  if(shot===4){x.fillStyle='rgba(58,38,92,.14)';x.fillRect(PX,PY,PW,PH);} // r47 cork-market dusk wash
  if(shot===2){x.strokeStyle='rgba(255,60,80,.9)';x.lineWidth=10;x.strokeRect(PX+5,PY+5,PW-10,PH-10);} // alarm frame
  props.forEach(drawProp);
+ foregroundDepth(); // r51 parallax silhouettes + vignette
  if(shot===3){ // r39 night-tide rain + flooded floor pools, place dressing only
   x.fillStyle='rgba(29,78,110,.38)';
   for(const[fx,fy,fr]of[[.22,.78,120],[.58,.30,96],[.82,.72,110],[.40,.55,84]]){
