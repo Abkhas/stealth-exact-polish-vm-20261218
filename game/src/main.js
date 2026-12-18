@@ -8,7 +8,7 @@ import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,mem
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
-import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE} from './systems/belief.js';
+import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE,BELIEF_HERO} from './systems/belief.js';
 import {NEXT_MOVE_TITLE,HEADLINE,NEXT_MOVE_TONES,nextMoveLine} from './hud/nextMove.js';
 import {sceneBadge,hudPlate,plannerLine} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
@@ -148,9 +148,9 @@ function drawMaze(){
   x.fillRect(rx,ry,CW,CH); // r16 floor actually painted (was commented out = muddy)
   // r17 dressing cut: floor pattern + rug block removed (clutter at shrink)
   // r16 warm place: plank seams, woven rug, bunting + string lights
-  x.strokeStyle='rgba(40,70,76,.32)';x.lineWidth=2;
+  x.strokeStyle='rgba(40,80,92,.26)';x.lineWidth=2; // r36
   for(let i=1;i<6;i++){x.beginPath();x.moveTo(rx,ry+i*CH/6);x.lineTo(rx+CW,ry+i*CH/6);x.stroke();}
-  x.fillStyle='rgba(255,220,160,.10)'; // r29 foundry glow pool per room
+  x.fillStyle='rgba(255,220,160,.05)'; // r36 glow pool halved (busy similar-tone)
   x.beginPath();x.ellipse(rx+CW/2,ry+CH*.62,CW*.34,CH*.24,0,0,7);x.fill();
   x.strokeStyle='rgba(90,120,130,.16)';x.lineWidth=2;x.stroke();
   if(false){x.strokeStyle='rgba(90,60,28,.65)'; // r18 bunting cut
@@ -187,7 +187,7 @@ function drawMaze(){
   w.wps.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();x.restore();});
  // r22 conveyor/cart cut on every shot (WRONGFOOT: busier conveyors/tokens)
  // walls on top
- walls.forEach(w=>{x.fillStyle='#4a3a44';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
+ walls.forEach(w=>{x.fillStyle='#2b2030';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#e8c87e';x.fillRect(w.x,w.y,w.w,3);});
  // Round 3 signature: moving tide-shade cover band sweeping the board.
  const sb=shadeBand(t,PW),sx=PX+sb.x;
  x.save();x.beginPath();x.rect(PX,PY,PW,PH);x.clip();
@@ -251,42 +251,47 @@ function drawMaze(){
  const bSpot=beliefSpot(shot,player,CW,CH);
  if(bSpot&&(shot===1||shot===4)){
   const bw=shot===4?wardens[1]:wardens[0];
-  const trail=scentTrail(player,bSpot,9);
+  const trail=scentTrail(player,bSpot,BELIEF_HERO.trailN);
+  // r36 fat follow-route under the prints: one misdirection rule, board-scale
+  x.strokeStyle='rgba(140,10,24,.88)';x.lineWidth=11;x.lineCap='round';x.lineJoin='round';x.beginPath();
+  trail.forEach((pt,i)=>i?x.lineTo(pt.x,pt.y):x.moveTo(pt.x,pt.y));x.stroke();x.lineCap='butt';
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.setLineDash([16,12]);x.beginPath();
+  trail.forEach((pt,i)=>i?x.lineTo(pt.x,pt.y):x.moveTo(pt.x,pt.y));x.stroke();x.setLineDash([]);
   trail.forEach((pt,i)=>{ // r30 FOOTPRINT belief: paired wet prints
    if(i===0)return;
    const nx0=trail[Math.min(i+1,trail.length-1)],pv=trail[i-1];
    const ang0=Math.atan2(nx0.y-pv.y,nx0.x-pv.x),side=i%2?1:-1;
-   const fx=pt.x+Math.cos(ang0+Math.PI/2)*9*side,fy=pt.y+Math.sin(ang0+Math.PI/2)*9*side;
+   const fx=pt.x+Math.cos(ang0+Math.PI/2)*13*side,fy=pt.y+Math.sin(ang0+Math.PI/2)*13*side; // r36 hero prints
    x.save();x.translate(fx,fy);x.rotate(ang0+Math.PI); // toes point BACK: walked backwards
-   x.fillStyle='rgba(16,30,36,.92)';x.beginPath();x.ellipse(0,0,16-pt.u*3,9.5,0,0,7);x.fill();
-   x.fillStyle='#bfeaf2';x.beginPath();x.ellipse(0,0,13.5-pt.u*2.5,7.4,0,0,7);x.fill();
-   x.fillStyle='#0e5a74';x.beginPath();x.ellipse(4.5,0,5.5,4.2,0,0,7);x.fill(); // heel pad
-   for(const ty of[-5,0,5]){x.fillStyle='#dff6fa';x.beginPath();x.arc(-10.5,ty,2.6,0,7);x.fill();} // toes
+   x.fillStyle='rgba(10,20,26,.95)';x.beginPath();x.ellipse(0,0,BELIEF_HERO.printRx-pt.u*4,BELIEF_HERO.printRy,0,0,7);x.fill();
+   x.fillStyle='#eaf7fa';x.beginPath();x.ellipse(0,0,19-pt.u*3.5,10.2,0,0,7);x.fill();
+   x.fillStyle='#083f57';x.beginPath();x.ellipse(6,0,7.5,5.8,0,0,7);x.fill(); // heel pad r36
+   for(const ty of[-7,0,7]){x.fillStyle='#ffffff';x.beginPath();x.arc(-15,ty,3.6,0,7);x.fill();} // toes r36
    x.restore();
    // r27 prints point BACK toward PIP: PIP walked backwards laying
    // them, so the owl reads the route in reverse to the wrong stall
    if(i<trail.length-1){const nx=trail[i+1],ang=Math.atan2(pt.y-nx.y,pt.x-nx.x);
-    x.strokeStyle='#b3202e';x.lineWidth=4;x.lineCap='round';x.beginPath();
-    x.moveTo(pt.x+Math.cos(ang+2.6)*13,pt.y+Math.sin(ang+2.6)*13);
-    x.lineTo(pt.x+Math.cos(ang)*15,pt.y+Math.sin(ang)*15);
-    x.lineTo(pt.x+Math.cos(ang-2.6)*13,pt.y+Math.sin(ang-2.6)*13);x.stroke();x.lineCap='butt';}});
+    x.strokeStyle='#8c0a18';x.lineWidth=6.5;x.lineCap='round';x.beginPath();
+    x.moveTo(pt.x+Math.cos(ang+2.6)*19,pt.y+Math.sin(ang+2.6)*19);
+    x.lineTo(pt.x+Math.cos(ang)*22,pt.y+Math.sin(ang)*22);
+    x.lineTo(pt.x+Math.cos(ang-2.6)*19,pt.y+Math.sin(ang-2.6)*19);x.stroke();x.lineCap='butt';}}); // r36
   // r27 ONE price tag riding the trail itself (no HUD plate):
   // the false scent costs loot, the badge line names the decision
   const mid=shot===1?{x:trail[4].x-178,y:trail[4].y+78}:trail[4]; // r28 tag clear of badge on cover
   {x.fillStyle='#ffd36a';x.strokeStyle='#5d4212';x.lineWidth=3;
-  x.beginPath();x.roundRect(mid.x-78,mid.y-60,156,36,8);x.fill();x.stroke();
+  x.beginPath();x.roundRect(mid.x-88,mid.y-66,176,42,8);x.fill();x.stroke(); // r36
   x.beginPath();x.moveTo(mid.x-10,mid.y-24);x.lineTo(mid.x,mid.y-8);x.lineTo(mid.x+10,mid.y-24);x.closePath();x.fill();x.stroke();
-  caps('FALSE -$'+FALSE_SCENT_PRICE,mid.x,mid.y-35,23,'#4a2c08','center');}
+  caps('FALSE -$'+FALSE_SCENT_PRICE,mid.x,mid.y-37,26,'#4a2c08','center');}
   // owl intent arrow toward the false spot
-  x.strokeStyle='rgba(179,32,46,.95)';x.lineWidth=8;x.setLineDash([10,8]);x.beginPath();
+  x.strokeStyle='rgba(140,10,24,.97)';x.lineWidth=12;x.setLineDash([14,9]);x.beginPath(); // r36 owl visibly following
   x.moveTo(bw.x+30,bw.y-24);x.lineTo(bSpot.x-34,bSpot.y+16);x.stroke();x.setLineDash([]);
   // wrong-spot marker: red ring + X, nobody there
-  x.strokeStyle='#b3202e';x.lineWidth=8;x.beginPath();x.arc(bSpot.x,bSpot.y,46,0,7);x.stroke();
-  x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(bSpot.x,bSpot.y,46,0,7);x.stroke();
-  x.strokeStyle='rgba(179,32,46,.55)';x.lineWidth=5;x.setLineDash([14,10]);x.beginPath();x.arc(bSpot.x,bSpot.y,62,0,7);x.stroke();x.setLineDash([]);
-  x.strokeStyle='#b3202e';x.lineWidth=10;x.lineCap='round';x.beginPath();
-  x.moveTo(bSpot.x-23,bSpot.y-23);x.lineTo(bSpot.x+23,bSpot.y+23);
-  x.moveTo(bSpot.x+23,bSpot.y-23);x.lineTo(bSpot.x-23,bSpot.y+23);x.stroke();x.lineCap='butt';
+  x.strokeStyle='#8c0a18';x.lineWidth=11;x.beginPath();x.arc(bSpot.x,bSpot.y,BELIEF_HERO.ringR,0,7);x.stroke(); // r36
+  x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(bSpot.x,bSpot.y,BELIEF_HERO.ringR,0,7);x.stroke();
+  x.strokeStyle='rgba(140,10,24,.55)';x.lineWidth=6;x.setLineDash([16,11]);x.beginPath();x.arc(bSpot.x,bSpot.y,76,0,7);x.stroke();x.setLineDash([]);
+  x.strokeStyle='#8c0a18';x.lineWidth=14;x.lineCap='round';x.beginPath();
+  x.moveTo(bSpot.x-30,bSpot.y-30);x.lineTo(bSpot.x+30,bSpot.y+30);
+  x.moveTo(bSpot.x+30,bSpot.y-30);x.lineTo(bSpot.x-30,bSpot.y+30);x.stroke();x.lineCap='butt'; // r36
   const blx=Math.max(PX+218,Math.min(PX+PW-218,bSpot.x));const bly=bSpot.y<PY+100?bSpot.y+96:bSpot.y-66;
   if(false){caps(bw.name+' SEARCHES THE WRONG STALL \u2717',blx+3,bly+3,19,'#fbf3dc','center');
   caps(bw.name+' SEARCHES THE WRONG STALL \u2717',blx,bly,19,'#b3202e','center');} // r17 cover label dropped, plate carries it
@@ -349,7 +354,7 @@ function actor(p,col,r,kind){
   for(const sgn of[-1,1]){x.fillStyle='#8a8f98';x.beginPath();x.arc(p.x+sgn*r*.62,p.y-r*.78,r*.46,0,7);x.fill();
    x.strokeStyle='#fff';x.lineWidth=3.5;x.stroke();
    x.fillStyle='#f2b8c6';x.beginPath();x.arc(p.x+sgn*r*.62,p.y-r*.78,r*.27,0,7);x.fill();}
-  x.fillStyle='#1f9d4d';x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill();
+  x.fillStyle='#0f7a34';x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill(); // r36
   x.strokeStyle='#fff';x.lineWidth=4;x.stroke();
   x.fillStyle='#f7ead0';x.beginPath();x.ellipse(p.x,p.y-r*.18,r*.58,r*.52,0,0,7);x.fill();
   x.fillStyle='#241a12';x.beginPath();x.arc(p.x-r*.22,p.y-r*.3,5,0,7);x.arc(p.x+r*.22,p.y-r*.3,5,0,7);x.fill();
@@ -391,9 +396,10 @@ function drawActors(){
  wardens.forEach((w,i)=>{const p=shot?{x:w.x,y:w.y}:patrolPoint(w.wps,t*.12+i);w.x=p.x;w.y=p.y;
   w.angle=shot===2&&i===0?Math.atan2(player.y-w.y,player.x-w.x)
    :shot===4&&i===1?Math.atan2(DECOY.y-w.y,DECOY.x-w.x)
-   :shot===1?.55:shot===2?2.7:shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
+   :shot===1&&i===0?Math.atan2(beliefSpot(1,player,CW,CH).y-w.y,beliefSpot(1,player,CW,CH).x-w.x):shot===1?.55:shot===2?2.7: // r36 MARA follows prints
+   shot===4?[2.6,0,-2.2,.8][i]:shot===3?.15:Math.atan2(player.y-w.y,player.x-w.x);
   const hero=i===heroConeIdx(wardens);
-  cone(w,hero);actor(w,w.state==='SEEN'?'#b3202e':'#8c3434',w.r||30,'owl');
+  cone(w,hero);actor(w,w.state==='SEEN'?'#8f0f1e':'#5e141c',w.r||30,'owl'); // r36 darker owls on snow floor
   if(!hero)return; // r34 HUD density: glyph pill + interest arc HERO warden only, others actor-only
   // r24 ONE teaching element, board-scale, NO plate stack: each owl
   // carries its own next-move glyph merged into the actor — a fat
@@ -445,7 +451,7 @@ function drawActors(){
  x.lineCap='butt';
  x.strokeStyle='rgba(255,217,138,.85)';x.lineWidth=3.5;
  for(const[rr,a0]of[[52,-2.4],[68,-2.55]]){x.beginPath();x.arc(player.x,player.y,rr,a0,a0+.75);x.stroke();}
- actor(player,'#1f9d4d',34,'pip');ring(x,player.x,player.y,40,'#7ee787');
+ actor(player,'#0f7a34',34,'pip');ring(x,player.x,player.y,40,'#7ee787'); // r36
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.

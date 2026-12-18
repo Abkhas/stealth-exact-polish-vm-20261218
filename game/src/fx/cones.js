@@ -9,11 +9,11 @@ export const CONE_RANGE=178;
 // r33 floor/cone contrast: pale desaturated slate floor (WRONGFOOT snow-
 // board readability) so one hero red fan owns the cover; other owls'
 // cones fade to thin wedges instead of overlapping red noise.
-export const FLOOR_TONES=['#8fb0b2','#7ea3a8'];
+export const FLOOR_TONES=['#c9dee3','#b7d0d8']; // r36 snow-cold bright floor (WRONGFOOT contrast class)
 export function heroConeIdx(wardens){let bi=0;wardens.forEach((w,i)=>{if(w.suspicion>wardens[bi].suspicion)bi=i;});return bi;}
 export function coneColor(seen){
-  return seen?'rgba(255,24,48,.44)':'rgba(255,60,50,.36)'; // r30 soft red vision fan, feathered edge
+  return seen?'rgba(200,0,32,.50)':'rgba(214,32,24,.44)'; // r36 darker saturated cone on snow floor
 }
 export function coneEdge(seen){
-  return seen?'#ff1740':'#ff2e2e';
+  return seen?'#c4001e':'#d81e14'; // r36
 }

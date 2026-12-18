@@ -36,3 +36,7 @@ export function layFalseTrail(player,warden){
   return {price:FALSE_SCENT_PRICE,seenFrom:76,seenTo:18,
     line:`FALSE SCENT -$${FALSE_SCENT_PRICE} \u00b7 ${warden.name} searches the wrong stall \u2717`};
 }
+
+// r36 belief trail is the cover hero: big prints, big wrong-stall
+// ring, owl visibly following (WRONGFOOT one-rule contrast).
+export const BELIEF_HERO={printRx:22,printRy:13,ringR:58,trailN:11};

@@ -6,7 +6,7 @@ import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems
 import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,reasonWord,forecastWord,forecastPaint,forecastLine,intentLine} from '../game/src/actors/warden.js';
 import {makePlayer,PLAYER_IDENTITY} from '../game/src/actors/player.js';
 import {sceneBadge,hudPlate,plannerLine} from '../game/src/hud/badges.js';
-import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE} from '../game/src/systems/belief.js';
+import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE,BELIEF_HERO} from '../game/src/systems/belief.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
 import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
@@ -54,9 +54,9 @@ const signOk=DOCK_SIGNS.length===5&&DOCK_SIGNS[0].join(' ')==='12 DISTRICTS'&&DO
  &&forecastWord({name:'MARA',state:'HUNTING'})==='looks away'&&forecastWord({name:'TOLL',state:'SEARCHING'})==='forgets'
  &&forecastWord({name:'VESK',state:'WARY'})==='cooling'&&forecastWord({name:'ODILE',state:'ON ROUNDS'})==='turns south'
  &&forecastWord({name:'MARA',state:'SEEN'})==='break line';
-const floorOk=FLOOR_TONES.length===2&&FLOOR_TONES[0]==='#8fb0b2'&&heroConeIdx([{suspicion:45},{suspicion:76},{suspicion:18}])===1;
+const floorOk=FLOOR_TONES.length===2&&FLOOR_TONES[0]==='#c9dee3'&&FLOOR_TONES[1]==='#b7d0d8'&&BELIEF_HERO.printRx===22&&BELIEF_HERO.ringR===58&&BELIEF_HERO.trailN===11&&heroConeIdx([{suspicion:45},{suspicion:76},{suspicion:18}])===1;
 const paintOk=forecastPaint({name:'MARA',state:'HUNTING',suspicion:76,timer:2.0})==='MARA 2.0s looks away 76\u219218%'&&forecastPaint({name:'TOLL',state:'SEARCHING',suspicion:45,timer:2.4})==='TOLL 2.4s forgets 45\u219218%'&&forecastPaint({name:'VESK',state:'WARY',suspicion:18,timer:1.4})==='VESK 1.4s cooling 18%'&&forecastPaint({name:'ODILE',state:'ON ROUNDS',suspicion:0,timer:3.8})==='ODILE 3.8s turns south 0%'; // r35 floor paint per owl
 const hudOk=hudPlate(1)==='badge'&&hudPlate(2)==='badge'&&hudPlate(4)==='counter'&&plannerLine(1).includes('WAIT 76%')&&plannerLine(4).includes('BANK $180'); // r34 planner/cools merged plate
 const nmOk=nearMissCounter([{suspicion:76},{suspicion:45}],1).line==='NEAR-MISS 76%\u219218% \u00b7 ALARM 2/3 BELLS'&&nearMissCounter([{suspicion:100}],2).rung===3;
-console.log(JSON.stringify({signOk,nmOk,hudOk,paintOk,floorOk,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
+console.log(JSON.stringify({signOk,nmOk,hudOk,paintOk,floorOk,beliefHero:BELIEF_HERO,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
 if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk||!nmOk||!signOk||!hudOk||!floorOk)process.exit(1);
