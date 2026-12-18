@@ -6,6 +6,8 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 31: breadth back without rail — almanac counts painted on dock sign planks standing in the canal (12 districts / 4 wardens / 4 tricks / 20 cover / 1,152 medals), per-guard forecast word merged into every glyph pill (looks away / forgets / cooling / turns south + %), single canal scene + soft fan + footprint belief + near-miss counter kept.
+Round 30: cover one clean canal scene (rail/breadth off, board 1016x602), soft feathered vision fan, footprint belief (paired wet prints toes-back, MARA BELIEVES THE PRINTS), near-miss alarm counter on board (76%→18% · ALARM 2/3 BELLS).
 Round 29: identity scene change — midnight bell-foundry canal (teal canal stone, water channel to the tide gate, lantern string, warm dock platforms), saturated red-fan cones with ribs + hot core readable at shrink, detection reaction on board (interest arc fills to warden %, green ghost cools-to, !/? glyph), PIP scarlet cape + owl bell helmets/lanterns, actors up (PIP r34, owls r30); false trail + one-line badge kept.
 Round 28: badge shrinks to one belief line (330px, no popup stack over the playfield) — decision FALSE -$44 rides the trail tag on every shot incl. cover, cools 76%→18% moves into the top warden glyph pill, breadth counts board-scale on the cover rail (12 districts / 4 wardens / 4 tricks / 20 cover), false trail + big props kept.
 Round 27: bell-scent false trail is a priced tool — F lays backwards

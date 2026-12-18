@@ -3,6 +3,9 @@
 // tiny labels were misread as five/24 levels); chips cut to top-2.
 export const ALMANAC_COUNTS=['12 DISTRICTS','4 WARDENS','4 TRICKS','20 COVER','1,152 MEDALS'];
 export const ALMANAC_GIANT=[['384','LEVELS'],['1,152','MEDALS'],['20','COVER'],['12','DISTRICTS'],['4','WARDENS'],['4','TRICKS']];
+// r31: breadth evidence WITHOUT rail — almanac counts painted on
+// dock sign planks standing in the canal on the cover (in-scene).
+export const DOCK_SIGNS=[['12','DISTRICTS'],['4','WARDENS'],['4','TRICKS'],['20','COVER'],['1,152','MEDALS']];
 export function rosterLine(w){return `${w.name} ${Math.round(w.suspicion)}%`;}
 export function rosterState(w){return `${w.state} \u00b7 ${w.timer.toFixed(1)}s`;}
 export const rosterPanel={id:'roster',drawnBy:'grade-almanac+top2-chips'};

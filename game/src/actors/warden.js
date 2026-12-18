@@ -43,6 +43,15 @@ export function reasonWord(w){
   return w.state==='SEEN'||w.state==='HUNTING'?'remembers':
     w.state==='SEARCHING'?'forgetting':
     w.state==='WARY'?'cooling':'patrolling';}
+// r31: per-guard forecast WORD merged into every glyph pill — what
+// this owl does next (looks away / forgets / cooling / turns south),
+// taught on the actor itself, no plate (VM55 forecast tell).
+export function forecastWord(w){
+  const dir={MARA:'east',TOLL:'north',VESK:'west',ODILE:'south'}[w.name]||'east';
+  return w.state==='SEEN'?'break line':
+    w.state==='HUNTING'?'looks away':
+    w.state==='SEARCHING'?'forgets':
+    w.state==='WARY'?'cooling':'turns '+dir;}
 // Round 12: ONE guard-behavior forecast plate on the board — next
 // turn, what the owl does next, and the seen% after it. VM55 won the
 // r11 internal call on guard-behavior teaching; costs move off-panel.

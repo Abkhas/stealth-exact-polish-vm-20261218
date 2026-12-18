@@ -3,14 +3,14 @@ import {COVER_KINDS} from '../game/src/world/coverKinds.js';
 import {bank,carryOut,BANK_VALUE,CARRY_VALUE} from '../game/src/systems/bankCarry.js';
 import {recover} from '../game/src/systems/recovery.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from '../game/src/systems/forecast.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,reasonWord,forecastLine,intentLine} from '../game/src/actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,TRAITS,memoryLine,memoryState,reasonWord,forecastWord,forecastLine,intentLine} from '../game/src/actors/warden.js';
 import {makePlayer,PLAYER_IDENTITY} from '../game/src/actors/player.js';
 import {sceneBadge} from '../game/src/hud/badges.js';
 import {scentTrail,beliefSpot,beliefLine,layFalseTrail,FALSE_SCENT_PRICE} from '../game/src/systems/belief.js';
 import {updateSuspicion,waryLabel} from '../game/src/systems/suspicion.js';
 import {tossDecoy} from '../game/src/items/throwables.js';
 import {ROOMS,SCENE_IDENTITY} from '../game/src/world/rooms.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,rosterLine,rosterState} from '../game/src/hud/roster.js';
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,rosterLine,rosterState} from '../game/src/hud/roster.js';
 import {nearMissCounter} from '../game/src/systems/alarm.js';
 // BFS on 3x3 room grid with door gaps: every variant reachable start->gate
 function reachable(seed){const seen=new Set(['0,2']),q=[[0,2]];
@@ -49,6 +49,10 @@ const identityOk=PLAYER_IDENTITY==='PIP the bell-mouse'&&makePlayer(0,0).name===
    &&Math.abs(tr[10].x-sp.x)<.01&&beliefSpot(2,pl,301,165)===null
    &&beliefLine(mara,sp)==='MARA follows your bell-scent \u2192 wrong stall';})();
 const rosterOk=ALMANAC_GIANT.length===6&&ALMANAC_GIANT[0][0]==='384'&&ALMANAC_COUNTS.length===5&&ALMANAC_COUNTS[0]==='12 DISTRICTS'&&rosterLine({name:'MARA',suspicion:76})==='MARA 76%'&&rosterState({state:'HUNTING',timer:2})==='HUNTING · 2.0s';
+const signOk=DOCK_SIGNS.length===5&&DOCK_SIGNS[0].join(' ')==='12 DISTRICTS'&&DOCK_SIGNS[4].join(' ')==='1,152 MEDALS'
+ &&forecastWord({name:'MARA',state:'HUNTING'})==='looks away'&&forecastWord({name:'TOLL',state:'SEARCHING'})==='forgets'
+ &&forecastWord({name:'VESK',state:'WARY'})==='cooling'&&forecastWord({name:'ODILE',state:'ON ROUNDS'})==='turns south'
+ &&forecastWord({name:'MARA',state:'SEEN'})==='break line';
 const nmOk=nearMissCounter([{suspicion:76},{suspicion:45}],1).line==='NEAR-MISS 76%\u219218% \u00b7 ALARM 2/3 BELLS'&&nearMissCounter([{suspicion:100}],2).rung===3;
-console.log(JSON.stringify({nmOk,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
-if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk||!nmOk)process.exit(1);
+console.log(JSON.stringify({signOk,nmOk,falseOk,rosterOk,almanac:ALMANAC_COUNTS,shotOk,rounds:ROUNDS.length,levels:LEVELS,medals:MEDALS,coverKinds:COVER_KINDS.length,botEscaped:ok+'/'+LEVELS,bankOk,carryOk,catchOk,lampOk,decoyOk,fcOk,chipOk,waryOk,shadeOk,personalities:Object.keys(TRAITS).length,driftPlan:shadeDrift(42.8).plan,sceneIdentity:SCENE_IDENTITY,identityOk,identity:PLAYER_IDENTITY,memory:[memoryLine(mara),memoryLine(toll),memoryLine(vesk)],foundryMarket:ROOMS.flat().some(r=>r.includes('FOUNDRY'))&&ROOMS.flat().some(r=>r.includes('CANAL'))},null,1));
+if(shadeDrift(42.8).plan!=='plan: shade turns east in 3.4s'||SCENE_IDENTITY!=='midnight bell-foundry canal'||ok!==LEVELS||!bankOk||!carryOk||!catchOk||!fcOk||!chipOk||!waryOk||!shadeOk||!shotOk||!identityOk||!rosterOk||!falseOk||!nmOk||!signOk)process.exit(1);

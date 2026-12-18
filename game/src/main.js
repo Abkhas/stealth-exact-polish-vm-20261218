@@ -4,7 +4,7 @@ import {rayHit, } from './world/raycast.js';
 import {patrolPoint} from './world/patrol.js';
 import {lightAt} from './world/lightMap.js';
 import {makePlayer} from './actors/player.js';
-import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastLine,intentLine} from './actors/warden.js';
+import {makeWarden,wardenChip,wardenTag,chipWorthy,plateWorthy,curiosityLine,memoryLine,memoryState,reasonWord,forecastWord,forecastLine,intentLine} from './actors/warden.js';
 import {seenBy} from './systems/detection.js';
 import {updateSuspicion,waryLabel} from './systems/suspicion.js';
 import {forecast,nextMoveOptions,shadeBand,shadeDrift} from './systems/forecast.js';
@@ -14,7 +14,7 @@ import {sceneBadge} from './hud/badges.js';
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,rosterLine,rosterState} from './hud/roster.js';
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,rosterLine,rosterState} from './hud/roster.js';
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -126,6 +126,21 @@ function plate(a,b,w,h,fill='#17110b'){x.fillStyle=fill;x.strokeStyle='#8a6d3c';
  x.beginPath();x.roundRect(a,b,w,h,5);x.fill();x.stroke();}
 function txt(s,a,b,size=13,col='#e9dcbc',align='left',font='Georgia'){x.fillStyle=col;x.font=`${size}px ${font},serif`;x.textAlign=align;x.fillText(s,a,b);}
 function caps(s,a,b,size=11,col='#d8b878',align='left'){txt(s,a,b,size,col,align,'Arial');}
+function dockSigns(){const cy0=PY+PH-64; // r31 foreground dock signage in canal
+ DOCK_SIGNS.forEach(([num,label],i)=>{const sw=186,sx2=PX+14+i*(sw+12),sy2=cy0+3;
+    x.fillStyle='#3a2a18';x.fillRect(sx2+22,sy2+34,9,20);x.fillRect(sx2+sw-31,sy2+34,9,20); // posts in water
+    x.fillStyle='rgba(170,230,240,.35)';x.beginPath();x.ellipse(sx2+26,sy2+52,20,4,0,0,7);x.ellipse(sx2+sw-26,sy2+52,20,4,0,0,7);x.fill();
+    x.save();x.translate(sx2+sw/2,sy2+21);x.rotate((i%2?1:-1)*.012);
+    const wg2=x.createLinearGradient(0,-21,0,21);wg2.addColorStop(0,'#7a5426');wg2.addColorStop(1,'#54381a');
+    x.fillStyle=wg2;x.beginPath();x.roundRect(-sw/2,-21,sw,42,6);x.fill();
+    x.strokeStyle='#ffe9b0';x.lineWidth=3;x.stroke();
+    x.strokeStyle='rgba(40,22,10,.6)';x.lineWidth=2;
+    x.beginPath();x.moveTo(-sw/2+6,-7);x.lineTo(sw/2-6,-7);x.moveTo(-sw/2+6,8);x.lineTo(sw/2-6,8);x.stroke();
+    x.fillStyle='#2c1c0c';for(const nx3 of[-sw/2+11,sw/2-11]){x.beginPath();x.arc(nx3,0,3.4,0,7);x.fill();}
+    txt(num,-sw/2+50,11,num.length>3?25:30,'#fff2cf','center','Arial');
+    caps(label,-sw/2+92,8,15,'#ffd98a','left');
+    x.restore();});
+}
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const rx=PX+CW*c,ry=PY+CH*r;
@@ -152,7 +167,8 @@ function drawMaze(){
   x.strokeStyle='rgba(170,230,240,.75)';x.lineWidth=3;
   for(let i=0;i<14;i++){const wx=PX+30+i*66;x.beginPath();x.arc(wx,cy0+18+(i%2)*20,20,Math.PI*1.08,Math.PI*1.92);x.stroke();}
   x.strokeStyle='#c9a75e';x.lineWidth=4;x.beginPath();x.moveTo(PX,cy0);x.lineTo(PX+PW,cy0);x.stroke();
-  caps('BELL-FOUNDRY CANAL',PX+300,cy0+36,17,'#bfeaf2','center');} // r30 label clear of props
+  if(shot!==1)caps('BELL-FOUNDRY CANAL',PX+300,cy0+36,17,'#bfeaf2','center');
+} // r30 label clear of props
  // r29 lantern string + hanging foundry bells across the top rooms
  {x.strokeStyle='rgba(20,12,6,.8)';x.lineWidth=3;x.beginPath();
   x.moveTo(PX+10,PY+16);x.quadraticCurveTo(PX+PW/2,PY+58,PX+PW-10,PY+16);x.stroke();
@@ -286,6 +302,7 @@ function drawMaze(){
  txt('EXIT',PX+PW-41,PY+CH*1.25+30,21,'#e3eeee','center','Arial');
  txt('TIDE',PX+PW-41,PY+CH*1.25+60,16,'#c3d8db','center','Arial');
  txt('GATE',PX+PW-41,PY+CH*1.25+82,16,'#c3d8db','center','Arial');
+ if(shot===1)dockSigns(); // r31 signs foreground, clear of props
 }
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
@@ -394,8 +411,10 @@ function drawActors(){
   x.closePath();x.fill();x.stroke();
   const top=w.suspicion>=Math.max(...wardens.map(v=>v.suspicion));
   const coolsTo=shot===2?9:18;
-  const pill=(dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s'+(top?' '+reasonWord(w)+' '+Math.round(w.suspicion)+'\u2192'+coolsTo+'%':''); // r28 cools in glyph pill, badge freed
-  const tw=top?118+reasonWord(w).length*9:58,tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2)),ty=Math.max(PY+4,w.y-gr-30);
+  // r31 per-guard forecast word in EVERY glyph pill: seconds +
+  // what this owl does next + its % (top warden shows cools-to)
+  const pill=(dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s '+forecastWord(w)+' '+(top?Math.round(w.suspicion)+'\u2192'+coolsTo+'%':Math.round(w.suspicion)+'%');
+  x.font='16px Arial,serif';const tw=Math.ceil(x.measureText(pill).width)+22;let tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2));let ty=Math.max(PY+4,w.y-gr-30);if(shot===1&&ty<PY+62&&tx+tw>PX+PW-420)tx=PX+PW-428-tw; // r31 pill dodges near-miss counter
   plate(tx,ty,tw,25,'rgba(23,17,11,.94)');
   x.strokeStyle=gcol;x.lineWidth=2.6;x.strokeRect(tx,ty,tw,25);
   txt(pill,tx+tw/2,ty+18,16,'#fff2cf','center','Arial');
@@ -524,7 +543,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
  plate(92,508,840,66,'#241a10');x.strokeStyle='#c9a75e';x.lineWidth=2.4;x.strokeRect(92,508,840,66);
  ALMANAC_GIANT.forEach(([num,label],i)=>{ // r21 grade-only almanac, label SAME size as number
   txt(num+' '+label,162+i*140,551,21,'#fff2cf','center','Arial');});
- txt('PIP the bell-mouse · footprints lie · near-miss 76%\u219218% · one tide gate',512,606,18,'#f3ead2','center');} // r30 grade footer
+ txt('PIP the bell-mouse · dock signs count it · every owl forecasts · one tide gate',512,606,18,'#f3ead2','center');} // r31 grade footer
 function draw(){x.fillStyle='#060403';x.fillRect(0,0,1024,640);
  if(mode==='title'){title();return;}
  if(mode==='grade'){grade();return;}
