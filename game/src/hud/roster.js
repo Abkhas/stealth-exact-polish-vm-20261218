@@ -232,3 +232,11 @@ export const r75Line=()=>R75_SYSTEMS.scene+' \u00b7 '+R75_SYSTEMS.cones+' \u00b7
 // hive 3 rings, queen-cell 3 arcs, plain crates, no fence trim.
 export const R76_SYSTEMS={labels:'panel-only-names',route:'red-x-no-text',sound:'rings-no-text',shapes:'thinned-cover'};
 export const r76Line=()=>R76_SYSTEMS.labels+' \u00b7 '+R76_SYSTEMS.route+' \u00b7 '+R76_SYSTEMS.shapes;
+
+// r77 SCENE SIMPLIFY (R76 verdict: cone/arrow overlap taxes glance
+// vs LANTERN/GLOAMWICK floorplans). One solid cone + one rim (no
+// ghost/halo/spokes/core), belief prints only (no fat route/dash/
+// chevrons/intent arrow), one smoke band, one wrong-spot ring,
+// rain/embers/pools thinned. State panel + prices kept.
+export const R77_SYSTEMS={cones:'one-solid-fan-one-rim',trail:'prints-only',shade:'one-smoke-band',scene:'empty-floor'};
+export const r77Line=()=>R77_SYSTEMS.cones+' \u00b7 '+R77_SYSTEMS.trail+' \u00b7 '+R77_SYSTEMS.scene;

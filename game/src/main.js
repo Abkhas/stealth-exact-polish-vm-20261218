@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS,R75_SYSTEMS,R76_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS,R75_SYSTEMS,R76_SYSTEMS,R77_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -427,17 +427,19 @@ function drawMaze(){hideTags=0; // r55
  if(!shot)foregroundDepth(); // r61 foreground silhouettes cut on shots
  if(shot===3){ // r39 night-tide rain + flooded floor pools, place dressing only
   x.fillStyle='rgba(29,78,110,.38)';
-  for(const[fx,fy,fr]of[[.22,.78,120],[.58,.30,96],[.82,.72,110],[.40,.55,84]]){
+  for(const[fx,fy,fr]of[[.22,.78,120],[.82,.72,110]]){ // r77 two pools
    x.beginPath();x.ellipse(PX+PW*fx,PY+PH*fy,fr,fr*.26,0,0,7);x.fill();
    x.strokeStyle='rgba(207,230,242,.55)';x.lineWidth=2.5;x.stroke();}
   x.strokeStyle='rgba(207,230,242,.34)';x.lineWidth=2.5;x.lineCap='round';
-  for(let i=0;i<84;i++){const rx2=PX+((i*137)%PW),ry2=PY+((i*89)%(PH-90));
+  for(let i=0;i<28;i++){ // r77 rain thinned
+   const rx2=PX+((i*137)%PW),ry2=PY+((i*89)%(PH-90));
    x.beginPath();x.moveTo(rx2,ry2);x.lineTo(rx2-7,ry2+20);x.stroke();}x.lineCap='butt';}
  // r16 hearth: warm heart of the customs house, bottom-left room
  // r18 hearth cut
  // r47 district dressing: ember sparks in the alarm yard, market
  // pennants at cork dusk — place identity without new plates.
- if(shot===2){for(let i=0;i<46;i++){const ex=PX+((i*173)%PW),ey=PY+40+((i*97)%(PH-150));
+ if(shot===2){for(let i=0;i<18;i++){ // r77 embers thinned
+  const ex=PX+((i*173)%PW),ey=PY+40+((i*97)%(PH-150));
   glow(x,ex,ey,16,'rgba(255,140,40,.35)');x.fillStyle=i%2?'#ff9a3a':'#ffd36a';
   x.beginPath();x.arc(ex,ey,3.4,0,7);x.fill();}}
  // r49 giant district paint subtracted (watermark); hue separation kept
@@ -458,20 +460,10 @@ function drawMaze(){hideTags=0; // r55
  // trail + arrows + before/after seen% ON the band so motion reads still.
  // r52 DYNAMIC COVER: deep teal shade front you cannot miss, ghost
  // of where it was west, dashed future front east where it lands.
- for(const[off,al]of[[-170,.06],[-86,.12],[0,.32]]){
-  x.fillStyle=off?`rgba(190,200,195,${al*.6})`:`rgba(160,175,168,${al*.45})`; // r75 smoke-grey shade, cones stay saturated
-  x.beginPath();x.moveTo(sx+off,PY+PH);x.lineTo(sx+off+sb.width,PY+PH);x.lineTo(sx+off+sb.width+120,PY);x.lineTo(sx+off+120,PY);x.closePath();x.fill();}
- x.fillStyle='rgba(160,175,168,.07)'; // r75 future footprint faint
- x.beginPath();x.moveTo(sx+sb.width+64,PY+PH);x.lineTo(sx+sb.width+294,PY+PH);x.lineTo(sx+sb.width+414,PY);x.lineTo(sx+sb.width+184,PY);x.closePath();x.fill();
- x.strokeStyle='rgba(90,70,40,.95)';x.lineWidth=4;x.setLineDash([16,10]);
- x.beginPath();x.moveTo(sx+sb.width+64,PY+PH);x.lineTo(sx+sb.width+184,PY);x.stroke();x.setLineDash([]);
- x.strokeStyle='rgba(230,238,232,.75)';x.lineWidth=4; // r75 smoke edge thin
+ x.fillStyle='rgba(160,175,168,.16)'; // r77 ONE smoke band, no ghosts/future/chevrons
+ x.beginPath();x.moveTo(sx,PY+PH);x.lineTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.lineTo(sx+120,PY);x.closePath();x.fill();
+ x.strokeStyle='rgba(230,238,232,.55)';x.lineWidth=3;
  x.beginPath();x.moveTo(sx+sb.width,PY+PH);x.lineTo(sx+sb.width+120,PY);x.stroke();
- x.strokeStyle='rgba(8,47,73,.85)';x.lineWidth=3;
- x.beginPath();x.moveTo(sx,PY+PH);x.lineTo(sx+120,PY);x.stroke();
- for(let ci=0;ci<2;ci++){const cxx=sx+70+ci*8,cyy=PY+210+ci*190; // r76 two faint chevrons
-  x.strokeStyle='rgba(4,60,70,.55)';x.lineWidth=9;x.lineCap='round';x.beginPath();
-  x.moveTo(cxx,cyy-30);x.lineTo(cxx+38,cyy);x.lineTo(cxx,cyy+30);x.stroke();x.lineCap='butt';}
  // r23 shade drift: ONE thick east arrow, NO timer plate (subtract)
  const ay=PY+PH-112,ax0=sx+16,ax1=sx+sb.width+96; if(!shot){ // r61 shade arrow cut on shots
  x.strokeStyle='rgba(20,34,40,.92)';x.lineWidth=10;x.lineCap='round'; // r50 shade arrow slim
@@ -509,7 +501,6 @@ function drawMaze(){hideTags=0; // r55
   x.strokeStyle=`rgba(147,184,190,${.55-gi*.18})`;x.lineWidth=3.5;x.setLineDash([10,9]);x.stroke();x.setLineDash([]);}
  x.fillStyle='rgba(220,228,222,.30)';x.beginPath();x.ellipse(pool.x,pool.y+6,104,66,0,0,7);x.fill(); // r75 pool faint smoke
  x.strokeStyle='#8a6420'; // r57 smoke poolx.lineWidth=4.5;x.setLineDash([14,8]);x.stroke();x.setLineDash([]);
- x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.ellipse(pool.x-22,pool.y-10,62,36,-.4,0,7);x.fill();
  if(shot===2){ // break-the-line escape path player -> shade target
   x.strokeStyle='#ff5a6a';x.lineWidth=7;x.setLineDash([18,11]);x.beginPath();
   x.moveTo(player.x+40,player.y+26);x.quadraticCurveTo(player.x+150,player.y+86,pool.x-30,pool.y+30);x.stroke();x.setLineDash([]);
@@ -531,11 +522,7 @@ function drawMaze(){hideTags=0; // r55
  if(bSpot&&(shot===1||shot===4)){
   const bw=shot===4?wardens[1]:wardens[0];
   const trail=scentTrail(player,bSpot,BELIEF_HERO.trailN);
-  // r36 fat follow-route under the prints: one misdirection rule, board-scale
-  x.strokeStyle='rgba(140,10,24,.88)';x.lineWidth=11;x.lineCap='round';x.lineJoin='round';x.beginPath();
-  trail.forEach((pt,i)=>i?x.lineTo(pt.x,pt.y):x.moveTo(pt.x,pt.y));x.stroke();x.lineCap='butt';
-  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.setLineDash([16,12]);x.beginPath();
-  trail.forEach((pt,i)=>i?x.lineTo(pt.x,pt.y):x.moveTo(pt.x,pt.y));x.stroke();x.setLineDash([]);
+  // r77 prints only: fat route + white dash retired, empty floor reads
   trail.forEach((pt,i)=>{ // r30 FOOTPRINT belief: paired wet prints
    if(i===0)return;
    const nx0=trail[Math.min(i+1,trail.length-1)],pv=trail[i-1];
@@ -546,25 +533,17 @@ function drawMaze(){hideTags=0; // r55
    x.fillStyle='#eaf7fa';x.beginPath();x.ellipse(0,0,19-pt.u*3.5,10.2,0,0,7);x.fill();
    x.fillStyle='#083f57';x.beginPath();x.ellipse(6,0,7.5,5.8,0,0,7);x.fill(); // heel pad r36
    for(const ty of[-7,0,7]){x.fillStyle='#ffffff';x.beginPath();x.arc(-15,ty,3.6,0,7);x.fill();} // toes r36
-   x.restore();
+   x.restore();}); // r77 prints only
    // r27 prints point BACK toward PIP: PIP walked backwards laying
    // them, so the owl reads the route in reverse to the wrong stall
-   if(i<trail.length-1){const nx=trail[i+1],ang=Math.atan2(pt.y-nx.y,pt.x-nx.x);
-    x.strokeStyle='#8c0a18';x.lineWidth=6.5;x.lineCap='round';x.beginPath();
-    x.moveTo(pt.x+Math.cos(ang+2.6)*19,pt.y+Math.sin(ang+2.6)*19);
-    x.lineTo(pt.x+Math.cos(ang)*22,pt.y+Math.sin(ang)*22);
-    x.lineTo(pt.x+Math.cos(ang-2.6)*19,pt.y+Math.sin(ang-2.6)*19);x.stroke();x.lineCap='butt';}}); // r36
   // r27 ONE price tag riding the trail itself (no HUD plate):
   // the false scent costs loot, the badge line names the decision
   const mid=shot===1?{x:trail[4].x-178,y:trail[4].y+78}:trail[4]; // r28 tag clear of badge on cover
   // r55 FALSE price tag subtracted
-  // owl intent arrow toward the false spot
-  x.strokeStyle='rgba(140,10,24,.97)';x.lineWidth=12;x.setLineDash([14,9]);x.beginPath(); // r36 owl visibly following
-  x.moveTo(bw.x+30,bw.y-24);x.lineTo(bSpot.x-34,bSpot.y+16);x.stroke();x.setLineDash([]);
+  // r77 intent arrow retired: panel names the hunt
   // wrong-spot marker: red ring + X, nobody there
   x.strokeStyle='#8c0a18';x.lineWidth=11;x.beginPath();x.arc(bSpot.x,bSpot.y,BELIEF_HERO.ringR,0,7);x.stroke(); // r36
-  x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(bSpot.x,bSpot.y,BELIEF_HERO.ringR,0,7);x.stroke();
-  x.strokeStyle='rgba(140,10,24,.55)';x.lineWidth=6;x.setLineDash([16,11]);x.beginPath();x.arc(bSpot.x,bSpot.y,76,0,7);x.stroke();x.setLineDash([]);
+  // r77 one ring only
   x.strokeStyle='#8c0a18';x.lineWidth=14;x.lineCap='round';x.beginPath();
   x.moveTo(bSpot.x-30,bSpot.y-30);x.lineTo(bSpot.x+30,bSpot.y+30);
   x.moveTo(bSpot.x+30,bSpot.y-30);x.lineTo(bSpot.x-30,bSpot.y+30);x.stroke();x.lineCap='butt'; // r36
@@ -572,7 +551,7 @@ function drawMaze(){hideTags=0; // r55
    // gold hex comb chunk + priced belief sign, not a HUD label.
    const ccx=bSpot.x,ccy=bSpot.y+(shot===1?34:0);
    glow(x,ccx,ccy,80,'rgba(255,200,80,.25)');
-   for(let r2=0;r2<3;r2++)for(let c2=0;c2<4;c2++){
+   for(let r2=0;r2<2;r2++)for(let c2=0;c2<3;c2++){ // r77 decoy 2x3 large
     const hx2=ccx-66+c2*44+(r2%2)*22,hy2=ccy-40+r2*40;
     x.fillStyle=(r2+c2)%3?'#9a7a34':'#7a5c1c';x.beginPath();
     for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;
@@ -604,33 +583,12 @@ function drawMaze(){hideTags=0; // r55
 function conePath(w,ang,range){x.beginPath();x.moveTo(w.x,w.y);
  for(let a=-CONE_HALF_ANGLE;a<=CONE_HALF_ANGLE;a+=.04){const d=rayHit(w.x,w.y,ang+a,walls,range);x.lineTo(w.x+Math.cos(ang+a)*d,w.y+Math.sin(ang+a)*d);}
  x.closePath();}
-function cone(w,hero=true){ // r62 SOLID cone on EVERY guard, hero longest
- const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.74); // r63 thicker solid cones
- // r11 sweep ghost: fainter cone where the owl looked a beat ago, so
- // patrol motion reads in a still (steam-class cover motion).
- if(hero){conePath(w,w.angle-.24,range);x.fillStyle=seen?'rgba(255,30,48,.10)':'rgba(255,110,0,.08)';x.fill();} // r62 sweep ghost solid, no dotted arc
- // r30 feathered vision fan: wide faint halo -> main wash -> soft core,
- // edges dissolve like lamplight, not a laser beam (WRONGFOOT leg)
- x.save();x.globalAlpha=hero?.16:.10;conePath(w,w.angle,range*1.04);x.fillStyle=coneColor(seen);x.fill();x.restore();
- x.save();if(!hero)x.globalAlpha=.80;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore(); // r62 non-hero solid fan
- x.strokeStyle='rgba(255,235,235,.28)';x.lineWidth=2;
- for(const da of hero?[-.26,-.13,0,.13,.26]:[]){const d=rayHit(w.x,w.y,w.angle+da,walls,range);
-  x.beginPath();x.moveTo(w.x,w.y);x.lineTo(w.x+Math.cos(w.angle+da)*d,w.y+Math.sin(w.angle+da)*d);x.stroke();}
- if(hero){x.beginPath();x.moveTo(w.x,w.y);
- for(let a=-.16;a<=.16;a+=.04){const d=rayHit(w.x,w.y,w.angle+a,walls,range*.82);x.lineTo(w.x+Math.cos(w.angle+a)*d,w.y+Math.sin(w.angle+a)*d);}
- x.closePath();x.fillStyle=seen?'rgba(255,80,90,.42)':'rgba(255,120,70,.36)'; // r58 core hotter
- x.fill();} // r30 soft core, hero only r33
- // r58 cone glance stack: dark under-outline, white-hot rim,
- // saturated red edge — the fan boundary survives shrink.
+function cone(w,hero=true){ // r77 ONE solid fan + one rim, no ghost/halo/spokes/core
+ const seen=w.state==='SEEN',range=(w.sight||CONE_RANGE)*(hero?1:.74);
+ x.save();if(!hero)x.globalAlpha=.82;conePath(w,w.angle,range);x.fillStyle=coneColor(seen);x.fill();x.restore();
  conePath(w,w.angle,range);
- x.strokeStyle='rgba(20,4,2,.92)';x.lineWidth=11;x.stroke();
- x.strokeStyle='rgba(255,255,255,.96)';x.lineWidth=6;x.stroke();
- x.strokeStyle=coneEdge(seen);x.lineWidth=3.5;x.stroke();
- // sight-radius arc ticks at the cone mouth: patrol range is visible
- x.strokeStyle='rgba(255,160,140,.35)';x.lineWidth=4;x.beginPath();
- x.arc(w.x,w.y,range,w.angle-CONE_HALF_ANGLE,w.angle+CONE_HALF_ANGLE);x.stroke();
- x.strokeStyle='rgba(255,179,92,.55)';x.lineWidth=2;x.beginPath();
- x.arc(w.x,w.y,range,w.angle-CONE_HALF_ANGLE,w.angle+CONE_HALF_ANGLE);x.stroke();}
+ x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.stroke();
+ x.strokeStyle=coneEdge(seen);x.lineWidth=2.5;x.stroke();}
 function actor(p,col,r,kind){
  // r57 bee cast: PIP the bee-thief (stripes, wings, honey sack)
  // vs queen/guard bees (crown, stripes, stinger) — identity at 192px.
