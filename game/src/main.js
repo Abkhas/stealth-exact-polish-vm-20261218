@@ -169,8 +169,8 @@ function dockSigns(){const cy0=PY+PH-64; // r39 hybrid: cover NEXT MOVE planks, 
     txt(opt.n+'  '+opt.label,0,-2,27,'#fff2cf','center','Arial');
     caps(opt.detail,0,19,17,NEXT_MOVE_TONES[opt.tone],'center');
     x.restore();});
- caps('NEXT MOVE \u00b7 '+BREADTH_SIGN,PX+PW/2,cy0-14,19,'#10222a','center');
- caps('NEXT MOVE \u00b7 '+BREADTH_SIGN,PX+PW/2-2,cy0-16,19,'#fff2cf','center'); // r42 breadth sign painted over priced planks
+ caps(BREADTH_SIGN,PX+PW-190,cy0-14,17,'#10222a','center');
+ caps(BREADTH_SIGN,PX+PW-192,cy0-16,17,'#fff2cf','center'); // r43 short breadth right, clear of shade arrow
 }
 function drawMaze(){
  x.fillStyle='#a8845a';x.fillRect(PX,PY,PW,PH);
@@ -474,23 +474,23 @@ function drawActors(){
    shot===4?[2.6,0,-2.2,.8][i]:shot===3?[2.8,-2.4,.6,-.7][i]:Math.atan2(player.y-w.y,player.x-w.x); // r37 owls face away from shade
   const hero=i===heroConeIdx(wardens);
   cone(w,hero);
-  // r42 TURN TIMING AS SCENE: sweep-ghost arc ahead of facing +
-  // footstep pips along it (pip count = seconds to turn), every owl
-  {const tt=turnTiming(w),tcol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
+  // r43 SUBTRACT: turn arc HERO owl only, thinner/fainter — r42
+  // arcs on every owl read as clutter and INKPAW collapsed.
+  if(hero){const tt=turnTiming(w),tcol=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':'#7ee787';
    const tr2=64,a0=w.angle-.15,a1=w.angle+tt.sweep;
-   x.save();x.strokeStyle=tcol;x.globalAlpha=.75;x.lineWidth=5;x.setLineDash([11,8]);x.lineCap='round';
+   x.save();x.strokeStyle=tcol;x.globalAlpha=.5;x.lineWidth=3;x.setLineDash([8,7]);x.lineCap='round';
    x.beginPath();x.arc(w.x,w.y,tr2,a0,a1);x.stroke();x.setLineDash([]);x.globalAlpha=1;
    const hx2=w.x+Math.cos(a1)*tr2,hy2=w.y+Math.sin(a1)*tr2,ha2=a1+Math.PI/2;
    x.fillStyle=tcol;x.strokeStyle='rgba(20,12,6,.9)';x.lineWidth=2.5;
-   x.beginPath();x.moveTo(hx2+Math.cos(ha2)*17,hy2+Math.sin(ha2)*17);
-   x.lineTo(hx2+Math.cos(ha2+2.5)*13,hy2+Math.sin(ha2+2.5)*13);
-   x.lineTo(hx2+Math.cos(ha2-2.5)*13,hy2+Math.sin(ha2-2.5)*13);
+   x.beginPath();x.moveTo(hx2+Math.cos(ha2)*12,hy2+Math.sin(ha2)*12);
+   x.lineTo(hx2+Math.cos(ha2+2.5)*9,hy2+Math.sin(ha2+2.5)*9);
+   x.lineTo(hx2+Math.cos(ha2-2.5)*9,hy2+Math.sin(ha2-2.5)*9);
    x.closePath();x.fill();x.stroke();
    for(let pi=0;pi<tt.pips;pi++){const pa=a0+(a1-a0)*(pi+.5)/tt.pips;
     const px3=w.x+Math.cos(pa)*(tr2+16),py3=w.y+Math.sin(pa)*(tr2+16);
     x.save();x.translate(px3,py3);x.rotate(pa+Math.PI/2);
-    x.fillStyle='rgba(10,20,26,.9)';x.beginPath();x.ellipse(0,0,11,6.5,0,0,7);x.fill();
-    x.fillStyle=tcol;x.beginPath();x.ellipse(0,0,8.5,4.8,0,0,7);x.fill();
+    x.fillStyle='rgba(10,20,26,.85)';x.beginPath();x.ellipse(0,0,8,5,0,0,7);x.fill();
+    x.fillStyle=tcol;x.beginPath();x.ellipse(0,0,6,3.6,0,0,7);x.fill();
     x.restore();}
    x.restore();}
   actor(w,w.state==='SEEN'?'#8f0f1e':'#5e141c',w.r||30,'owl'); // r36 darker owls on snow floor
