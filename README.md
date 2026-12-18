@@ -6,6 +6,7 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 28: badge shrinks to one belief line (330px, no popup stack over the playfield) — decision FALSE -$44 rides the trail tag on every shot incl. cover, cools 76%→18% moves into the top warden glyph pill, breadth counts board-scale on the cover rail (12 districts / 4 wardens / 4 tricks / 20 cover), false trail + big props kept.
 Round 27: bell-scent false trail is a priced tool — F lays backwards
 prints for -$44 of banked loot, the hunting owl searches the wrong
 stall and seen cools 76%→18%; price tag rides the trail, badge

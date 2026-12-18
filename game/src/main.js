@@ -233,11 +233,11 @@ function drawMaze(){
     x.lineTo(pt.x+Math.cos(ang-2.6)*13,pt.y+Math.sin(ang-2.6)*13);x.stroke();x.lineCap='butt';}});
   // r27 ONE price tag riding the trail itself (no HUD plate):
   // the false scent costs loot, the badge line names the decision
-  const mid=trail[4]; // r27 tag off cover (badge line prices it), on shot4 trail
-  if(shot!==1){x.fillStyle='#ffd36a';x.strokeStyle='#5d4212';x.lineWidth=3;
-  x.beginPath();x.roundRect(mid.x-52,mid.y-58,104,34,8);x.fill();x.stroke();
+  const mid=shot===1?{x:trail[4].x-178,y:trail[4].y+78}:trail[4]; // r28 tag clear of badge on cover
+  {x.fillStyle='#ffd36a';x.strokeStyle='#5d4212';x.lineWidth=3;
+  x.beginPath();x.roundRect(mid.x-78,mid.y-60,156,36,8);x.fill();x.stroke();
   x.beginPath();x.moveTo(mid.x-10,mid.y-24);x.lineTo(mid.x,mid.y-8);x.lineTo(mid.x+10,mid.y-24);x.closePath();x.fill();x.stroke();
-  caps('-$'+FALSE_SCENT_PRICE,mid.x,mid.y-34,24,'#4a2c08','center');}
+  caps('FALSE -$'+FALSE_SCENT_PRICE,mid.x,mid.y-35,23,'#4a2c08','center');}
   // owl intent arrow toward the false spot
   x.strokeStyle='rgba(179,32,46,.95)';x.lineWidth=8;x.setLineDash([10,8]);x.beginPath();
   x.moveTo(bw.x+30,bw.y-24);x.lineTo(bSpot.x-34,bSpot.y+16);x.stroke();x.setLineDash([]);
@@ -350,8 +350,9 @@ function drawActors(){
   x.lineTo(hx+Math.cos(ha-2.5)*12,hy+Math.sin(ha-2.5)*12);
   x.closePath();x.fill();x.stroke();
   const top=w.suspicion>=Math.max(...wardens.map(v=>v.suspicion));
-  const pill=(dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s'+(top?' '+reasonWord(w):''); // r25 reason word in glyph pill, no plate
-  const tw=top?58+reasonWord(w).length*9:58,tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2)),ty=Math.max(PY+4,w.y-gr-30);
+  const coolsTo=shot===2?9:18;
+  const pill=(dir>0?'\u21b7 ':'\u21b6 ')+w.timer.toFixed(1)+'s'+(top?' '+reasonWord(w)+' '+Math.round(w.suspicion)+'\u2192'+coolsTo+'%':''); // r28 cools in glyph pill, badge freed
+  const tw=top?118+reasonWord(w).length*9:58,tx=Math.max(PX+4,Math.min(PX+PW-tw-4,w.x-tw/2)),ty=Math.max(PY+4,w.y-gr-30);
   plate(tx,ty,tw,25,'rgba(23,17,11,.94)');
   x.strokeStyle=gcol;x.lineWidth=2.6;x.strokeRect(tx,ty,tw,25);
   txt(pill,tx+tw/2,ty+18,16,'#fff2cf','center','Arial');
@@ -370,13 +371,11 @@ function drawActors(){
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
  const badge=sceneBadge(shot);
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
- const mw=shot===1?438:478,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?210:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
- const mh=92; // r26 badge narrower, decision line merged inside, no new plate
- const my=shot===2?PY+10:Math.max(PY+8,player.y-158);
+ const mw=shot===4?360:330,mx=shot===2?PX+PW-mw-10:Math.max(PX+(shot===1?210:6),Math.min(PX+PW-mw-6,player.x-mw/2+40));
+ const mh=54; // r28 badge ONE belief line, no popup stack over playfield
+ const my=shot===2?PY+10:Math.max(PY+8,player.y-132);
  plate(mx,my,mw,mh,badge.fill);x.strokeStyle=badge.col;x.lineWidth=4;x.strokeRect(mx,my,mw,mh);
- caps(badge.text,mx+mw/2,my+28,shot===4?20:23,badge.col,'center');
- caps(shot===2?'seen 100%\u21929% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':shot===4?'cools 45%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s':'cools 76%\u219218% \u00b7 shade \u2192E '+shadeDrift(t).turnsIn.toFixed(1)+'s',mx+mw/2,my+57,22,'#a9f2ae','center');
- caps(badge.decision,mx+mw/2,my+83,19,'#ffd98a','center');
+ caps(badge.text,mx+mw/2,my+36,shot===4?20:22,badge.col,'center');
  // r27 HUD subtract: roster chips removed (glyph pills carry state)
 }
 function header(){plate(4,2,330,26,SEPIA.panel);txt('⑥',24,24,20,'#ffd98a','center');
@@ -399,6 +398,10 @@ function rail(){const rx=932;plate(rx,2,88,636,SEPIA.panel);
  plate(rx+4,238,80,64,shot===2?'#4a1118':'#173d22');x.strokeStyle=shot===2?'#ff8a94':'#a9f2ae';x.lineWidth=2.4;x.strokeRect(rx+4,238,80,64);
  caps(shot===2?'BREAK':'IN SHADE',rx+44,268,15,shot===2?'#ffb3ba':'#c9ffb0','center');
  caps(shot===2?'seen \u21929%':'seen 9%',rx+44,292,13,shot===2?'#ffb3ba':'#eaffb8','center');
+ if(shot===1){ // r28 breadth board-scale on cover rail (INKPAW almanac leg)
+  [['12','DISTRICTS'],['4','WARDENS'],['4','TRICKS'],['20','COVER']].forEach(([n,l],i)=>{
+   txt(n,rx+44,348+i*60,36,SEPIA.ink,'center','Arial');
+   caps(l,rx+44,368+i*60,12,'#ffd98a','center');});}
  if(shot!==1){caps('BANK',rx+44,356,15,'#ffd98a','center');txt('$180',rx+44,390,28,SEPIA.ink,'center','Arial');
  caps('CARRY',rx+44,436,15,'#7ee787','center');txt('$360',rx+44,470,28,SEPIA.ink,'center','Arial');} // r25 cover rail: no currency counters
  x.beginPath();x.moveTo(rx+8,500);x.lineTo(rx+80,500);x.stroke();
