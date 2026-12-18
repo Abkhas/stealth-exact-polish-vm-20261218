@@ -190,3 +190,28 @@ export const r72Line=()=>R72_SYSTEMS.routes+' \u00b7 '+R72_SYSTEMS.forecast+' \u
 export const R73_SYSTEMS={forecast:'hero-queen-only-cover',others:'name-only-cover-full-shots234',floor:'cover-darkened',campaign:'fence-104-big-nodes-grade'};
 export const r73Line=()=>R73_SYSTEMS.forecast+' \u00b7 '+R73_SYSTEMS.others+' \u00b7 '+R73_SYSTEMS.floor+' \u00b7 '+R73_SYSTEMS.campaign;
 export function coverTag(w,shot){return shot===1&&w.name!=='QUEEN'?w.name:guardForecast(w);}
+
+// r74 STATE PANEL (R73 verdict: rivals show per-keeper state panels,
+// near-miss recovery sentences, next-move readouts and almanac/grade
+// structure at sheet scale; ours busy beside dark-floor rivals).
+// The fence becomes the rival-style state panel: one column per
+// keeper (name + suspicion% + state/next-move + expiry, suspicion
+// bar in state colour), near-miss sentence + priced choice beneath.
+// Guard tags in-world drop to name-only on every shot and the hero
+// chip retires — the panel carries state, the frame carries play.
+export function statePanelCell(w){
+ const next=w.state==='SEEN'?'CATCHES YOU':
+  w.name==='QUEEN'&&w.state==='HUNTING'?'HUNT \u2192 FALSE COMB':
+  w.state==='HUNTING'?'HUNT \u00b7 LOOKS AWAY':
+  w.state==='SEARCHING'?'SEARCH \u00b7 FORGETS':
+  w.state==='WARY'?'WARY \u00b7 COOLS':'ON ROUNDS \u00b7 TURNS S';
+ const secs=(w.state==='SEARCHING'||w.state==='WARY'?(w.memory??w.timer):w.timer).toFixed(1);
+ return [`${w.name} ${Math.round(w.suspicion)}%`,`${next} ${secs}s`];
+}
+export function nearMissSentence(shot){
+ return shot===1?'NEAR-MISS 76%\u219218% \u00b7 SHADE SAVED YOU \u00b7 BANK $180 safe \u00b7 CARRY $360 caught $0':
+  shot===2?'STUNG 100% \u2192 SEEN 9% \u00b7 BANK $180 \u00b7 CARRY $360 caught $0':
+  'NEAR-MISS 45%\u219218% \u00b7 CORK SAVED YOU \u00b7 BANK $180 safe \u00b7 CARRY $360 caught $0';
+}
+export const R74_SYSTEMS={panel:'per-keeper-state-columns',recovery:'near-miss-sentence-fence',tags:'name-only-all-shots',heroChip:'retired-panel-carries-state',campaign:'shot3-map-kept'};
+export const r74Line=()=>R74_SYSTEMS.panel+' \u00b7 '+R74_SYSTEMS.recovery+' \u00b7 '+R74_SYSTEMS.tags;

@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,rosterChip,PLACES,LEVEL_MACHINE,levelLine,TEACH_LOOP,ONE_FRAME,R63_SYSTEMS,R64_SYSTEMS,R65_SYSTEMS,GUARD_HABITS,R68_SYSTEMS,CAMPAIGN_MAP,R69_SYSTEMS,ROUTE_BREAK,R70_SYSTEMS,HOOK,guardForecast,priceFence,R72_SYSTEMS,coverTag,R73_SYSTEMS,statePanelCell,nearMissSentence,R74_SYSTEMS} from './hud/roster.js'; // r72 subtract: one route, forecast at guards, price fence
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -760,10 +760,10 @@ function drawActors(){
    x.restore();}
   actor(w,guardLook(w).col,w.r||30,'bee'); // r67 body colour = role, even SEEN
   if(w.state==='SEEN'){x.strokeStyle='#ff1740';x.lineWidth=6;x.beginPath();x.arc(w.x,w.y,(w.r||46)+14,0,7);x.stroke();}
-  const heroTag=shot===1&&i===0; // r73 hero forecast: QUEEN only on cover, enlarged
-  const tag=coverTag(w,shot); // r73 others name-only on cover, full forecast shots 2-4
+  const heroTag=false; // r74 state panel carries forecast; tags name-only
+  const tag=w.name; // r74 name-only every shot
   const tagY=(shot===1&&w.name==='VESK')?w.y-(w.r||46)-16:w.y>460?w.y-(w.r||46)-16:w.y+(w.r||46)+32; // r73 VESK name clear of route X
-  const tagFs=heroTag?26:shot===1?17:20,tagW=tag.length*(tagFs*.58)+18;
+  const tagFs=17,tagW=tag.length*(tagFs*.58)+18;
   const tagX=Math.max(PX+tagW/2+6,Math.min(PX+PW-tagW/2-6,w.x)); // r73 hero tag never clips frame
   x.fillStyle='rgba(3,10,7,.88)';x.beginPath();x.roundRect(tagX-tagW/2,tagY-tagFs,tagW,tagFs+9,8);x.fill();
   x.strokeStyle=guardLook(w).col;x.lineWidth=heroTag?4:2.5;x.stroke();
@@ -774,7 +774,7 @@ function drawActors(){
    if(w.memory>0){x.strokeStyle='rgba(45,212,191,.9)';x.lineWidth=5;x.lineCap='round';
     x.beginPath();x.arc(w.x,w.y,(w.r||46)+9,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,w.memory/12));x.stroke();x.lineCap='butt';}
    // r70 hero chip off cover, fence carries roster
-   if(hero&&shot!==1){const cw2=272,ch2=46,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
+   if(false&&hero&&shot!==1){const cw2=272 // r74 hero chip retired, panel carries state,ch2=46,cx2=Math.max(PX+6,Math.min(PX+PW-cw2-6,w.x-cw2/2));
     const cy2=Math.min(PY+PH-48-ch2-6,w.y+(w.r||46)+26);
     x.fillStyle='rgba(4,14,10,.95)';x.beginPath();x.roundRect(cx2,cy2,cw2,ch2,10);x.fill();
     x.strokeStyle=rc;x.lineWidth=4;x.stroke();
@@ -984,7 +984,7 @@ function grade(){x.fillStyle='#17110b';x.fillRect(0,0,1024,640);
 // dashed route inside a single clean frame. No strip, no medallions.
 function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
  // wooden roster/almanac plank + price plank on posts, comb trim.
- const fh=shot===3?104:48,fy=PY+PH-fh; // r72 price fence slim 48, campaign 88 shot3
+ const fh=shot===3?104:88,fy=PY+PH-fh; // r74 state-panel fence 88, campaign 104 shot3
  x.fillStyle='#3a2a18';for(let i=0;i<6;i++)x.fillRect(PX+36+i*188,fy-10,12,fh+10); // fence posts
  const wg4=x.createLinearGradient(0,fy,0,fy+fh);wg4.addColorStop(0,'#6b4c22');wg4.addColorStop(1,'#453014');
  x.fillStyle=wg4;x.fillRect(PX,fy,PW,fh);
@@ -1007,8 +1007,15 @@ function plannerStrip(){if(!shot)return; // r65 FENCE BOARDS in-world:
   caps('GRADE S',PX+PW-16,fy+42,38,'#a9f2ae','right');
   caps('BOT 384/384',PX+PW-16,fy+78,21,'#fff2cf','right');
   caps('10\u2605 CLEARED \u00b7 R11 NOW',(mx0+mx1)/2,fy+94,21,'#ffe9a8','center');}
- else{ // r72 fence back to prices only, one large line
-  caps(priceFence(shot),PX+PW/2,fy+34,30,'#fff2cf','center');}}
+ else{ // r74 STATE PANEL: one column per keeper + near-miss sentence
+  wardens.forEach((w,i)=>{const cx3=PX+PW*(i+.5)/4,[l1,l2]=statePanelCell(w);
+   const rc2=w.state==='SEEN'?'#ff5a6a':w.state==='HUNTING'?'#ffb35c':w.state==='SEARCHING'?'#ffd98a':w.state==='WARY'?'#a9f2ae':'#c3d8db';
+   if(i){x.strokeStyle='rgba(255,211,106,.35)';x.lineWidth=2;x.beginPath();x.moveTo(PX+PW*i/4,fy+8);x.lineTo(PX+PW*i/4,fy+52);x.stroke();}
+   caps(l1,cx3,fy+27,27,'#ffffff','center');
+   caps(l2,cx3,fy+50,20,rc2,'center');
+   x.fillStyle='rgba(255,255,255,.20)';x.fillRect(cx3-88,fy+56,176,6);
+   x.fillStyle=rc2;x.fillRect(cx3-88,fy+56,176*Math.min(1,w.suspicion/100),6);});
+  caps(nearMissSentence(shot),PX+PW/2,fy+82,22,'#fff2cf','center');}}
 function almanacBoard(){ // r63 ALMANAC proof board drawn last: rounds/guards/cover
   const ax=352,ay=238,aw=320,ah=138;
   x.fillStyle='rgba(58,36,8,.96)';x.beginPath();x.roundRect(ax,ay,aw,ah,12);x.fill();
@@ -1054,7 +1061,7 @@ function teachLoop(){if(!shot)return; plannerStrip(); // r65 almanac on fence, c
   x.strokeStyle='#ffe9b0';x.lineWidth=3.5;x.stroke();
   caps('FALSE COMB -$44 \u00d72',sgx+128,sgy+28,26,'#fff2cf','center');
   caps('ROUTE BROKEN',763,342,21,'rgba(0,0,0,.92)','center');caps('ROUTE BROKEN',761,340,21,'#fb7185','center');
-  txt(HOOK,38,PY+PH-66,27,'rgba(0,0,0,.92)','left','Georgia');txt(HOOK,36,PY+PH-68,27,'#fff2cf','left','Georgia');} // r72 one exact hook sentence
+  x.fillStyle='rgba(3,10,7,.88)';x.beginPath();x.roundRect(24,PY+PH-130,372,40,9);x.fill();x.strokeStyle='#ffd36a';x.lineWidth=2.5;x.stroke();txt(HOOK,38,PY+PH-102,27,'rgba(0,0,0,.92)','left','Georgia');txt(HOOK,36,PY+PH-104,27,'#fff2cf','left','Georgia');} // r72 one exact hook sentence
  {const dc=dynamicCover(t),sb2=shadeBand(t,PW); // r63 shade pill on top, rides front
   const lx=Math.max(PX+244,Math.min(PX+PW-244,PX+sb2.x+sb2.width/2+60)),ly=PY+114;
   x.fillStyle='rgba(4,47,56,.96)';x.beginPath();x.roundRect(lx-218,ly-18,436,36,14);x.fill();
