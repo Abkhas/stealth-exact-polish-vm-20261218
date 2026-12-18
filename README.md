@@ -6,6 +6,7 @@
 
 **PIP the bell-mouse banks the bell. Carry the tide. Mind the owl wardens.**
 
+Round 54: multi-level machine evidence in the one coherent place — every shot a different level of the same Bellfoundry Canal (LV 145 / 41 / 344 / 237), hanging lock sign with giant LV number, round name, variant and 12 round pips (12 rounds x 32 variants = 384 levels), cover layout seeded per level; place never changes, level always does.
 Round 53: single coherent level + original art identity — the same Bellfoundry Canal at night in every shot (indigo rooftops, great bell tower with lit bell + clock, moon/stars, chimney smoke, cobbled street to the tide gate, string lights); four district hues and the shade timer pill subtracted, moon rides the shade front; state changes, place never does.
 Round 48: district identity unmissable at shrink — stronger hue separation (teal Foundry / amber Ember Yard / blue Night Tide / violet Cork Market), giant painted district word centre-floor on every shot, badge second line carries the next-move planner with its timer (Wait 2.0s / Break 1.2s / Cool 2.8s / Cork -$44) plus roster scale (384 levels, 4 wardens); roster timer chips + single hero level kept.
 Round 47: four distinct places — Foundry Canal / Ember Alarm Yard / Night Tide / Cork Market Dusk, each with its own floor hue, canal, rugs, rails, prop set, lantern palette, painted district name and header place; memory bubbles cut to hero owl only (toast density), roster timer chips + single hero level kept.

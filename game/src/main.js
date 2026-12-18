@@ -14,7 +14,7 @@ import {sceneBadge,hudPlate,plannerLine,badgeLine,plannerSentence} from './hud/b
 import {nearMissCounter} from './systems/alarm.js';
 import {speechLine,SPEECH} from './hud/speech.js';
 import {railWardenLine,railWardenState,SEPIA} from './hud/rail.js';
-import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,PLACES} from './hud/roster.js'; // r47 distinct places
+import {ALMANAC_COUNTS,ALMANAC_GIANT,DOCK_SIGNS,BREADTH_SIGN,rosterLine,rosterState,PLACES,LEVEL_MACHINE,levelLine} from './hud/roster.js'; // r47 distinct places
 import {TOOLS} from './items/tools.js';
 import {ROUNDS} from './state/campaign.js';
 import {clock} from './hud/format.js';
@@ -71,11 +71,12 @@ let walls=[];
 function buildWalls(){walls=[{x:PX,y:PY,w:PW,h:10},{x:PX,y:PY+PH-10,w:PW,h:10},{x:PX,y:PY,w:10,h:PH},{x:PX+PW-10,y:PY,w:10,h:PH}];} // r50 no internal room walls: one level
 buildWalls();
 function cwOff(cw,w){return (cw-w)/2;}
-const props=[];{let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+const props=[];{let s=7+shot*131;const rnd= // r54 layout seeded per level
+()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
  for(let r=0;r<3;r++)for(let c=0;c<3;c++){ if((r+c)%2)continue; // r37 props fewer/bigger: 5 cover objects, checkerboard rooms empty
   const w=196+rnd()*30,h=112+rnd()*18; // r50 cover at glance scale
   const px2=c===0?PX+34:c===2?PX+PW-w-34:PX+CW+cwOff(CW,w),py2=r===0?PY+82:r===2?PY+PH-h-88:PY+CH+24; // r50 props clear badge/canal // r37 props hug room edges, actors stand clear
-  props.push({x:px2,y:py2,w,h,k:Math.floor(rnd()*20)});}
+  props.push({x:px2,y:py2,w,h,k:Math.floor(rnd()*20)+shot*3});} // r54 cover kinds rotate per level
  // r40 empty floor: no cover object crowds PIP or the EXIT gate
  const exitC={x:PX+PW-41,y:PY+CH*1.25+46};
  for(let i=props.length-1;i>=0;i--){const q=props[i],qx=q.x+q.w/2,qy=q.y+q.h/2;
@@ -720,6 +721,33 @@ function drawActors(){
  // r14: plate cut to TWO lines — near-miss + guard intent/forecast.
  // Shade state lives in the rail only (r13 call2: HUD numbers over
  // game world, green-on-green parse). Intent text = WRONGFOOT tell.
+
+// r54 LEVEL MACHINE sign: hanging lock sign in-world, top-left —
+// giant LV number + round name + variant + 12 round pips (done
+// teal, current gold, ahead dark) so the 12x32=384 machine reads
+// at shrink inside the one coherent canal place.
+function levelSign(){if(!shot)return;const m=LEVEL_MACHINE[shot];
+ const sx2=PX+10,sy2=PY+72,sw=404,sh=86;
+ x.strokeStyle='rgba(20,16,40,.9)';x.lineWidth=4;
+ x.beginPath();x.moveTo(sx2+34,sy2);x.lineTo(sx2+34,PY+18);
+ x.moveTo(sx2+sw-34,sy2);x.lineTo(sx2+sw-34,PY+18);x.stroke();
+ const wg=x.createLinearGradient(0,sy2,0,sy2+sh);
+ wg.addColorStop(0,'#2b2f58');wg.addColorStop(1,'#171a38');
+ x.fillStyle=wg;x.beginPath();x.roundRect(sx2,sy2,sw,sh,10);x.fill();
+ x.strokeStyle='#f2d492';x.lineWidth=4;x.stroke();
+ glow(x,sx2+62,sy2+34,54,'rgba(255,190,90,.45)');
+ txt('LV '+m.level,sx2+16,sy2+46,44,'#ffe9a8','left','Arial');
+ caps('/384',sx2+158,sy2+46,24,'#c3d8db','left');
+ caps('R'+m.round+'/12 '+m.name,sx2+216,sy2+30,19,'#ffffff','left');
+ caps(m.kind+' \u00b7 VAR '+m.variant+'/32',sx2+216,sy2+54,18,m.kind==='HEIST'?'#ffb3ba':'#a9f2ae','left');
+ for(let i=0;i<12;i++){const px3=sx2+22+i*32,py3=sy2+70;
+  x.fillStyle=i+1<m.round?'#14b8a6':i+1===m.round?'#ffd36a':'rgba(195,216,219,.28)';
+  x.beginPath();x.arc(px3,py3,i+1===m.round?10:7.5,0,7);x.fill();
+  x.strokeStyle='rgba(10,14,30,.9)';x.lineWidth=2.5;x.stroke();
+  if(i+1===m.round){x.strokeStyle='#ffffff';x.lineWidth=3;
+   x.beginPath();x.arc(px3,py3,14,0,7);x.stroke();}}
+}
+ levelSign(); // r54 multi-level machine sign
  const badge=sceneBadge(shot); // r32 one floating plate per shot
  if(hudPlate(shot)==='badge'){
  const fw=wardens.find(w=>chipWorthy(w))||wardens[1];
